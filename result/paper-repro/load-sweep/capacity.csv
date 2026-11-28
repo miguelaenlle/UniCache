@@ -1,0 +1,27 @@
+config,trace,split,policy,knee_load,capacity_at_0p5s,capacity_bound,loads_swept
+a100-3b/seqs32,T1,eval,LRU,2.0,1.84,,0.5 1 1.25 1.5 1.75 2 2.25 2.5 3 4
+a100-3b/seqs32,T1,eval,NONE,1.0,1.0,upper_bound,1 1.25 1.5 1.75 2 2.25 2.5
+a100-3b/seqs32,T1,eval,OPT,2.0,1.936,,1 1.25 1.5 1.75 2 2.25 2.5
+a100-3b/seqs32,T1,eval,UniCache,2.0,1.889,,1 1.25 1.5 1.75 2 2.25 2.5
+a100-3b/seqs32,T1,tune,LRU,1.5,1.481,,0.5 1 1.25 1.5 1.75 2 2.25 2.5 3 4
+a100-3b/seqs32,T1,tune,NONE,1.0,1.0,upper_bound,1 1.25 1.5 1.75 2 2.25 2.5
+a100-3b/seqs32,T1,tune,OPT,1.75,1.585,,1 1.25 1.5 1.75 2 2.25 2.5
+a100-3b/seqs32,T1,tune,UniCache,1.75,1.526,,1 1.25 1.5 1.75 2 2.25 2.5
+a100-3b/seqs32,T2,eval,LRU,2.5,2.494,,0.5 1 1.5 2 2.25 2.5 2.75 3 3.5 4
+a100-3b/seqs32,T2,eval,NONE,2.0,1.746,,1.5 2 2.25 2.5 2.75 3 3.5
+a100-3b/seqs32,T2,eval,OPT,2.75,2.524,,1.5 2 2.25 2.5 2.75 3 3.5
+a100-3b/seqs32,T2,eval,UniCache,2.75,2.518,,1.5 2 2.25 2.5 2.75 3 3.5
+a100-3b/seqs32,T2,tune,LRU,2.25,2.2,,0.5 1 1.5 2 2.25 2.5 2.75 3 3.5 4
+a100-3b/seqs32,T2,tune,NONE,2.0,1.511,,1.5 2 2.25 2.5 2.75 3 3.5
+a100-3b/seqs32,T2,tune,OPT,2.25,2.235,,1.5 2 2.25 2.5 2.75 3 3.5
+a100-3b/seqs32,T2,tune,UniCache,2.25,2.223,,1.5 2 2.25 2.5 2.75 3 3.5
+a100-3b/seqs32,T3,eval,LRU,3.0,2.838,,0.5 1 1.5 2 2.5 2.75 3 3.25 3.5 4
+a100-3b/seqs32,T3,eval,NONE,2.75,2.665,,2 2.5 2.75 3 3.25 3.5 4
+a100-3b/seqs32,T3,eval,OPT,3.0,2.845,,2 2.5 2.75 3 3.25 3.5 4
+a100-3b/seqs32,T3,eval,UniCache,3.0,2.845,,2 2.5 2.75 3 3.25 3.5 4
+a100-3b/seqs32,T3,tune,LRU,2.75,2.599,,0.5 1 1.5 2 2.5 2.75 3 3.25 3.5 4
+a100-3b/seqs32,T3,tune,NONE,2.5,2.433,,2 2.5 2.75 3 3.25 3.5 4
+a100-3b/seqs32,T3,tune,OPT,2.75,2.642,,2 2.5 2.75 3 3.25 3.5 4
+a100-3b/seqs32,T3,tune,UniCache,2.75,2.639,,2 2.5 2.75 3 3.25 3.5 4
+a100-3b/seqs32-blocks2000000,T1,tune,LRU,2.5,2.5,upper_bound,2.5
+a100-3b/seqs32-blocks2000000,T2,eval,LRU,,2.5,lower_bound,2.5

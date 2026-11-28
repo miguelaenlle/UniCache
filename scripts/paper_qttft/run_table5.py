@@ -33,6 +33,8 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
 TRACES = {"Trace#1": "test1", "Trace#2": "test2", "Trace#3": "test3"}
+# Other Hybrid configs in the repo (no paper values): --traces test4 ... test9
+TRACES.update({f"test{i}": f"test{i}" for i in range(4, 10)})
 # Paper name -> engine policy name.
 POLICIES = {"LRU": "LRU", "LFU": "LFU", "FIFO": "FIFO", "LeCaR": "LeCaR",
             "ARC": "ARC", "WA": "WA", "OPT (Offline)": "OPT",
@@ -85,7 +87,7 @@ def trace_config(name: str, out: Path, arrival_scale: float, load: float = 1.0) 
 def simulate(policy, task_config, run_dir: Path, args, use_map=None):
     run_dir.mkdir(parents=True, exist_ok=True)
     cmd = [sys.executable, "-u", "run_simulation.py", "--model", args.model,
-           "--device", "cpu", "--max-num-seqs", "32", "--max-model-len", "131072",
+           "--device", "cpu", "--max-num-seqs", str(args.max_num_seqs), "--max-model-len", "131072",
            "--block-size", str(args.block_size), "--simulator-enable-virtual-time",
            "--simulator-num-gpu-blocks", str(args.blocks),
            "--simulator-num-cpu-blocks", "100000", "--eviction-policy", policy,
@@ -159,7 +161,7 @@ def run_trace(label, name, args, pool):
         for f in futures + ([profile] if profile else []):
             f.result()
     rows = []
-    items = list(zip(POLICIES.items(), PAPER_QTTFT_S[label]))
+    items = list(zip(POLICIES.items(), PAPER_QTTFT_S.get(label, [None] * len(POLICIES))))
     items.append((("NONE (no caching)", "NONE"), None))
     for (paper_name, engine), paper_value in items:
         if engine not in args.policies and not (engine == "NONE" and (out / "NONE").is_dir()):
@@ -200,7 +202,10 @@ def main():
     p.add_argument("--policies", nargs="+",
                    default=list(POLICIES.values()) + ["NONE"],
                    help="engine policy names to run (NONE = no caching)")
-    p.add_argument("--traces", nargs="+", default=list(TRACES))
+    p.add_argument("--traces", nargs="+", default=["Trace#1", "Trace#2", "Trace#3"],
+                   choices=list(TRACES))
+    p.add_argument("--max-num-seqs", type=int, default=32,
+                   help="engine batch cap (UniCache's scripts use 32; vLLM's default is 256)")
     p.add_argument("--jobs", type=int, default=9)
     p.add_argument("--table-only", action="store_true",
                    help="rebuild table5.md/csv from existing run directories")

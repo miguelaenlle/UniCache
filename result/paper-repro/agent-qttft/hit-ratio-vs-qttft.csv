@@ -1,0 +1,10 @@
+trace,split,points,n,spearman_rho
+T1,tune,policies,9,-0.9333333333333332
+T2,tune,policies,9,-1.0
+T3,tune,policies,9,-0.9500000000000001
+T1,eval,policies,9,-0.9666666666666667
+T2,eval,policies,9,-1.0
+T3,eval,policies,9,-0.75
+T1,tune,agent submissions,17,-0.8673218673218672
+T2,tune,agent submissions,24,-0.748148148148148
+T3,tune,agent submissions,23,-0.9891304347826088

@@ -1,0 +1,3 @@
+{
+  "reason": "Best tune TTFT 2.687s (from 5.007s LRU). The last 7 variants were neutral or worse, with changes inside the ~20ms TTFT noise; further tuning would overfit the tune split."
+}

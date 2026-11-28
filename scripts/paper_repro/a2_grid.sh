@@ -13,6 +13,7 @@ case $cfg in
                    --timing aic --system a100_sxm) ;;
   *) echo "unknown config $cfg"; exit 1 ;;
 esac
+flags+=(--max-num-seqs "${MAX_NUM_SEQS:-32}")  # batch cap; set MAX_NUM_SEQS=256 for vLLM's default
 out=result/paper-repro/a2/$cfg/$tag
 mkdir -p "$out"
 log="$out/${trace#Trace}.log"

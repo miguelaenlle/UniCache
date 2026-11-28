@@ -1,0 +1,54 @@
+== 011206-863092-hybrid-t3
+  submission 0 status: ok  
+  tune hit_tokens                 builtin=921744                 sandboxed=921744                 EQ
+  tune prompt_tokens              builtin=2222062                sandboxed=2222062                EQ
+  tune requests                   builtin=3469                   sandboxed=3469                   EQ
+  tune token_weighted_hit_ratio   builtin=0.4148147081404569     sandboxed=0.4148147081404569     EQ
+  tune ttft_mean_s                builtin=2.9105747718005386     sandboxed=2.9105747718005386     EQ
+  tune ttft_p90_s                 builtin=6.894887628486262      sandboxed=6.894887628486262      EQ
+  eval hit_tokens                 builtin=971992                 sandboxed=971992                 EQ
+  eval prompt_tokens              builtin=2274996                sandboxed=2274996                EQ
+  eval requests                   builtin=3496                   sandboxed=3496                   EQ
+  eval token_weighted_hit_ratio   builtin=0.4272499819779903     sandboxed=0.4272499819779903     EQ
+  eval ttft_mean_s                builtin=1.3715386774297749     sandboxed=1.3715386774297749     EQ
+  eval ttft_p90_s                 builtin=4.828124443054367      sandboxed=4.828124443054367      EQ
+  wall builtin LRU tune: 87 s
+  wall builtin LRU eval: 49 s
+  wall submission 0 tune: 216 s
+  wall submission 0 eval: 116 s
+== 011212-764512-hybrid-t2
+  submission 0 status: ok  
+  tune hit_tokens                 builtin=6161592                sandboxed=6161592                EQ
+  tune prompt_tokens              builtin=7777235                sandboxed=7777235                EQ
+  tune requests                   builtin=5595                   sandboxed=5595                   EQ
+  tune token_weighted_hit_ratio   builtin=0.7922599741424813     sandboxed=0.7922599741424813     EQ
+  tune ttft_mean_s                builtin=1.301877469969227      sandboxed=1.301877469969227      EQ
+  tune ttft_p90_s                 builtin=4.369458581124434      sandboxed=4.369458581124434      EQ
+  eval hit_tokens                 builtin=5685648                sandboxed=5685648                EQ
+  eval prompt_tokens              builtin=7265523                sandboxed=7265523                EQ
+  eval requests                   builtin=5593                   sandboxed=5593                   EQ
+  eval token_weighted_hit_ratio   builtin=0.7825517860173314     sandboxed=0.7825517860173314     EQ
+  eval ttft_mean_s                builtin=0.5222062307628244     sandboxed=0.5222062307628244     EQ
+  eval ttft_p90_s                 builtin=2.214738806888724      sandboxed=2.214738806888724      EQ
+  wall builtin LRU tune: 98 s
+  wall builtin LRU eval: 59 s
+  wall submission 0 tune: 248 s
+  wall submission 0 eval: 150 s
+== 011221-750865-hybrid-t1
+  submission 0 status: ok  
+  tune hit_tokens                 builtin=21378712               sandboxed=21378712               EQ
+  tune prompt_tokens              builtin=26264058               sandboxed=26264058               EQ
+  tune requests                   builtin=13428                  sandboxed=13428                  EQ
+  tune token_weighted_hit_ratio   builtin=0.8139911966383869     sandboxed=0.8139911966383869     EQ
+  tune ttft_mean_s                builtin=5.007347987766841      sandboxed=5.007347987766841      EQ
+  tune ttft_p90_s                 builtin=13.00185577674306      sandboxed=13.00185577674306      EQ
+  eval hit_tokens                 builtin=23173808               sandboxed=23173808               EQ
+  eval prompt_tokens              builtin=26208484               sandboxed=26208484               EQ
+  eval requests                   builtin=13621                  sandboxed=13621                  EQ
+  eval token_weighted_hit_ratio   builtin=0.8842101664483913     sandboxed=0.8842101664483913     EQ
+  eval ttft_mean_s                builtin=1.0741560009096949     sandboxed=1.0741560009096949     EQ
+  eval ttft_p90_s                 builtin=3.4841299171505398     sandboxed=3.4841299171505398     EQ
+  wall builtin LRU tune: 145 s
+  wall builtin LRU eval: 103 s
+  wall submission 0 tune: 410 s
+  wall submission 0 eval: 301 s
