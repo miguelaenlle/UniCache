@@ -9,7 +9,6 @@ import math
 import os
 from pathlib import Path
 import pickle
-import re
 import shutil
 import subprocess
 import sys
@@ -50,23 +49,20 @@ Read the feedback and history.jsonl, then iterate. You get {budget} attempts;
 accepted failures count. Eval results are hidden. Your best tune submission is kept.
 Finish early: python submit.py --done --reason "<why you are stopping>"
 '''
-DETAILED_PROMPT = '''Detailed tune feedback: each feedback JSON has tune_by_class (per workload class, and
-first turn vs follow-up turn: requests, prompt, hit and miss tokens, mean TTFT), and
-feedback/submission-NNNN-requests.csv has one row per tune request (class, session, turn,
-arrival_s, prompt_tokens, hit_tokens, output_tokens, ttft_s, e2e_s). A class is the leading
-letters of the workload_class your policy sees. Session numbers are anonymous. You may analyse
-these files with scripts run through run_local.py. The policy itself must not embed per-request
-or per-session data from them.
+DETAILED_PROMPT = '''Detailed tune feedback: feedback/submission-NNNN-requests.csv has one row per tune request
+(session, turn, arrival_s, prompt_tokens, hit_tokens, output_tokens, ttft_s, e2e_s). Session numbers
+are anonymous. You may analyse these files with scripts run through run_local.py. The policy itself
+must not embed per-request or per-session data from them.
 '''
-DETAIL_COLUMNS = ['class', 'session', 'turn', 'arrival_s', 'prompt_tokens', 'hit_tokens', 'output_tokens',
-                  'ttft_s', 'e2e_s']
+DETAIL_COLUMNS = ['session', 'turn', 'arrival_s', 'prompt_tokens', 'hit_tokens', 'output_tokens', 'ttft_s', 'e2e_s']
 
 
 def tune_detail(parent, metadata, score, salt):
-    """Per-request rows and per-class totals of one tune replay, for --feedback detailed.
+    """Per-request rows of one tune replay, for --feedback detailed.
 
-    Built only from the replay's own outputs. Session keys are replaced by salted numbers so the
-    rows cannot be joined to the request ids a policy sees at run time.
+    Built only from the replay's own outputs. The rows carry no workload label: the trace is one
+    workload to the agent. Session keys are replaced by salted numbers so the rows cannot be joined
+    to the request ids a policy sees at run time.
     """
     counts, mapping = metadata['request_id_2_hit_count_map'], metadata['request_id_2_conv_key_map']
     hits = {mapping[k]: v for k, v in counts.items()}
@@ -77,41 +73,20 @@ def tune_detail(parent, metadata, score, salt):
     sessions = sorted({rid.rsplit('_turn_', 1)[0] for rid in hits},
                       key=lambda key: hashlib.sha256((salt + key).encode()).hexdigest())
     number = {key: i for i, key in enumerate(sessions)}
-    rows, table = [], {}
+    rows, ttft_sum = [], 0.0
     for rid, lat in latency.items():
         key, turn = rid.rsplit('_turn_', 1)
-        # Leading letters of the session key, which is the workload_class a policy sees.
-        cls = re.match('[A-Za-z]*', key.removeprefix('id_')).group(0) or 'other'
         hit, prompt = hits[rid]
         ttft = float(lat['ttft_s'])
-        rows.append({'class': cls, 'session': number[key], 'turn': int(turn),
-                     'arrival_s': round(float(lat['arrival_s']), 3), 'prompt_tokens': prompt, 'hit_tokens': hit,
-                     'output_tokens': int(float(lat['output_tokens'])), 'ttft_s': round(ttft, 6),
-                     'e2e_s': round(float(lat['e2e_s']), 6)})
-        entry = table.setdefault(cls, {})
-        for part in ('all', 'first_turn' if int(turn) == 1 else 'follow_up'):
-            t = entry.setdefault(part, {'requests': 0, 'prompt_tokens': 0, 'hit_tokens': 0, 'ttft_sum': 0.0})
-            t['requests'] += 1
-            t['prompt_tokens'] += prompt
-            t['hit_tokens'] += hit
-            t['ttft_sum'] += ttft
-    rows.sort(key=lambda r: (r['arrival_s'], r['class'], r['session'], r['turn']))
-    total = {k: sum(e['all'][k] for e in table.values()) for k in ('requests', 'prompt_tokens', 'hit_tokens', 'ttft_sum')}
-    if (total['requests'], total['prompt_tokens'], total['hit_tokens']) != (score['requests'], score['prompt_tokens'], score['hit_tokens']) \
-            or abs(total['ttft_sum']/total['requests'] - score['ttft_mean_s']) > 1e-9:
+        ttft_sum += ttft
+        rows.append({'session': number[key], 'turn': int(turn), 'arrival_s': round(float(lat['arrival_s']), 3),
+                     'prompt_tokens': prompt, 'hit_tokens': hit, 'output_tokens': int(float(lat['output_tokens'])),
+                     'ttft_s': round(ttft, 6), 'e2e_s': round(float(lat['e2e_s']), 6)})
+    rows.sort(key=lambda r: (r['arrival_s'], r['session'], r['turn']))
+    if (len(rows), sum(r['prompt_tokens'] for r in rows), sum(r['hit_tokens'] for r in rows)) != \
+            (score['requests'], score['prompt_tokens'], score['hit_tokens']) or abs(ttft_sum/len(rows) - score['ttft_mean_s']) > 1e-9:
         raise RuntimeError('Trace correctness failed: detailed feedback does not add up to the tune score')
-
-    def finish(t):
-        return {'requests': t['requests'], 'prompt_tokens': t['prompt_tokens'], 'hit_tokens': t['hit_tokens'],
-                'miss_tokens': t['prompt_tokens'] - t['hit_tokens'],
-                'hit_ratio': t['hit_tokens']/t['prompt_tokens'] if t['prompt_tokens'] else 0.0,
-                'ttft_mean_s': t['ttft_sum']/t['requests']}
-    by_class = {}
-    for cls, entry in sorted(table.items(), key=lambda kv: -kv[1]['all']['prompt_tokens']):
-        by_class[cls] = {**finish(entry['all']),
-                         'prompt_token_share': entry['all']['prompt_tokens']/total['prompt_tokens'],
-                         **{part: finish(entry[part]) for part in ('first_turn', 'follow_up') if part in entry}}
-    return rows, by_class
+    return rows
 
 
 GOALS = {'hit_ratio': 'increase cache hit ratio',
@@ -417,7 +392,7 @@ class Evaluator:
                 # Tune replay only. The eval replay below never reaches the workspace.
                 with (parent/'simulator_data.pkl').open('rb') as f:
                     metadata = pickle.load(f)  # Trusted simulator output, never candidate data.
-                detail_rows, row['tune_by_class'] = tune_detail(parent, metadata, row['tune'], self.salt)
+                detail_rows = tune_detail(parent, metadata, row['tune'], self.salt)
             row['status'] = 'ok'
         except Exception as error:
             row.update(status='validity_failed' if any(x in str(error) for x in ('PolicyTimeout', 'PermissionError')) else 'correctness_failed', error=str(error))
@@ -501,7 +476,7 @@ def main():
                    help='Use only the first K sessions (by simulated start) of each split, in run-local copies')
     p.add_argument('--feedback', choices=['aggregate', 'detailed'], default='aggregate',
                    help='Tune feedback returned to the coding agent: aggregate scores only (default), or also '
-                        'a per-class table and a per-request CSV of the tune replay (needs --objective ttft)')
+                        'a per-request CSV of the tune replay, with no workload labels (needs --objective ttft)')
     p.add_argument('--max-num-seqs', type=int, default=32,
                    help="Engine batch cap (UniCache's scripts use 32; vLLM's default is 256)")
     p.add_argument('--load', type=float, default=1.0,
@@ -588,7 +563,7 @@ def main():
     api = (ROOT/'policy_agent/v2_api.md').read_text() if args.policy_interface == 'v2' else API
     if detailed:
         api = api.replace('Only aggregate tune feedback is returned.',
-                          'Tune feedback is returned in aggregate, per workload class and per request.')
+                          'Tune feedback is returned in aggregate and per request.')
     (sandbox/'policy_api.md').write_text(api)
     (sandbox/'history.jsonl').touch()
     write(sandbox/'run_context.json', {'trace':args.trace, 'serving_model':args.serving_model,
@@ -708,7 +683,7 @@ def main():
                     if 'error' in row:
                         text += '\n'+row['error']+'\n'
                     text += f"Attempts left: {row['attempts_remaining']}\nFeedback: feedback/submission-{n:04d}.json"
-                    if 'tune_by_class' in row:
+                    if args.feedback == 'detailed' and row['status'] == 'ok':
                         text += f"\nPer-request rows: feedback/submission-{n:04d}-requests.csv"
                     write(response, {'ok':row['status']=='ok','output':text})
                     if n == args.max_submissions:

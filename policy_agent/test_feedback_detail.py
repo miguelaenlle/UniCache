@@ -1,4 +1,4 @@
-"""Detailed tune feedback: totals must match the score and no session id may leak."""
+"""Detailed tune feedback: totals must match the score, and no session id or workload label may leak."""
 import csv
 import tempfile
 import unittest
@@ -26,23 +26,17 @@ class TuneDetail(unittest.TestCase):
             score = score or {'requests': 3, 'prompt_tokens': 380, 'hit_tokens': 136, 'ttft_mean_s': 2.0}
             return tune_detail(Path(tmp), meta, score, salt)
 
-    def test_totals_and_split(self):
-        rows, by_class = self.detail()
+    def test_rows(self):
+        rows = self.detail()
         self.assertEqual(list(rows[0]), DETAIL_COLUMNS)
-        self.assertEqual(list(by_class), ['alfred', 'QA'])   # largest token share first
-        alfred = by_class['alfred']
-        self.assertEqual((alfred['requests'], alfred['miss_tokens']), (2, 204))
-        self.assertEqual(alfred['first_turn']['miss_tokens'], 100)
-        self.assertEqual(alfred['follow_up']['hit_tokens'], 96)
-        self.assertNotIn('follow_up', by_class['QA'])
-        self.assertAlmostEqual(sum(c['prompt_token_share'] for c in by_class.values()), 1.0)
+        self.assertEqual([(r['turn'], r['prompt_tokens'], r['hit_tokens']) for r in rows], [(1, 100, 0), (2, 200, 96), (1, 80, 40)])
+        self.assertEqual(rows[0]['session'], rows[1]['session'])
 
-    def test_sessions_are_anonymous(self):
-        rows, _ = self.detail()
-        text = repr(rows)
-        self.assertNotIn('abc', text)
-        self.assertNotIn('ee01', text)
-        self.assertEqual({r['session'] for r in rows}, {0, 1})
+    def test_no_session_ids_or_workload_labels(self):
+        text = repr(self.detail())
+        for leak in ('abc', 'ee01', 'alfred', 'QA', 'class'):
+            self.assertNotIn(leak, text)
+        self.assertNotIn('class', DETAIL_COLUMNS)
 
     def test_rejects_totals_that_do_not_match_the_score(self):
         with self.assertRaises(RuntimeError):
