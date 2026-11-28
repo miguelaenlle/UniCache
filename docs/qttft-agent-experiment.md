@@ -71,6 +71,9 @@ access time. v2 also gives the workload class and prefill/decode state, which is
 5. Steps 3–4 repeat until 30 submissions or until the agent stops.
 6. The runner selects the best tune submission and reports its eval score.
 
+Each step is shown with real examples in
+[How the agent works, step by step](#how-the-agent-works-step-by-step).
+
 ### Correctness checks
 
 A submission gets a score only if all of these pass. Otherwise it is marked failed, gets no score,
@@ -189,6 +192,199 @@ These were the open points before the runs. What happened:
   (`submission0-parity.txt`). This is the first time the QTTFT part of the check ran for v2.
 - **The runner was not committed.** `git rev-parse HEAD` and `git diff policy_agent/` were saved to
   `result/paper-repro/agent-qttft/code-state.txt` before launch instead.
+
+## How the agent works, step by step
+
+This section follows one pass of the loop, with examples from the T#1 run
+(`result/policy-agent/2026-11-28/011221-750865-hybrid-t1`). The agent is the Claude Code CLI
+(`claude:opus`) started inside the workspace folder. The runner is a separate process outside it
+that owns the simulator, the scores and the budget.
+
+```text
+        agent (inside the workspace)                 runner (outside the workspace)
+        ---------------------------                 ------------------------------
+  read prompt, API document, policy.py
+  edit policy.py, write rationale.md
+  python smoke_test.py / run_local.py   ------->    run the script in an offline sandbox
+  python submit.py --rationale-file ... ------->    replay tune (with correctness checks)
+                                                    replay eval (kept private)
+  read feedback/submission-NNNN.json    <-------    write tune feedback
+  decide the next change, repeat
+  python submit.py --done --reason ...  ------->    select the best tune submission
+```
+
+### 1. The workspace
+
+```text
+sandbox/
+  prompt.md          the task (also appended to the system prompt)
+  policy_api.md      the policy contract: events, evict(), limits
+  run_context.json   the run's settings
+  policy.py          the policy the agent edits; starts as LRU (260 lines)
+  rationale.md       the agent's reason for the current change
+  submit.py          submit policy.py, or stop the run
+  smoke_test.py      built-in synthetic checks
+  run_local.py       run one of the agent's own test scripts
+  tests/             the agent's test scripts
+  history.jsonl      one line per submission so far
+  feedback/          submission-NNNN.json, one per submission
+  requests/, local_client.py, bin/, home/, tmp/, local-output/    plumbing for the three scripts
+```
+
+`run_context.json` for T#1:
+
+```json
+{"trace": "hybrid-t1", "serving_model": "llama-3.2-3b-instruct", "starting_policy": "LRU",
+ "policy_interface": "v2", "max_submissions": 30, "block_size": 8, "gpu_blocks": 66355,
+ "cpu_blocks": 50000, "objective": "ttft", "timing": "aic", "arrival_scale": 1.0, "load": 2.0,
+ "max_num_seqs": 32, "slice_sessions": null,
+ "split": "50/50 by simulated session start, whole sessions, cold caches",
+ "tune_requests": 13428, "source_session_limit": 6400}
+```
+
+The agent's tools are Read, Edit, Write, and Bash for `submit.py`, `smoke_test.py` and
+`run_local.py`. Trace files, simulator code, baseline scores, other policies' source, OPT and all
+eval results are outside the workspace.
+
+### 2. The policy it edits
+
+`policy.py` defines one class with three methods. Everything in the file is the agent's to change,
+and there is no fallback policy behind it.
+
+| Method | Called | Must do |
+|---|---|---|
+| `Policy(config)` | Once per replay | Set up state. `config` gives the capacity in blocks, block size, model and scheduler limits |
+| `on_event(event)` | For every cache and request event, in order | Update the policy's own bookkeeping |
+| `evict(context)` | Whenever the cache needs a free block | Return `{"block_id": ..., "generation": ...}` for a block that is evictable now |
+
+The events the policies in this experiment relied on:
+
+| Event | What it tells the policy |
+|---|---|
+| `eligibility_changed` | A block became evictable, or stopped being evictable; gives its content hash and prefix depth |
+| `block_activated` | A cached block was reused by a request |
+| `sequence_step` | A request ran a step: `workload_class`, prefill or decode, prompt and output token counts, the blocks it holds, the time |
+| `sequence_release` | A request released its blocks |
+| `request_admitted` | A request entered the queue, with the prefix hashes it will look up |
+| `lookup` | A prefix lookup hit or missed |
+| `block_evicted` | The eviction was carried out |
+| `cache_reset` | The cache was emptied |
+
+The full list is in `policy_agent/v2_api.md`. Every event carries the simulated time. Nothing about
+later turns or requests that have not arrived is ever delivered.
+
+The starting file holds an LRU queue (a heap ordered by last access), the bookkeeping that turns
+events into queue updates, and this decision:
+
+```python
+def evict(self, context):
+    GLOBAL_TIMER.now = context['now']
+    block_id, _ = self.algorithm.evict()          # pop the least recently used block
+    return {'block_id': block_id, 'generation': self.blocks[block_id]['generation']}
+```
+
+It also contains workload-category code from the shared template that LRU does not use (see
+Caveats).
+
+Allocation, prefix matching, scheduling and scoring are fixed. The policy only chooses the victim.
+
+### 3. Testing before a submission
+
+Both commands are free and use no traces:
+
+* `python smoke_test.py` runs the built-in synthetic checks of the policy contract.
+* `python run_local.py tests/<script>.py` runs a script the agent wrote, in an offline sandbox with
+  10 CPU-seconds.
+
+In the T#1 run the agent ran the smoke test 18 times and its own scripts 14 times. One of them,
+`tests/sim.py`, is a small synthetic prefix-cache simulator that compares its policy with LRU.
+
+### 4. Submitting
+
+The agent writes its reason into `rationale.md` and runs:
+
+```bash
+python submit.py --rationale-file rationale.md
+```
+
+`submit.py` puts the source of `policy.py` and the rationale into `requests/<id>.json` and waits
+for `feedback/<id>.json`. It sends nothing else, and it cannot set the submission number or the
+budget. The runner then:
+
+1. copies the source to its private `internal/submission-NNNN/`;
+2. replays the tune half with the policy in the Seatbelt sandbox and applies the correctness checks;
+3. replays the eval half and keeps that score private;
+4. appends the tune result to `history.jsonl` and writes `feedback/submission-NNNN.json`.
+
+The command returns when both replays are done, roughly 10 to 12 minutes on T#1.
+
+### 5. What comes back
+
+`submit.py` prints a summary (values from submission 1 of the T#1 run):
+
+```text
+Submission 1: OK
+Tune mean TTFT: 2909.93 ms (p90 6428.30 ms)
+Tune hit ratio: 88.89%
+Hit tokens: 23,345,360 / 26,264,058
+Requests: 13,428
+Attempts left: 29
+Feedback: feedback/submission-0001.json
+```
+
+The feedback file, also appended to `history.jsonl`:
+
+```json
+{
+  "submission": 1,
+  "policy_sha256": "b19242be...",
+  "rationale": "v1: Class-aware reuse-probability eviction (replaces LRU). ...",
+  "attempts_used": 1,
+  "attempts_remaining": 29,
+  "tune": {
+    "token_weighted_hit_ratio": 0.8889,
+    "hit_tokens": 23345360,
+    "prompt_tokens": 26264058,
+    "requests": 13428,
+    "ttft_mean_s": 2.910, "ttft_p90_s": 6.428,
+    "itl_mean_s": 0.0133, "itl_p90_s": 0.0204,
+    "e2e_mean_s": 3.946, "e2e_p90_s": 8.691
+  },
+  "status": "ok"
+}
+```
+
+These ten tune numbers are all the agent learns about the workload's response to its policy. There
+is no breakdown by workload class or by request, and no baseline or OPT score to compare with. A
+later variant adds both breakdowns: see
+[qttft-agent-feedback-experiment.md](qttft-agent-feedback-experiment.md).
+
+If a check fails, `status` is `correctness_failed` or `validity_failed`, there is no `tune` block,
+and `error` carries the policy's own traceback lines. The attempt is still used.
+
+### 6. Continuing the loop
+
+The agent reads the feedback and `history.jsonl`, decides the next change, edits `policy.py`,
+rewrites `rationale.md`, tests and submits again. The first steps of the T#1 run:
+
+| Submission | Change (from the agent's rationale) | Tune mean QTTFT |
+|---:|---|---:|
+| 0 | Unchanged LRU, submitted by the runner | 5.007 s |
+| 1 | Label blocks by workload class and prefill/decode; evict by learned reuse probability | 2.910 s |
+| 2 | Add a reuse-frequency bucket to the class | 2.980 s |
+| 3 | Drop the bucket; value blocks by expected hits per second in the cache | 2.911 s |
+| 4 | Protect blocks that a queued request is about to look up | 2.725 s |
+| 5–16 | One constant or one small addition at a time | 2.687–2.798 s |
+
+The loop ends after 30 submissions or when the agent runs
+
+```bash
+python submit.py --done --reason "<why>"
+```
+
+In all three runs the agent stopped itself (after 16, 23 and 22 submissions). The runner then
+selects the submission with the lowest tune mean QTTFT, the earliest on ties, copies it to the run
+folder as `policy.py`, and reports that submission's eval score. The agent never sees it.
 
 ## Results
 
