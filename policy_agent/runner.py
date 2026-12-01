@@ -145,11 +145,12 @@ class Evaluator:
         print(f'Replay {policy}/{split}: {folder.name}', flush=True)
         folder.mkdir(parents=True, exist_ok=False)
         completed = folder / 'completed.json'
+        block_size = getattr(self.args, 'block_size', 8)
         disabled_control = policy == 'NONE'
         if candidate and getattr(self.args, 'policy_interface', 'v1') == 'v2':
             from policy_agent.v2_bridge import V2Remote
             probe = V2Remote(Path(candidate).read_text(),
-                             {'api_version':2, 'capacity':self.args.gpu_blocks, 'block_size':8},
+                             {'api_version':2, 'capacity':self.args.gpu_blocks, 'block_size':block_size},
                              mode_only=True)
             try:
                 disabled_control = probe.initial['cache_mode'] == 'disabled'
@@ -169,8 +170,10 @@ class Evaluator:
             path = folder / var
             path.mkdir()
             env[var] = str(path)
-        cmd = [sys.executable, '-m', 'policy_agent.replay', '--model', str(ROOT/'models/Llama-3.2-1B-Instruct'),
-               '--device', 'cpu', '--max-num-seqs', '32', '--max-model-len', '131072', '--block-size', '8',
+        venv_python = ROOT / '.venv-sim312/bin/python'
+        replay_python = str(venv_python) if venv_python.exists() else sys.executable
+        cmd = [replay_python, '-m', 'policy_agent.replay', '--model', str(ROOT/'models/Llama-3.2-1B-Instruct'),
+               '--device', 'cpu', '--max-num-seqs', '32', '--max-model-len', '131072', '--block-size', str(block_size),
                '--simulator-enable-virtual-time', '--simulator-num-gpu-blocks', str(self.args.gpu_blocks),
                '--simulator-num-cpu-blocks', '50000', '--eviction-policy', ALIASES.get(policy, policy),
                '--simulator-ttft', '3.9e-05 * (batch_size ** 0.997) * (max_len ** 1.014)',
@@ -316,7 +319,7 @@ def claude_command(sandbox, coding_model):
             env[key] = os.environ[key]
     cmd = [claude,'--print','--output-format','stream-json','--verbose','--model',coding_model.split(':',1)[1],
            '--restricted','--safe-mode','--no-session-persistence','--debug-file','/dev/null','--permission-mode','dontAsk','--permission-prompts','none','--setting-sources','','--strict-mcp-config','--mcp-config','{"mcpServers":{}}',
-           '--tools','Read,Edit,Write,Bash','--allowedTools','Read,Edit,Write,Bash(python submit.py *),Bash(python smoke_test.py),Bash(python run_local.py *)',
+           '--tools','Read,Edit,Write,Bash','--allowedTools','Read,Edit,Write,Bash(python submit.py *),Bash(python smoke_test.py),Bash(python run_local.py *),Bash(python fast_submit.py *),Bash(python submit_batch.py *)',
            '--disallowedTools','Edit(./bin/**),Write(./bin/**),Edit(./bin),Write(./bin)',
            '--append-system-prompt',(sandbox/'prompt.md').read_text(),
            'Read policy_api.md, run_context.json and policy.py. Follow the task prompt.']
