@@ -318,7 +318,7 @@ def claude_command(sandbox, coding_model):
         if os.environ.get(key):
             env[key] = os.environ[key]
     cmd = [claude,'--print','--output-format','stream-json','--verbose','--model',coding_model.split(':',1)[1],
-           '--restricted','--safe-mode','--no-session-persistence','--debug-file','/dev/null','--permission-mode','dontAsk','--permission-prompts','none','--setting-sources','','--strict-mcp-config','--mcp-config','{"mcpServers":{}}',
+           '--no-session-persistence','--debug-file','/dev/null','--permission-mode','dontAsk','--setting-sources','','--strict-mcp-config','--mcp-config','{"mcpServers":{}}',
            '--tools','Read,Edit,Write,Bash','--allowedTools','Read,Edit,Write,Bash(python submit.py *),Bash(python smoke_test.py),Bash(python run_local.py *),Bash(python fast_submit.py *),Bash(python submit_batch.py *)',
            '--disallowedTools','Edit(./bin/**),Write(./bin/**),Edit(./bin),Write(./bin)',
            '--append-system-prompt',(sandbox/'prompt.md').read_text(),
