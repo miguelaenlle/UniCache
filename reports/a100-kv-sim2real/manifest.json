@@ -1,0 +1,1646 @@
+{
+  "README.md": {
+    "bytes": 5137,
+    "sha256": "a9c86e32ee0cf74cb5189afeed9155e20c5417363b1384e96a10ff73cd2a43bc"
+  },
+  "agent-runs/2026-11-29-all/calibration.json": {
+    "bytes": 1988,
+    "sha256": "e9a5835be76bccc36014ef9df049674ecb25db792862d43b2809f7ef64c5cd85"
+  },
+  "agent-runs/2026-11-29-all/complete.json": {
+    "bytes": 116,
+    "sha256": "a425d5af43ad50c1fe676234c0e2b5d978200b8fbc229ccee497ac97dfad74cf"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t1/baseline-results.json": {
+    "bytes": 2667,
+    "sha256": "b506eaefd32306e61695cb1de33f682292482efa445e8271e029c1a93350169f"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t1/comparison.csv": {
+    "bytes": 311,
+    "sha256": "23babe14173075f800a602812f7c563b4abdb68617fafdff0b1f75a27f563691"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t1/frozen-selection.json": {
+    "bytes": 315,
+    "sha256": "2bdad5ce6cf103145d5c17a30d366a41bd69e30f899262c04da849c210b8114a"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t1/latency-comparison.csv": {
+    "bytes": 1539,
+    "sha256": "47efa29b8bb572f68dc7a37d9d972d8b0584830cab50916d2161a0bbf38a3f49"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t1/parity.json": {
+    "bytes": 170,
+    "sha256": "3f4fd9b93ba1f30bf265e0ebf55e359f591d260b104b68df0e2766d0b530e693"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t1/policy.py": {
+    "bytes": 5445,
+    "sha256": "e73ff18deedd2af5225dcbc92195862eb3e22a401126dc23f2c90754644336f9"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t1/selected-eval-score.json": {
+    "bytes": 443,
+    "sha256": "959acf3645ad77bff562d5f9a6adab0e1a06a959b51fa6103e07815136455827"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t1/selection.json": {
+    "bytes": 22,
+    "sha256": "c6bd7d8af5f47c48c14c48cde8ec311832abc055a402e49abcadff1b939436b9"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t1/status.json": {
+    "bytes": 54,
+    "sha256": "efc56d5fe36e776a0edd88c3da68bc579b5f43849b6cf8f30a2e463fb38e5955"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t1/submissions/submission-0000/policy.py": {
+    "bytes": 10724,
+    "sha256": "3eb83bf3711ba4b5ce9622f896b168198227f4c12584eed5b9463440b3799f6d"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t1/submissions/submission-0000/rationale.md": {
+    "bytes": 54,
+    "sha256": "77cf4b1555343a63534e59ec9032ac2c361b85378b67c637f2262a48087b29c4"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t1/submissions/submission-0001/policy.py": {
+    "bytes": 4162,
+    "sha256": "f4c4c2d2da1973b3ec0a8be65d7641569c9f4c92bf82d60da28fe6f25b81a225"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t1/submissions/submission-0001/rationale.md": {
+    "bytes": 478,
+    "sha256": "1c12000e801d24bf3c78c8f2c2d07db30e2fd50b18ff1c5752e9936fe5c33893"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t1/submissions/submission-0002/policy.py": {
+    "bytes": 5116,
+    "sha256": "bfb74ee22fb2521290f3e5b000b08796c6d0dedba46418cf054ef13bb6d84841"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t1/submissions/submission-0002/rationale.md": {
+    "bytes": 431,
+    "sha256": "8759eed880c22cb8628eb0ddbde41d564b7a2a078efa4de2605e545739293549"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t1/submissions/submission-0003/policy.py": {
+    "bytes": 4694,
+    "sha256": "60a5968df9b59e4b6c0a147557f97b355f387658fcacc01ee23b302149f74ffa"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t1/submissions/submission-0003/rationale.md": {
+    "bytes": 483,
+    "sha256": "87685f9af668a5ee3d60ab042c34d30093681e92cc7310153485518dfb040c12"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t1/submissions/submission-0004/policy.py": {
+    "bytes": 6366,
+    "sha256": "e97547739b4d33f69e512d8aa6425e2ff4e72c75d276e1067a534cd598c2ae24"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t1/submissions/submission-0004/rationale.md": {
+    "bytes": 464,
+    "sha256": "b63360f1d80ce1fd312ea820d295df77c5fa944e683cbf0d28f57f9890cb16fe"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t1/submissions/submission-0005/policy.py": {
+    "bytes": 4238,
+    "sha256": "8aa4dd953c2abe73403e74d088047c68bd164dcc0f7b44fa8b47a288160a3bc2"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t1/submissions/submission-0005/rationale.md": {
+    "bytes": 520,
+    "sha256": "47d4adf10728462963e9f8c96c6655dfeb3d27619f3b3a75507ab6af27c1e8c6"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t1/submissions/submission-0006/policy.py": {
+    "bytes": 4488,
+    "sha256": "eb9daa01717b5a5b01adf4cd3519ba501b4e88fe2eed91b109bc4f77e1702225"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t1/submissions/submission-0006/rationale.md": {
+    "bytes": 577,
+    "sha256": "c74f49e84effe488c33639e41d060280c419ed7a92fa586eb168d7c918d46270"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t1/submissions/submission-0007/policy.py": {
+    "bytes": 4543,
+    "sha256": "b2161c495f204243ed738cdbd37dfde1aa4df3c1a4d6fd4518fbcb3f5b0302ee"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t1/submissions/submission-0007/rationale.md": {
+    "bytes": 514,
+    "sha256": "397a1b448571763a9f22694fad2e7a8e4dbe2c34de2d086303d82b3640f82988"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t1/submissions/submission-0008/policy.py": {
+    "bytes": 4703,
+    "sha256": "2498a10f21640758edb4067333a499ac0a3c50e61527fa0a54beee607313a4b6"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t1/submissions/submission-0008/rationale.md": {
+    "bytes": 544,
+    "sha256": "0d4c9ebc4c3b91a0669ce8ab11dc213357cf5022c964e0c6a10be8980bff512d"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t1/submissions/submission-0009/policy.py": {
+    "bytes": 4945,
+    "sha256": "da500bb51153d5c401a3f2b93f50a06a7dd645eebf7c870d57f5e9bc142f62ef"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t1/submissions/submission-0009/rationale.md": {
+    "bytes": 404,
+    "sha256": "84a1f3b25cd0c409d1a7ba669ceefc622311c7760145b9cac8486b90dab5cfd7"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t1/submissions/submission-0010/policy.py": {
+    "bytes": 4854,
+    "sha256": "d1c2e6cbe5de5a588523542240d83c06c673a9359105a07562e4b0630ddb2f7b"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t1/submissions/submission-0010/rationale.md": {
+    "bytes": 461,
+    "sha256": "6478aba98d0fcdbbfb8f920d69b9fc64af3c82d24036a86a5561158623800d93"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t1/submissions/submission-0011/policy.py": {
+    "bytes": 4935,
+    "sha256": "78d0007c4d2b5455a02072358f27765146a439c77f1056fb626c0e47b07984c5"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t1/submissions/submission-0011/rationale.md": {
+    "bytes": 458,
+    "sha256": "6e88c7b827cd655a2219cbdcb163d6f280dcff362cd8849c58c053c5a1c969d7"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t1/submissions/submission-0012/policy.py": {
+    "bytes": 4945,
+    "sha256": "0766b7f1e21483ab155b7fdf709b422a22a2585a7ec50505ce3781fb1903dc0b"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t1/submissions/submission-0012/rationale.md": {
+    "bytes": 513,
+    "sha256": "9c1e355a0cafffa2a805dd5683802089dd6bb7b216b1c2146d85e559f8113bf1"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t1/submissions/submission-0013/policy.py": {
+    "bytes": 5060,
+    "sha256": "b7c9719b2a37d66ab2fdc278e3c1904e2b05e89d791cdedd52b6613bf74ae417"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t1/submissions/submission-0013/rationale.md": {
+    "bytes": 432,
+    "sha256": "45675cd68bf3602c634221ac4d31e65687de189a37958566c84b05d85d613665"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t1/submissions/submission-0014/policy.py": {
+    "bytes": 4703,
+    "sha256": "2dce94361cd95bead1a0f5d42fbdf0ec2042828d1c7a366632ea92459d98cb3e"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t1/submissions/submission-0014/rationale.md": {
+    "bytes": 451,
+    "sha256": "901a8f73ae0e624204568a963117f085e0bada360bc6e8bb2821e2258b5fabf0"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t1/submissions/submission-0015/policy.py": {
+    "bytes": 4703,
+    "sha256": "0be7d5f1f02698c2efe3a44afdd252329ec5850b02be576f1116e8ae178c7c4f"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t1/submissions/submission-0015/rationale.md": {
+    "bytes": 434,
+    "sha256": "372ac9717991e36802dd2cbdb5b76b3c4458e399f40c8718bbe4c59b2e2bda19"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t1/submissions/submission-0016/policy.py": {
+    "bytes": 4982,
+    "sha256": "1c5b84d2a99424fa748949ebeb43e5c207376a570554f0c7b5fad987196669cb"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t1/submissions/submission-0016/rationale.md": {
+    "bytes": 491,
+    "sha256": "1f25bdd981fbad79849d834869d17e219991b5a168f2dd2226f3adbf862ed951"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t1/submissions/submission-0017/policy.py": {
+    "bytes": 4891,
+    "sha256": "7d08157f184f17087a05e7e406ce6bd6bc6f2871fdcfcef38d5c3da4df6d46f4"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t1/submissions/submission-0017/rationale.md": {
+    "bytes": 505,
+    "sha256": "40eb203340317e03feba680ceec2cac3661d291b573331b66f3dde3433bf505a"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t1/submissions/submission-0018/policy.py": {
+    "bytes": 5094,
+    "sha256": "cf843863f2eb7fcdb710ac6edfc4e16a8f062ce4c8450df90f783df360b1f872"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t1/submissions/submission-0018/rationale.md": {
+    "bytes": 584,
+    "sha256": "843f718d3801563ff045bccdfa71c1d1ec5386aca9ea1faef7b796fe6ab0dfa6"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t1/submissions/submission-0019/policy.py": {
+    "bytes": 4946,
+    "sha256": "7719c78a11ce92841b8b2018f10361693ff507d449776e72e698ee7c05306192"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t1/submissions/submission-0019/rationale.md": {
+    "bytes": 425,
+    "sha256": "cd4c27e4474715932f50bfba5a2f0204ca6c0bd6a808f0e11cbfd233dca6496f"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t1/submissions/submission-0020/policy.py": {
+    "bytes": 5813,
+    "sha256": "6447906a708214c5c31346d6aa10872b7b96b53aaf5aaae5612af82865b15c62"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t1/submissions/submission-0020/rationale.md": {
+    "bytes": 520,
+    "sha256": "fab54444d6963d78e117a74fe34e27f86f0d600e594504fb04fdcd19d18b5109"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t1/submissions/submission-0021/policy.py": {
+    "bytes": 4898,
+    "sha256": "e46d6eef35e799648970a82ac4ff92b58a9fe36e659b30af0120ebc233ce825e"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t1/submissions/submission-0021/rationale.md": {
+    "bytes": 480,
+    "sha256": "aef51e3b83ddcfb796b111fd28cfdf841301063506fa27ddd981eaca075830be"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t1/submissions/submission-0022/policy.py": {
+    "bytes": 4891,
+    "sha256": "48bccdd5f38aebf2f6087266125fded1222f52ef353324b9ff791614a7f43791"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t1/submissions/submission-0022/rationale.md": {
+    "bytes": 500,
+    "sha256": "4a369fe504a13af00e0695156077583cbb542bf58003e1dd8cf225ab228a3d5a"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t1/submissions/submission-0023/policy.py": {
+    "bytes": 5226,
+    "sha256": "415ca19c19d5e92761310a491a837832b56030cd214217b3419c77ecde06b3dd"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t1/submissions/submission-0023/rationale.md": {
+    "bytes": 515,
+    "sha256": "f0b9c552e516762c95fd8ac33b4cdcf9b8744b138453ab6bec79c38e032a7340"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t1/submissions/submission-0024/policy.py": {
+    "bytes": 4891,
+    "sha256": "e6b63fdd662767b43c9cc0a6f123d837b9b1b016b74201d127c8cd04e4c51778"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t1/submissions/submission-0024/rationale.md": {
+    "bytes": 584,
+    "sha256": "264b203a38e729e25efc3133c8a107cac89350f3f920a5b3c16d47aebaeed0c4"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t1/submissions/submission-0025/policy.py": {
+    "bytes": 5185,
+    "sha256": "b5bd97e5aa1e04fc639a2396662d00722dea0762d07f70f70aa3f14fec49d998"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t1/submissions/submission-0025/rationale.md": {
+    "bytes": 548,
+    "sha256": "41c854e64d87f415c009b8eb92407d621e4eb045122dfa25da29023811270e20"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t1/submissions/submission-0026/policy.py": {
+    "bytes": 5464,
+    "sha256": "d3be352b8cd8a5899f678b3ac7e063437c3464c7dc094bbf757153ab49df5980"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t1/submissions/submission-0026/rationale.md": {
+    "bytes": 533,
+    "sha256": "00193e07b51af66ac6035cd0bede945b64fe0a772fd1a66e09a7366a613f0e4f"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t1/submissions/submission-0027/policy.py": {
+    "bytes": 5259,
+    "sha256": "b0fe0e52f48a7a7172569d9334806b703e4240f1bea16ad9f69b6ff2651a15d8"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t1/submissions/submission-0027/rationale.md": {
+    "bytes": 566,
+    "sha256": "45005a9e82feff7ae78c4cfc2e84b1b3b20b6a0b27d66608e0c2bcb7f0cb2852"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t1/submissions/submission-0028/policy.py": {
+    "bytes": 5194,
+    "sha256": "089d4c84563474fdf4e06b6e6a4f9f33a6e8ff0d0b967898ed0af89582f9322c"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t1/submissions/submission-0028/rationale.md": {
+    "bytes": 455,
+    "sha256": "8559e8568ee39ce2106f6526de60a424b9623abed61e14a77fa858a25ba52b8b"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t1/submissions/submission-0029/policy.py": {
+    "bytes": 5359,
+    "sha256": "f0e56c18f2defee0db1bacb0422adbde74f1aef7d6f10e40dbc5d1519a4973e1"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t1/submissions/submission-0029/rationale.md": {
+    "bytes": 549,
+    "sha256": "06f5fc40c21c03ee221ef46074c23e600861e28c4ed2ca3b180158d7cf827081"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t1/submissions/submission-0030/policy.py": {
+    "bytes": 5445,
+    "sha256": "e73ff18deedd2af5225dcbc92195862eb3e22a401126dc23f2c90754644336f9"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t1/submissions/submission-0030/rationale.md": {
+    "bytes": 469,
+    "sha256": "9e8b83cb223e242cfbb647e732c5813b77605d1bf74c177111081762173d6325"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t1/submissions.jsonl": {
+    "bytes": 34388,
+    "sha256": "8c86b8d681946aac52d7fe7b1f8a44eec44a1e3d44f29130d4a727bd4788c06d"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t2/baseline-results.json": {
+    "bytes": 2662,
+    "sha256": "81c36d1ea723e988693cc8a61f2cc233a7ec1e730419216fb9b11280dd711b59"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t2/comparison.csv": {
+    "bytes": 326,
+    "sha256": "7ab1e5ffcbb82920cfb3c1f99696d23a4e1109e452ac8c1836fc438be5c1382e"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t2/frozen-selection.json": {
+    "bytes": 315,
+    "sha256": "5ecaa94fcdd0f07a50afeab916a137f47c10a3acd20fc01e57c64b509472f83d"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t2/latency-comparison.csv": {
+    "bytes": 1735,
+    "sha256": "46176049d670c2b1c4e1002f9c68241cf347230322f1352311c59b00ac12b097"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t2/parity.json": {
+    "bytes": 170,
+    "sha256": "d57ae2f4745b6b86a836cf86cb85a994767fc163db3ff1519396b157ad46b22c"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t2/policy.py": {
+    "bytes": 5474,
+    "sha256": "9b77f76969187efe09a308af2ab25116435757896f84e6bf005915c9eb37e835"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t2/selected-eval-score.json": {
+    "bytes": 447,
+    "sha256": "c4d415c2a7d45cc0e293f10033da6949d818caf48e8e2ae17fae6a94c2e0d0e4"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t2/selection.json": {
+    "bytes": 22,
+    "sha256": "a90045f9bb1358adee492bf5bee01bc4c8d84e15b02c19754d8e0ba9e8dcd17f"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t2/status.json": {
+    "bytes": 54,
+    "sha256": "cc730f9b1fc910faa4a2f52405c5efcafa4a1e6cbe373514bbe6eb2cc2281014"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t2/submissions/submission-0000/policy.py": {
+    "bytes": 10200,
+    "sha256": "9ba5f522e6d4dcd81740b058ffd90c4984161313c6275f4387272b5837de1196"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t2/submissions/submission-0000/rationale.md": {
+    "bytes": 54,
+    "sha256": "77cf4b1555343a63534e59ec9032ac2c361b85378b67c637f2262a48087b29c4"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t2/submissions/submission-0001/policy.py": {
+    "bytes": 4573,
+    "sha256": "f7cc6d28d0828563ff9111e1adf1fc7e38b61a45899a2b18c0f57e16c16d0eca"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t2/submissions/submission-0001/rationale.md": {
+    "bytes": 478,
+    "sha256": "aacbdefaff6def8889820e38f9807032ce1937a758f31f51fb62b1f08eadd04e"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t2/submissions/submission-0002/policy.py": {
+    "bytes": 7988,
+    "sha256": "f7a4efcfb563c9409229b1dfa5f536bd6f090b51492d9e8b78901b8c3410d5c4"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t2/submissions/submission-0002/rationale.md": {
+    "bytes": 544,
+    "sha256": "b06e77f6ed3cec2b1ca537e9ee0ac2b6df64ae581298564af5d4c816100a6be7"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t2/submissions/submission-0003/policy.py": {
+    "bytes": 5959,
+    "sha256": "d4eb57b2fd17871e0b75387d2b2d1448d20700484dae756d914348217b0b4249"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t2/submissions/submission-0003/rationale.md": {
+    "bytes": 514,
+    "sha256": "681c6fce6ee8c7741b76ddeb06789c31cea76df5629c8308c87770b8d2192189"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t2/submissions/submission-0004/policy.py": {
+    "bytes": 4731,
+    "sha256": "b3dc625c0a076de79706273230bc87fb552563c1f183e5b3aeb2cea08d4fb1b1"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t2/submissions/submission-0004/rationale.md": {
+    "bytes": 559,
+    "sha256": "f22781327854a189eb7093751839ac8e875b719a1fa7fe78edf26b30396819f0"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t2/submissions/submission-0005/policy.py": {
+    "bytes": 4572,
+    "sha256": "41e8499108a0c79122b1666e46f977fcc5f338a23ed9fe1039bd2355b42edcf6"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t2/submissions/submission-0005/rationale.md": {
+    "bytes": 378,
+    "sha256": "bf0f8b4a861d049b911cdf1b435199e5653bd88838c79cdd51106e8a53e2220d"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t2/submissions/submission-0006/policy.py": {
+    "bytes": 4572,
+    "sha256": "11e007339670df2510944b2e6e0a1da0d157b929265f8a7b88449d881dd9437f"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t2/submissions/submission-0006/rationale.md": {
+    "bytes": 408,
+    "sha256": "e98c61b5b6658338154e768c1fe0b8a49a562db60ac296dd33279d726f1eb35b"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t2/submissions/submission-0007/policy.py": {
+    "bytes": 4573,
+    "sha256": "fc65b0df8c30df586ec2d23e536a4cbf57a689309c582434560dd502dc65cf7c"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t2/submissions/submission-0007/rationale.md": {
+    "bytes": 388,
+    "sha256": "d4818b454bce8084870e9b09ebf9270b995a6d5f0197c375b9052efc2290f168"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t2/submissions/submission-0008/policy.py": {
+    "bytes": 5133,
+    "sha256": "a922129c1fc3ded9c4973f3d43da62c7ff6ae4312f887ec57019a262054b9140"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t2/submissions/submission-0008/rationale.md": {
+    "bytes": 431,
+    "sha256": "46cb729437ae3878ca0313c5a489cfccb78a23ef6bf1a16a65e4d830b474ecf1"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t2/submissions/submission-0009/policy.py": {
+    "bytes": 4635,
+    "sha256": "15ba8a1199a0eeb793e14ac501efa45895c4eb40cbe327bb8e99b72ffdaa3840"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t2/submissions/submission-0009/rationale.md": {
+    "bytes": 485,
+    "sha256": "3f0fc9f9408bcd53ceabd6a4ed492446ab4118bbeabb0cde159637005ed512e6"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t2/submissions/submission-0010/policy.py": {
+    "bytes": 4584,
+    "sha256": "e6f292a1986e612ec0f78c54a945eda71aabdf43b58c813c50febb7ae6c0ff5c"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t2/submissions/submission-0010/rationale.md": {
+    "bytes": 463,
+    "sha256": "f36a953d2a40f5d2510e8716f1ac58b04b8681b32c5bb396edf00ec9fd63161f"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t2/submissions/submission-0011/policy.py": {
+    "bytes": 4997,
+    "sha256": "f51bb81152e6241a96efe7384a558d37e949a0e9313de583b669f6431c198fdd"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t2/submissions/submission-0011/rationale.md": {
+    "bytes": 558,
+    "sha256": "d723ac6feb5b96efd3118a4896148f6792fe70e6eb03bad7a6840c2d6c48baae"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t2/submissions/submission-0012/policy.py": {
+    "bytes": 5126,
+    "sha256": "a62d1448aaa338a90fdb312ee589f6b00b152f85c3dee29dfc01cb66b96316cb"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t2/submissions/submission-0012/rationale.md": {
+    "bytes": 460,
+    "sha256": "1151dad8d27a2e85b4d2662a9ca3ba1871f9a5d5f5d833c92147be26fbdff35b"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t2/submissions/submission-0013/policy.py": {
+    "bytes": 5350,
+    "sha256": "cbb1cdc4958809fd9ada25755f31d6e30364cbd352488da72b29e73f805979a9"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t2/submissions/submission-0013/rationale.md": {
+    "bytes": 525,
+    "sha256": "c93968e6770ac46fe7daed40d9ef45f919c7bdd516d569c981944d9dae179c3a"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t2/submissions/submission-0014/policy.py": {
+    "bytes": 6047,
+    "sha256": "12fef217d0a68f534df02b7675b1687afbeadb9fb0a3793d03eac0eda1fe9070"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t2/submissions/submission-0014/rationale.md": {
+    "bytes": 535,
+    "sha256": "c79483145ced8259e616ea466011034f487b318d04ba5e8d3d6d0e3c60e7dcc6"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t2/submissions/submission-0015/policy.py": {
+    "bytes": 5245,
+    "sha256": "b61a3e71c729b456805a8cbea7303b95a28f2cb4001c5f04a0dda6c07d28c2f7"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t2/submissions/submission-0015/rationale.md": {
+    "bytes": 584,
+    "sha256": "5bfcee7fdd0566fcc25e93116f65c3567d18e6b2d42d2ac8fb3b13f65ba3f1fa"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t2/submissions/submission-0016/policy.py": {
+    "bytes": 5345,
+    "sha256": "43151066fdf3d7ddcebf4eae7cd0e23e1ce5174acd1a66d9d399842980c0894a"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t2/submissions/submission-0016/rationale.md": {
+    "bytes": 632,
+    "sha256": "cc516bea321cd9ed1412caf02a47aca9352fdb0b1df247f1670f21aab2db8176"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t2/submissions/submission-0017/policy.py": {
+    "bytes": 5123,
+    "sha256": "f860f06059063264a8bd80bf2294fdcb3ab471285b9a387dd4e9aa6a45966321"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t2/submissions/submission-0017/rationale.md": {
+    "bytes": 507,
+    "sha256": "3bfd642af619af623767fc3fa4940d188f483aa0c854cdfa0dcb5e16bb2d1d87"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t2/submissions/submission-0018/policy.py": {
+    "bytes": 5305,
+    "sha256": "7e15df216fee25e7821bbd5023cd035c991ec0a3af5a42904044a3d5a61177bd"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t2/submissions/submission-0018/rationale.md": {
+    "bytes": 497,
+    "sha256": "d273e3fa0436d2eaf7090b9ac13bcaac31dcefe6e53ca32e951412b48be007f2"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t2/submissions/submission-0019/policy.py": {
+    "bytes": 5306,
+    "sha256": "cbe19f6e66ff560321370ebf1818bdca9569ba439e2bb702114470dc23ec9718"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t2/submissions/submission-0019/rationale.md": {
+    "bytes": 532,
+    "sha256": "9e80627c462c0092bfd82c2d0dfa3761bca46b8dc1eca22a013d529c304bed88"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t2/submissions/submission-0020/policy.py": {
+    "bytes": 5474,
+    "sha256": "8118832eaeb0b432ff162c669a241b0ad26003f524865d6f71b0e2809653d057"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t2/submissions/submission-0020/rationale.md": {
+    "bytes": 590,
+    "sha256": "2fe15d14eaf9b1adb6985639ab52dde4b760fef3f02b6efe04dbec7a32a434cd"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t2/submissions/submission-0021/policy.py": {
+    "bytes": 5568,
+    "sha256": "281d0204fe838caa7655253251dbe1adbbc3f231f253d168bf4df10c9d98e10a"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t2/submissions/submission-0021/rationale.md": {
+    "bytes": 508,
+    "sha256": "3565b8ddb2750be75f8e2229751eda4a577a5f1b7922d0aa160a721e39c22e51"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t2/submissions/submission-0022/policy.py": {
+    "bytes": 5638,
+    "sha256": "0b081780e9aba68d25fb15c744ec892f6efb18dc68b984c8394792b6188b1eef"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t2/submissions/submission-0022/rationale.md": {
+    "bytes": 641,
+    "sha256": "209c3bf6f646ee0959a79e135c31edd730bd63f42f2182a18d809a7863b9cb35"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t2/submissions/submission-0023/policy.py": {
+    "bytes": 5897,
+    "sha256": "eeb14c3d0eae02713e4e741e55bc9ff65a5a1cee73e812fb6a7b1219359b753d"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t2/submissions/submission-0023/rationale.md": {
+    "bytes": 570,
+    "sha256": "9996927b51486ec9ce918e3583b2999a39c6565df71bd0e07088928bb83b264a"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t2/submissions/submission-0024/policy.py": {
+    "bytes": 6518,
+    "sha256": "bf8862235d8a02521423959a279258d7b97874f683f8f9c5f9d00534e6a75df4"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t2/submissions/submission-0024/rationale.md": {
+    "bytes": 652,
+    "sha256": "56ad6ae31b16f1cd1b794e64774c8f4114d6f61fa7ca696bf5b7cdedbe3b31b7"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t2/submissions/submission-0025/policy.py": {
+    "bytes": 6174,
+    "sha256": "775a12f2d05e7cb1c2b49c7ed132dade942b592a8b338b81f8fca8ac65eb2adf"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t2/submissions/submission-0025/rationale.md": {
+    "bytes": 657,
+    "sha256": "46daaf6cad6dbd8171f663c449dc01a79165eafd9fb8af0dbe98b855e8ba19c4"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t2/submissions/submission-0026/policy.py": {
+    "bytes": 5742,
+    "sha256": "598e631d232c234d689f23d5f6346524df3840b78495628c431e6cee8abe1eea"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t2/submissions/submission-0026/rationale.md": {
+    "bytes": 469,
+    "sha256": "0202458029c8a95e998c7fd018811e4705e7e3522b178bcba7cff5c6b2c7b318"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t2/submissions/submission-0027/policy.py": {
+    "bytes": 5474,
+    "sha256": "9b77f76969187efe09a308af2ab25116435757896f84e6bf005915c9eb37e835"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t2/submissions/submission-0027/rationale.md": {
+    "bytes": 528,
+    "sha256": "bae9f668549812f5bab120c3f4df2444b97e7521daba6660a51dac62034dc9fe"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t2/submissions/submission-0028/policy.py": {
+    "bytes": 5605,
+    "sha256": "2b38e41a74852830a50c8c724c8126acd8b5662247a806bbbbe3a9ca5e38d798"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t2/submissions/submission-0028/rationale.md": {
+    "bytes": 448,
+    "sha256": "f068a3a5dc92cc34a52598c78ef8ab623bd7d38ba816870a66dfaf1319e707ea"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t2/submissions/submission-0029/policy.py": {
+    "bytes": 5620,
+    "sha256": "aa659b9dc723d977004df59b6d84281dc9975ad190c7a418e75134fa6f12a53d"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t2/submissions/submission-0029/rationale.md": {
+    "bytes": 570,
+    "sha256": "3e5bef6f24eba8b3a36d1a1533dda886b0bf8f845586af0459896045365fd9f2"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t2/submissions/submission-0030/policy.py": {
+    "bytes": 5524,
+    "sha256": "f3ecde28672386d95411bd8a0a8c4a7c6b68c32511376989fc0707ac51dbeec2"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t2/submissions/submission-0030/rationale.md": {
+    "bytes": 560,
+    "sha256": "5e2063aaada8997488990b889cce24b5299df51653f2c617889b5bbe87ffa0de"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t2/submissions.jsonl": {
+    "bytes": 35101,
+    "sha256": "2ea41e37d740beb1739875a0251f7e08da965163adf64f53890b572abfc3af76"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t3/baseline-results.json": {
+    "bytes": 2653,
+    "sha256": "0a8705cc9a446b0b5a462324820b57c1600730ff5ab97f048dc3cd1e4f0bb3d0"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t3/comparison.csv": {
+    "bytes": 330,
+    "sha256": "7d52e5032f47c54df396c82d5145f52372e102dcd328035e44d36bfac73d8ddf"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t3/frozen-selection.json": {
+    "bytes": 320,
+    "sha256": "31558ad5a976afc00fcf1e350467d694c9f7a07ebdcfee24feee83c1d9f97ab9"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t3/latency-comparison.csv": {
+    "bytes": 1725,
+    "sha256": "30c15605daacb7b0acddab408012a5779b57ae166e5c5d55a51d96b9d2410cf8"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t3/parity.json": {
+    "bytes": 175,
+    "sha256": "70f55fd5e5ab1852c1e4f46929f520d48fd985ef5099fb42300f004653f2571d"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t3/policy.py": {
+    "bytes": 16063,
+    "sha256": "7d35a8d37e4f429563ef20fa8813b2d53c94a521f30f9c8bd9ed33d46e94ccdf"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t3/selected-eval-score.json": {
+    "bytes": 443,
+    "sha256": "c82da32194f90a1528b9f430ca8c1434964610f63ddc7dff25fb1cf7ca6daef9"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t3/selection.json": {
+    "bytes": 22,
+    "sha256": "c6bd7d8af5f47c48c14c48cde8ec311832abc055a402e49abcadff1b939436b9"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t3/status.json": {
+    "bytes": 54,
+    "sha256": "efc56d5fe36e776a0edd88c3da68bc579b5f43849b6cf8f30a2e463fb38e5955"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t3/submissions/submission-0000/policy.py": {
+    "bytes": 31696,
+    "sha256": "4126b55356bbe43023dbbfa6bd9d700a11f93d8c3d73b591f7eb7c45568d4456"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t3/submissions/submission-0000/rationale.md": {
+    "bytes": 54,
+    "sha256": "77cf4b1555343a63534e59ec9032ac2c361b85378b67c637f2262a48087b29c4"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t3/submissions/submission-0001/policy.py": {
+    "bytes": 13477,
+    "sha256": "9f6ed44697ebc25cd488e0d6a27507d0204bd7631b26181f85f33208e4c6799d"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t3/submissions/submission-0001/rationale.md": {
+    "bytes": 506,
+    "sha256": "8e10fca2f9c81e78dcd380316ff5b3a54c078afb0eba084915ee3a32262410c0"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t3/submissions/submission-0002/policy.py": {
+    "bytes": 13479,
+    "sha256": "c30e7c05af531d3f86182d96e8713d0bd57289214ba79b7da1ea672cfb80180e"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t3/submissions/submission-0002/rationale.md": {
+    "bytes": 371,
+    "sha256": "69e1f8656df1c3cde7f209da5f17ff0bd705064c85f8e4799d14c1eeaada3421"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t3/submissions/submission-0003/policy.py": {
+    "bytes": 13943,
+    "sha256": "13b0a383fd442a1294b38a836eb93ed13a6ff21599febea653f5e137c6ddbdaa"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t3/submissions/submission-0003/rationale.md": {
+    "bytes": 366,
+    "sha256": "b32e67b1ed41105fb382dc0b8bf150a9aa60247bf1762bfb0144cd64142717a8"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t3/submissions/submission-0004/policy.py": {
+    "bytes": 14393,
+    "sha256": "e7dcf30b897ee2e731a6fd91c7b3790aec7e7d913f3dc2d3603329ea42d41967"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t3/submissions/submission-0004/rationale.md": {
+    "bytes": 467,
+    "sha256": "4b261208f6b746326582c3a8e943751c39a3a4a6a5809f02c9a95c0eb4117e16"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t3/submissions/submission-0005/policy.py": {
+    "bytes": 14489,
+    "sha256": "0e8bd3b487a27a72ba75d2d0b6671272720bbe5bc1a7204b3887eaad9a1e0eef"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t3/submissions/submission-0005/rationale.md": {
+    "bytes": 399,
+    "sha256": "01abb1014d26c3a4ea32b16d5704e2c6c274c7eaa23760fcdf06c9473850b0ea"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t3/submissions/submission-0006/policy.py": {
+    "bytes": 14395,
+    "sha256": "48b8d5fe867ef4142e7553d19376b58aec5aa432e68035cbc767d58475e1acad"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t3/submissions/submission-0006/rationale.md": {
+    "bytes": 494,
+    "sha256": "7355887fa5b6b097d0c4315837ff75dd4ea9fc20d068b37ce5225ac2222ecaff"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t3/submissions/submission-0007/policy.py": {
+    "bytes": 15193,
+    "sha256": "fd8d40277ee681e00ec0a3d1d8d38f8c487f9b48e58104867bbbb020aefa8b4c"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t3/submissions/submission-0007/rationale.md": {
+    "bytes": 462,
+    "sha256": "60d2d56cca8237304eeb94d57112250eefe63c5b16c705698a30c6c4dcd098dc"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t3/submissions/submission-0008/policy.py": {
+    "bytes": 15056,
+    "sha256": "dead89f8f7686c3c8b7c55839a873fa3050e03ea323a577980e6ecc423c03757"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t3/submissions/submission-0008/rationale.md": {
+    "bytes": 595,
+    "sha256": "f886509612b07cf923846fa704d1a22c888b57bba6c7efffdbeca3114bf070b3"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t3/submissions/submission-0009/policy.py": {
+    "bytes": 15269,
+    "sha256": "2ac51503e291603da86871630f83e45f27628b391ee2cba1bc2ca3c00f770b7f"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t3/submissions/submission-0009/rationale.md": {
+    "bytes": 522,
+    "sha256": "f86029c2d84dfc8f56f0dfe6ccc991d2004bcf412b9f7d35e1e4c4243b746792"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t3/submissions/submission-0010/policy.py": {
+    "bytes": 15210,
+    "sha256": "089277759960f1c9dc2de43f4f20837c2813c564f3a10a958bd263db0ef1c549"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t3/submissions/submission-0010/rationale.md": {
+    "bytes": 521,
+    "sha256": "a4ddec08c57af4932173af5da64ec8ae6318a69d3c4b3e87212eda8d417cb741"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t3/submissions/submission-0011/policy.py": {
+    "bytes": 14988,
+    "sha256": "9047209fee0ded06c61cd8db58bdff42ac20c52b8039c4b9990407e5234362b3"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t3/submissions/submission-0011/rationale.md": {
+    "bytes": 530,
+    "sha256": "c44f613982c0bcfcdc936a067d1143490935276f7c81a2954df01bd8701480fa"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t3/submissions/submission-0012/policy.py": {
+    "bytes": 15057,
+    "sha256": "68e57bcc249dcf8979c1f37db2f19ac8106633edc457245d4e89e7dae78217af"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t3/submissions/submission-0012/rationale.md": {
+    "bytes": 409,
+    "sha256": "4dac7196fc83e22aa72426adb7b1bc085ae0f79b6cdc258f65d0163d2f10bad1"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t3/submissions/submission-0013/policy.py": {
+    "bytes": 15056,
+    "sha256": "c98f020d527877fca106c373ab9dfa13f01ffc5c576f3ce3c229c7d08da004a1"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t3/submissions/submission-0013/rationale.md": {
+    "bytes": 438,
+    "sha256": "54aefee5c8b743f01438e791674a5bf228bf5fd9fb235b1761e6ff29d3077c41"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t3/submissions/submission-0014/policy.py": {
+    "bytes": 15050,
+    "sha256": "7fcc0b8068c8e99cbf4a83a379b361fe99186c3e60e755f7d6c153d060f83ec9"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t3/submissions/submission-0014/rationale.md": {
+    "bytes": 505,
+    "sha256": "68c9186528a316872749835466e798c9259110370d24f9419319dbb53af0d48c"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t3/submissions/submission-0015/policy.py": {
+    "bytes": 15357,
+    "sha256": "c6967a5f13f117efbd29dbc05d2b9d05b5e230584ae633b77618d8fb741a4460"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t3/submissions/submission-0015/rationale.md": {
+    "bytes": 441,
+    "sha256": "f2de2972d7c9e39ba01a329e4f4aa0e14aff5818826d902c3dee27c9f24ddaed"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t3/submissions/submission-0016/policy.py": {
+    "bytes": 15152,
+    "sha256": "e06f7b97cf663915ad4c194d6e7b6bf40c3bcef9534eb306f73d0a21993c69aa"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t3/submissions/submission-0016/rationale.md": {
+    "bytes": 570,
+    "sha256": "cf3f8b5ba31380065d50e656fe8a2ad30927cd202b7daff9b7b80985c058680f"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t3/submissions/submission-0017/policy.py": {
+    "bytes": 15152,
+    "sha256": "6f16fcce5ada4e16c96ebaff3ca2b384896f8475e9a965d6c97ddd4c98975351"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t3/submissions/submission-0017/rationale.md": {
+    "bytes": 417,
+    "sha256": "4500861436771c4aa26522fe2c21054b08b652fd7c3b1767ee911deb977c9532"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t3/submissions/submission-0018/policy.py": {
+    "bytes": 14752,
+    "sha256": "b6bf28fe0144a6597bf1846a4bf2661c132f8d9ae1b8671fa08062f161b269f1"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t3/submissions/submission-0018/rationale.md": {
+    "bytes": 481,
+    "sha256": "9e5d44f5919b03b7f4524e979249b821601224ff7447aac63bcbd16ea367168b"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t3/submissions/submission-0019/policy.py": {
+    "bytes": 16993,
+    "sha256": "42f6cbdb5210db17917920b3822624ba25b529399b3c46cfabcef11d7e39769c"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t3/submissions/submission-0019/rationale.md": {
+    "bytes": 574,
+    "sha256": "fd69ff07da9d30f62be157cfd5072734f885ae0ab19fcea12aa402aac488c586"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t3/submissions/submission-0020/policy.py": {
+    "bytes": 15255,
+    "sha256": "6ab3d69cd8f6aff684105d2675ccbabe7bff92fa0f5109f8b402c8beb34fb90d"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t3/submissions/submission-0020/rationale.md": {
+    "bytes": 485,
+    "sha256": "d1511f7670cfd8ec48f2548b176ec92c8e4cd8360b9a139591839a15be29acc1"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t3/submissions/submission-0021/policy.py": {
+    "bytes": 16647,
+    "sha256": "2458f40e37e02af1e0af29ec64cc6c0efd28b2ce7e5941cc316003ab37785ac3"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t3/submissions/submission-0021/rationale.md": {
+    "bytes": 555,
+    "sha256": "30e914edc2904b9721b6c2f4e630ac83a05fd55b5d7394d3c1ae2c582e0e8193"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t3/submissions/submission-0022/policy.py": {
+    "bytes": 15895,
+    "sha256": "7a57accd42d8c52353aee4e444041f0c8f1395ddbf2d0a7212ac707c856b9962"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t3/submissions/submission-0022/rationale.md": {
+    "bytes": 612,
+    "sha256": "7223c2c2770dcdc047c89a8340485a1db24d6e31e0251f9a7e37affdad6d8848"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t3/submissions/submission-0023/policy.py": {
+    "bytes": 15508,
+    "sha256": "9d96000e5694e40aa4e5c69d6e2c4bcaa6bc3ed484ffa83f34794cc134afe8a8"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t3/submissions/submission-0023/rationale.md": {
+    "bytes": 522,
+    "sha256": "674ffa814c4c21d8ed93cecea884f136ec05e1870af3af98e86c14848595502b"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t3/submissions/submission-0024/policy.py": {
+    "bytes": 15779,
+    "sha256": "7d8c7d9ee1f7f2bb167ae8506226369ea009875a56e0495beb3918fedeb8d5df"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t3/submissions/submission-0024/rationale.md": {
+    "bytes": 601,
+    "sha256": "d96026055bc7c20fb3d8be174216036b2acf2d0520a0ca6d6cfa2c5ce6fc600f"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t3/submissions/submission-0025/policy.py": {
+    "bytes": 17909,
+    "sha256": "5f41ed28181a1bfeb77f6a5f917ebc20cef39457cbf5b933779b7465432381ec"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t3/submissions/submission-0025/rationale.md": {
+    "bytes": 536,
+    "sha256": "66f817c55cc87343253ac6380759eff72b9955caf6367e3965201642c66c0ad6"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t3/submissions/submission-0026/policy.py": {
+    "bytes": 15430,
+    "sha256": "7f81ff83884e42c2b8316f36ea22022c248d1c5e1d34237dac8b68759ee3b722"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t3/submissions/submission-0026/rationale.md": {
+    "bytes": 567,
+    "sha256": "8b394875200d27cb845baf698a90d5666ade18c5aab6ebb108850423e46dc11f"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t3/submissions/submission-0027/policy.py": {
+    "bytes": 15414,
+    "sha256": "a8ebc53d04090eca3f1129e57696af82815072d64bc1479359b344ee39557e93"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t3/submissions/submission-0027/rationale.md": {
+    "bytes": 521,
+    "sha256": "cef9a5c5a359c0122979b6c67115af981f443f7a967c01300fece920b395d188"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t3/submissions/submission-0028/policy.py": {
+    "bytes": 15584,
+    "sha256": "a93f076613e0b61308c7244539b0c825671bbc0af794607b58291ec3e77bc33b"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t3/submissions/submission-0028/rationale.md": {
+    "bytes": 526,
+    "sha256": "e6031f3496776978cd2a517fa9267616107161c378306c2d30c78f1a32ff158f"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t3/submissions/submission-0029/policy.py": {
+    "bytes": 15863,
+    "sha256": "a9e4ded8b79ce7d0916b39ec3be7e02b198569c3077326ad01921b83875b0587"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t3/submissions/submission-0029/rationale.md": {
+    "bytes": 480,
+    "sha256": "58cacf4f374adb1430da4e77e50a1bd5cdd6bdd49239445cd05103a9347890b1"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t3/submissions/submission-0030/policy.py": {
+    "bytes": 16063,
+    "sha256": "7d35a8d37e4f429563ef20fa8813b2d53c94a521f30f9c8bd9ed33d46e94ccdf"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t3/submissions/submission-0030/rationale.md": {
+    "bytes": 524,
+    "sha256": "5b1adb0445abe0aafa429755fe5a734253cfc00d5c9a3f145c23172a4b61105c"
+  },
+  "agent-runs/2026-11-29-all/hybrid-t3/submissions.jsonl": {
+    "bytes": 34351,
+    "sha256": "32856898251467429f860921eeae7dd1c6c73bc7e0b9b9a86aecd61d064cf6e2"
+  },
+  "agent-runs/2026-11-29-all/input-provenance.json": {
+    "bytes": 5486,
+    "sha256": "4fe835fcbc117dc7d3feec810689e26580d714c7678d7498543eac93c1839782"
+  },
+  "agent-runs/2026-11-29-all/run-plan.json": {
+    "bytes": 906,
+    "sha256": "97f14d60d7579dfaf0138385e6dea980f791986ccee02c2044356111ee9165d7"
+  },
+  "agent-runs/2026-11-30-t1-rate05/calibration.json": {
+    "bytes": 1988,
+    "sha256": "e9a5835be76bccc36014ef9df049674ecb25db792862d43b2809f7ef64c5cd85"
+  },
+  "agent-runs/2026-11-30-t1-rate05/complete.json": {
+    "bytes": 82,
+    "sha256": "4ea1a509ddce43079d0a576f379ecc91e9f61bcd1c60bc3146010c4cd1ca4093"
+  },
+  "agent-runs/2026-11-30-t1-rate05/hybrid-t1/baseline-results.json": {
+    "bytes": 2665,
+    "sha256": "8eaac6cad333a9430f122fafa6db9bc007143ef9d9e75b1b687d8991899a3fb2"
+  },
+  "agent-runs/2026-11-30-t1-rate05/hybrid-t1/comparison.csv": {
+    "bytes": 332,
+    "sha256": "64c423d4a3a2b0cf18897f4fa62b46eb8698be3fa7162ac6a458cb49fe2e5efa"
+  },
+  "agent-runs/2026-11-30-t1-rate05/hybrid-t1/frozen-selection.json": {
+    "bytes": 315,
+    "sha256": "7364ab555292bcb70658f3a5baa908d2687d4f85ba64c72c918aeea4873b4191"
+  },
+  "agent-runs/2026-11-30-t1-rate05/hybrid-t1/input-provenance.json": {
+    "bytes": 595,
+    "sha256": "5e8a0517abe27b26e3322fd8492543bb4ad46fa95452057c4d514b503301e811"
+  },
+  "agent-runs/2026-11-30-t1-rate05/hybrid-t1/latency-comparison.csv": {
+    "bytes": 1721,
+    "sha256": "ef6fc8229a7ff17b7c40efd0b1b61d82a24bc6bc0cbd937c5bc7f6b8748de99e"
+  },
+  "agent-runs/2026-11-30-t1-rate05/hybrid-t1/parity.json": {
+    "bytes": 170,
+    "sha256": "d57ae2f4745b6b86a836cf86cb85a994767fc163db3ff1519396b157ad46b22c"
+  },
+  "agent-runs/2026-11-30-t1-rate05/hybrid-t1/policy.py": {
+    "bytes": 7542,
+    "sha256": "87828208a2ec683fbedf76356933267f42e2786ead62f59c955b5dd206abeadc"
+  },
+  "agent-runs/2026-11-30-t1-rate05/hybrid-t1/selected-eval-score.json": {
+    "bytes": 450,
+    "sha256": "1224f0a4fedcfb9d3bc7e9b8405f0f61e8ed0deb8ad237333c3e8a2f459e0736"
+  },
+  "agent-runs/2026-11-30-t1-rate05/hybrid-t1/selection.json": {
+    "bytes": 22,
+    "sha256": "c6bd7d8af5f47c48c14c48cde8ec311832abc055a402e49abcadff1b939436b9"
+  },
+  "agent-runs/2026-11-30-t1-rate05/hybrid-t1/status.json": {
+    "bytes": 54,
+    "sha256": "efc56d5fe36e776a0edd88c3da68bc579b5f43849b6cf8f30a2e463fb38e5955"
+  },
+  "agent-runs/2026-11-30-t1-rate05/hybrid-t1/submissions/submission-0000/policy.py": {
+    "bytes": 10200,
+    "sha256": "9ba5f522e6d4dcd81740b058ffd90c4984161313c6275f4387272b5837de1196"
+  },
+  "agent-runs/2026-11-30-t1-rate05/hybrid-t1/submissions/submission-0000/rationale.md": {
+    "bytes": 54,
+    "sha256": "77cf4b1555343a63534e59ec9032ac2c361b85378b67c637f2262a48087b29c4"
+  },
+  "agent-runs/2026-11-30-t1-rate05/hybrid-t1/submissions/submission-0001/policy.py": {
+    "bytes": 5742,
+    "sha256": "1cfe0fbd0c82754d7d0decf1434b337d20473193834f6f3afb83b78e452ca53a"
+  },
+  "agent-runs/2026-11-30-t1-rate05/hybrid-t1/submissions/submission-0001/rationale.md": {
+    "bytes": 409,
+    "sha256": "068bff06002b96fcd37fa61af29c1719f7ff510d0b15bc1185d431eb7af8b5d6"
+  },
+  "agent-runs/2026-11-30-t1-rate05/hybrid-t1/submissions/submission-0002/policy.py": {
+    "bytes": 6340,
+    "sha256": "92b789b156fc944bf990a7f7540c89e5890eb645b3b29bfac7c83d4573ca7c71"
+  },
+  "agent-runs/2026-11-30-t1-rate05/hybrid-t1/submissions/submission-0002/rationale.md": {
+    "bytes": 417,
+    "sha256": "f84851bf2dddc4409a6d5ca2399bb65185166e98fecfdd18a6e8b71240319fdd"
+  },
+  "agent-runs/2026-11-30-t1-rate05/hybrid-t1/submissions/submission-0003/policy.py": {
+    "bytes": 5920,
+    "sha256": "556f74bc894f42fca7fe7fc40a1e8bdea21fdeb45b27402e6f8055bbc96ae473"
+  },
+  "agent-runs/2026-11-30-t1-rate05/hybrid-t1/submissions/submission-0003/rationale.md": {
+    "bytes": 482,
+    "sha256": "3e9777fa3c00bffe428bbceb17363d2e1902f179a3c774671f7dfba7e91aaad7"
+  },
+  "agent-runs/2026-11-30-t1-rate05/hybrid-t1/submissions/submission-0004/policy.py": {
+    "bytes": 6028,
+    "sha256": "e88aa411e45b6ca1e6993c5af31ec3db0e029dce2659c9d2411e21291aee847d"
+  },
+  "agent-runs/2026-11-30-t1-rate05/hybrid-t1/submissions/submission-0004/rationale.md": {
+    "bytes": 612,
+    "sha256": "806330edc4b3c449fb86752822308f60dea22eb854dfaa41b653f44656087119"
+  },
+  "agent-runs/2026-11-30-t1-rate05/hybrid-t1/submissions/submission-0005/policy.py": {
+    "bytes": 7011,
+    "sha256": "b4a86a78ba6ff51d6df3f65fa3f948878200241898fc6a4789387d71ac064631"
+  },
+  "agent-runs/2026-11-30-t1-rate05/hybrid-t1/submissions/submission-0005/rationale.md": {
+    "bytes": 572,
+    "sha256": "895e294b3ae6dff8a7815f7758c0c76ab81acdec44c2bfb6a31be67a34dde921"
+  },
+  "agent-runs/2026-11-30-t1-rate05/hybrid-t1/submissions/submission-0006/policy.py": {
+    "bytes": 6012,
+    "sha256": "ae560768ee692ef4e116af74583f689a6b2ccb03a8755c763843c5da99671204"
+  },
+  "agent-runs/2026-11-30-t1-rate05/hybrid-t1/submissions/submission-0006/rationale.md": {
+    "bytes": 419,
+    "sha256": "4ed2fa25a1d1f73399f66c9de352a34a4d5076f337b3844188c1096b8c02c8c7"
+  },
+  "agent-runs/2026-11-30-t1-rate05/hybrid-t1/submissions/submission-0007/policy.py": {
+    "bytes": 6395,
+    "sha256": "34666f7e212ed07b0ddfdcfdbe94631ae05d5bca75fc15e3abca333c1fa81f58"
+  },
+  "agent-runs/2026-11-30-t1-rate05/hybrid-t1/submissions/submission-0007/rationale.md": {
+    "bytes": 494,
+    "sha256": "e81965f4185eadfe915e83d194de8431db4e746cad5417d63214764c9ea0d858"
+  },
+  "agent-runs/2026-11-30-t1-rate05/hybrid-t1/submissions/submission-0008/policy.py": {
+    "bytes": 6725,
+    "sha256": "28c2008aa2187553312872afbae1aa59ffd36a8eef05361dc2dd4c234c86498e"
+  },
+  "agent-runs/2026-11-30-t1-rate05/hybrid-t1/submissions/submission-0008/rationale.md": {
+    "bytes": 541,
+    "sha256": "dea3b686fb259cf9f5f0e7d3377418b693e1e5a447a85b5d0fa0b10d0b09103f"
+  },
+  "agent-runs/2026-11-30-t1-rate05/hybrid-t1/submissions/submission-0009/policy.py": {
+    "bytes": 7264,
+    "sha256": "b57e7aef672315e32b145303f55096d10fbca34c4c8319f73697848ef78d5e1d"
+  },
+  "agent-runs/2026-11-30-t1-rate05/hybrid-t1/submissions/submission-0009/rationale.md": {
+    "bytes": 482,
+    "sha256": "6100e9bd538c86e559c73f404b58cb1e3a7c3d1c5991a5c4575a114140d5689b"
+  },
+  "agent-runs/2026-11-30-t1-rate05/hybrid-t1/submissions/submission-0010/policy.py": {
+    "bytes": 7927,
+    "sha256": "3707a298b343481d1a646566a2726e895b37abd58084f069c9b258ac8340b22b"
+  },
+  "agent-runs/2026-11-30-t1-rate05/hybrid-t1/submissions/submission-0010/rationale.md": {
+    "bytes": 473,
+    "sha256": "efef516c0f963de773908b3341b3ff9dc1cace05451b7cf9974994f0fea3c307"
+  },
+  "agent-runs/2026-11-30-t1-rate05/hybrid-t1/submissions/submission-0011/policy.py": {
+    "bytes": 7532,
+    "sha256": "6b91603bf481270a25d7b75ff57ca540bc11ea67fbcc0156a43d9e64c3c323d2"
+  },
+  "agent-runs/2026-11-30-t1-rate05/hybrid-t1/submissions/submission-0011/rationale.md": {
+    "bytes": 571,
+    "sha256": "ae540db396d76720880cf0f12332536ace96f5767dd8a9d845c9810c4fb3d230"
+  },
+  "agent-runs/2026-11-30-t1-rate05/hybrid-t1/submissions/submission-0012/policy.py": {
+    "bytes": 7264,
+    "sha256": "f44cb4f518e35bff6a599d5fb2cc75932490e56cbec1f3d0167201e4bfa840da"
+  },
+  "agent-runs/2026-11-30-t1-rate05/hybrid-t1/submissions/submission-0012/rationale.md": {
+    "bytes": 531,
+    "sha256": "504d01d43aa20849adcc993cdb0b78a3de5132197777c5ea15535a5dc3d43d2d"
+  },
+  "agent-runs/2026-11-30-t1-rate05/hybrid-t1/submissions/submission-0013/policy.py": {
+    "bytes": 7392,
+    "sha256": "83ffde7b5f3abd5644754e1abb3faad778286571d8b3551d6501a9f2a47cf1d1"
+  },
+  "agent-runs/2026-11-30-t1-rate05/hybrid-t1/submissions/submission-0013/rationale.md": {
+    "bytes": 541,
+    "sha256": "005f391b03a89933eb2b64ecad6b47323bc7d029b78c161df6c2b9273e28e8d4"
+  },
+  "agent-runs/2026-11-30-t1-rate05/hybrid-t1/submissions/submission-0014/policy.py": {
+    "bytes": 7264,
+    "sha256": "0c9fbe6bed45c79b06e085bd13d2bcf9d4a17ee4774ff048c521c73632145620"
+  },
+  "agent-runs/2026-11-30-t1-rate05/hybrid-t1/submissions/submission-0014/rationale.md": {
+    "bytes": 450,
+    "sha256": "27afd65c31512c7115e5a8eb478aca4cc0119599665b8af0c421a7582d169281"
+  },
+  "agent-runs/2026-11-30-t1-rate05/hybrid-t1/submissions/submission-0015/policy.py": {
+    "bytes": 7897,
+    "sha256": "2dbb9b2cac89da64ea19b864c3da6e05324e2d9568cffd035ddcddb62185cbf3"
+  },
+  "agent-runs/2026-11-30-t1-rate05/hybrid-t1/submissions/submission-0015/rationale.md": {
+    "bytes": 563,
+    "sha256": "41649e8ed89cfa68360555c33fb86b39efd96313d1a0bd145cfd3f46c195d5f2"
+  },
+  "agent-runs/2026-11-30-t1-rate05/hybrid-t1/submissions/submission-0016/policy.py": {
+    "bytes": 7426,
+    "sha256": "89f400da81f82b84f416da79414ebce0fed0abb51fedbe0d96822b48dd457d57"
+  },
+  "agent-runs/2026-11-30-t1-rate05/hybrid-t1/submissions/submission-0016/rationale.md": {
+    "bytes": 443,
+    "sha256": "bc4ea81a431c763df703b7d233484050b00d8387734de1a0ec175c5642d14979"
+  },
+  "agent-runs/2026-11-30-t1-rate05/hybrid-t1/submissions/submission-0017/policy.py": {
+    "bytes": 8108,
+    "sha256": "6d9edafd3a0299b027848c85e9576faf7ec4d3564466694b45ec7d3badeaa38a"
+  },
+  "agent-runs/2026-11-30-t1-rate05/hybrid-t1/submissions/submission-0017/rationale.md": {
+    "bytes": 480,
+    "sha256": "ab7560d161b5ae61da50c6808e8069f95cce3610b0f50223576cbbbb5b9cd79a"
+  },
+  "agent-runs/2026-11-30-t1-rate05/hybrid-t1/submissions/submission-0018/policy.py": {
+    "bytes": 7571,
+    "sha256": "6ea3d2407290f851e0b94a89ad10d21a9111a9a9582306d7636727b0e6e0682f"
+  },
+  "agent-runs/2026-11-30-t1-rate05/hybrid-t1/submissions/submission-0018/rationale.md": {
+    "bytes": 565,
+    "sha256": "3b497e8edbed67161e98eeff10a6483e6e310e85bc3554e18faee56d18ed3421"
+  },
+  "agent-runs/2026-11-30-t1-rate05/hybrid-t1/submissions/submission-0019/policy.py": {
+    "bytes": 7877,
+    "sha256": "aed03a8298b0d0dcdc7d5fdea8db2098a5844c4368145df1d33e58ecdc1bbf63"
+  },
+  "agent-runs/2026-11-30-t1-rate05/hybrid-t1/submissions/submission-0019/rationale.md": {
+    "bytes": 602,
+    "sha256": "877eaa6308137af89411c043c585be24edf78080ca35676a070f0f1d9dc2139e"
+  },
+  "agent-runs/2026-11-30-t1-rate05/hybrid-t1/submissions/submission-0020/policy.py": {
+    "bytes": 7340,
+    "sha256": "0f3be1a1d27bf151eed6cff1de23394a81c4c44c89218d97d0f28fa3c7cb8cdb"
+  },
+  "agent-runs/2026-11-30-t1-rate05/hybrid-t1/submissions/submission-0020/rationale.md": {
+    "bytes": 567,
+    "sha256": "bb4dec3338da294c66a067367b4cd62fdb53031040ee7229844eac1d5bc521d6"
+  },
+  "agent-runs/2026-11-30-t1-rate05/hybrid-t1/submissions/submission-0021/policy.py": {
+    "bytes": 7617,
+    "sha256": "13f67d221985120ac6a62de5c81b1f0f6cd3bee5506ef6504fbcdfaa94854791"
+  },
+  "agent-runs/2026-11-30-t1-rate05/hybrid-t1/submissions/submission-0021/rationale.md": {
+    "bytes": 511,
+    "sha256": "4d2944faf8766e3df38339cd0746f424b1c12edcfd6d81eba7ee3f01e7baf116"
+  },
+  "agent-runs/2026-11-30-t1-rate05/hybrid-t1/submissions/submission-0022/policy.py": {
+    "bytes": 7340,
+    "sha256": "f4d63ff59f7ceacbc6e11718005357b77b895fcc7b758f4d6603e7fd70a8c681"
+  },
+  "agent-runs/2026-11-30-t1-rate05/hybrid-t1/submissions/submission-0022/rationale.md": {
+    "bytes": 509,
+    "sha256": "ccf2bade73d02838615904d93e43c0f17fa3d46559bd0b067d47ef4d5b83552f"
+  },
+  "agent-runs/2026-11-30-t1-rate05/hybrid-t1/submissions/submission-0023/policy.py": {
+    "bytes": 7278,
+    "sha256": "70f608f998d07f35617822074ae19da03ca81c25c50f730d235cdcbb9f31b98c"
+  },
+  "agent-runs/2026-11-30-t1-rate05/hybrid-t1/submissions/submission-0023/rationale.md": {
+    "bytes": 457,
+    "sha256": "be20594b28778efb8c6ac2158ebff2eb3c9ce433b2d8618db4d883b1dad52cad"
+  },
+  "agent-runs/2026-11-30-t1-rate05/hybrid-t1/submissions/submission-0024/policy.py": {
+    "bytes": 7319,
+    "sha256": "d3b34133d4a7cdf7f3dd0a73e210045d232577d1ec226495fd4c30c6127f9fee"
+  },
+  "agent-runs/2026-11-30-t1-rate05/hybrid-t1/submissions/submission-0024/rationale.md": {
+    "bytes": 532,
+    "sha256": "bf3259f97060f103c6df433338147416fab2c99ab9e334d8197b2ad561aefdee"
+  },
+  "agent-runs/2026-11-30-t1-rate05/hybrid-t1/submissions/submission-0025/policy.py": {
+    "bytes": 7722,
+    "sha256": "4ac58c4acbdc764056edab8fdc2e487b90fd4be8985a121728171df23836b419"
+  },
+  "agent-runs/2026-11-30-t1-rate05/hybrid-t1/submissions/submission-0025/rationale.md": {
+    "bytes": 533,
+    "sha256": "53be0e306e840e1deccbd08941af75689e75b1cb7bda21de56ae513581e4223f"
+  },
+  "agent-runs/2026-11-30-t1-rate05/hybrid-t1/submissions/submission-0026/policy.py": {
+    "bytes": 7606,
+    "sha256": "871efd8c18954671b1555a61bed559fb7bde3dd3d866702122f55f0f7bb694c0"
+  },
+  "agent-runs/2026-11-30-t1-rate05/hybrid-t1/submissions/submission-0026/rationale.md": {
+    "bytes": 636,
+    "sha256": "3bcd12f740c65602e47bd17c596e5b8935d0e60458d57e5330ebc34d222bf752"
+  },
+  "agent-runs/2026-11-30-t1-rate05/hybrid-t1/submissions/submission-0027/policy.py": {
+    "bytes": 7547,
+    "sha256": "3fc43234dbc80649e9b32a44e956cb29edc2fb4a42f8da87f80e21310e541064"
+  },
+  "agent-runs/2026-11-30-t1-rate05/hybrid-t1/submissions/submission-0027/rationale.md": {
+    "bytes": 559,
+    "sha256": "3f7a89f460648345e930f14641fc360c075d74cc35a0af3530f5bcff30193aab"
+  },
+  "agent-runs/2026-11-30-t1-rate05/hybrid-t1/submissions/submission-0028/policy.py": {
+    "bytes": 7600,
+    "sha256": "c24e80f69d53e4077aa1aa1a75d4666e865774492be7452538d872cfa3e760e8"
+  },
+  "agent-runs/2026-11-30-t1-rate05/hybrid-t1/submissions/submission-0028/rationale.md": {
+    "bytes": 542,
+    "sha256": "be83972bbb3fc39ea70f8118e98d3791c99324d3709baae40b2f089b9851d1ac"
+  },
+  "agent-runs/2026-11-30-t1-rate05/hybrid-t1/submissions/submission-0029/policy.py": {
+    "bytes": 7266,
+    "sha256": "10113867799854a6100d866c2a345d8205beac5d9f2ad82675f713fc2c8298dd"
+  },
+  "agent-runs/2026-11-30-t1-rate05/hybrid-t1/submissions/submission-0029/rationale.md": {
+    "bytes": 560,
+    "sha256": "590eea8877647e8e9e5c0af464ec27b243f3e3c040dcc29a7c3518afaf3f9fa0"
+  },
+  "agent-runs/2026-11-30-t1-rate05/hybrid-t1/submissions/submission-0030/policy.py": {
+    "bytes": 7542,
+    "sha256": "87828208a2ec683fbedf76356933267f42e2786ead62f59c955b5dd206abeadc"
+  },
+  "agent-runs/2026-11-30-t1-rate05/hybrid-t1/submissions/submission-0030/rationale.md": {
+    "bytes": 595,
+    "sha256": "836cf76681dad35e5c63f284cf2da4f0dc6110664bc4537e8c005954f8c25051"
+  },
+  "agent-runs/2026-11-30-t1-rate05/hybrid-t1/submissions.jsonl": {
+    "bytes": 35160,
+    "sha256": "e910add8941fc7e51f10fade313b274f389f9f0405bfe436c226c7c98bee90cf"
+  },
+  "agent-runs/2026-11-30-t1-rate05/run-plan.json": {
+    "bytes": 915,
+    "sha256": "800d36ea880e0bdb48c49eb26bf0f24e91ecddfa06d05189181092360ca1d7ad"
+  },
+  "agent-runs/2026-11-30-t2-rate025/calibration.json": {
+    "bytes": 1988,
+    "sha256": "e9a5835be76bccc36014ef9df049674ecb25db792862d43b2809f7ef64c5cd85"
+  },
+  "agent-runs/2026-11-30-t2-rate025/complete.json": {
+    "bytes": 82,
+    "sha256": "c4d508a3254e2bb8ae05f784ebccb0cc9c83bebfb56529d781633a79002e3cea"
+  },
+  "agent-runs/2026-11-30-t2-rate025/hybrid-t2/baseline-results.json": {
+    "bytes": 2657,
+    "sha256": "828c31258034716ccf61431b1069e11fb2a931718932724a44e4a89d314c2687"
+  },
+  "agent-runs/2026-11-30-t2-rate025/hybrid-t2/comparison.csv": {
+    "bytes": 330,
+    "sha256": "14e44114d6cf53595920539a06f3989a21b14effaadfe964580771ffcb7cfc54"
+  },
+  "agent-runs/2026-11-30-t2-rate025/hybrid-t2/frozen-selection.json": {
+    "bytes": 315,
+    "sha256": "63ba33b8d2ba17c58b798daf8b74d82efb4880965d5805610681e8def478708d"
+  },
+  "agent-runs/2026-11-30-t2-rate025/hybrid-t2/input-provenance.json": {
+    "bytes": 598,
+    "sha256": "1b9f23496b0a3d8b3c94cefc8c29f86ea42540d5d24b2fa9b83c406456433a42"
+  },
+  "agent-runs/2026-11-30-t2-rate025/hybrid-t2/latency-comparison.csv": {
+    "bytes": 1718,
+    "sha256": "0f5c17c575f69f6ebc13601d5a998e45a293809660c9e10d4485c48b500ffeea"
+  },
+  "agent-runs/2026-11-30-t2-rate025/hybrid-t2/parity.json": {
+    "bytes": 170,
+    "sha256": "d57ae2f4745b6b86a836cf86cb85a994767fc163db3ff1519396b157ad46b22c"
+  },
+  "agent-runs/2026-11-30-t2-rate025/hybrid-t2/policy.py": {
+    "bytes": 9651,
+    "sha256": "a43944747c67c825ba19acb85ad3e6a5b26bb8e52c7cbd4ec42f2017c44827fc"
+  },
+  "agent-runs/2026-11-30-t2-rate025/hybrid-t2/selected-eval-score.json": {
+    "bytes": 444,
+    "sha256": "7a60031ada5884d1022a03fa22c35a3b73d878c50a27dbf2075945f9f4e71eb1"
+  },
+  "agent-runs/2026-11-30-t2-rate025/hybrid-t2/selection.json": {
+    "bytes": 22,
+    "sha256": "c6bd7d8af5f47c48c14c48cde8ec311832abc055a402e49abcadff1b939436b9"
+  },
+  "agent-runs/2026-11-30-t2-rate025/hybrid-t2/status.json": {
+    "bytes": 54,
+    "sha256": "efc56d5fe36e776a0edd88c3da68bc579b5f43849b6cf8f30a2e463fb38e5955"
+  },
+  "agent-runs/2026-11-30-t2-rate025/hybrid-t2/submissions/submission-0000/policy.py": {
+    "bytes": 10200,
+    "sha256": "9ba5f522e6d4dcd81740b058ffd90c4984161313c6275f4387272b5837de1196"
+  },
+  "agent-runs/2026-11-30-t2-rate025/hybrid-t2/submissions/submission-0000/rationale.md": {
+    "bytes": 54,
+    "sha256": "77cf4b1555343a63534e59ec9032ac2c361b85378b67c637f2262a48087b29c4"
+  },
+  "agent-runs/2026-11-30-t2-rate025/hybrid-t2/submissions/submission-0001/policy.py": {
+    "bytes": 4643,
+    "sha256": "e482037b00a7830e598a7068d584017daea3a2b8781aaa5fd7f16fbaf8d3ba6a"
+  },
+  "agent-runs/2026-11-30-t2-rate025/hybrid-t2/submissions/submission-0001/rationale.md": {
+    "bytes": 559,
+    "sha256": "bb9c0d1825210fb7f2428dd0749757c1d964a41a8255250775149cbb1ad5e1fd"
+  },
+  "agent-runs/2026-11-30-t2-rate025/hybrid-t2/submissions/submission-0002/policy.py": {
+    "bytes": 4520,
+    "sha256": "6312faf16b9ee21d278904cc939f0f74f3830a0b4ed884b8ed37a4939c0eb5e0"
+  },
+  "agent-runs/2026-11-30-t2-rate025/hybrid-t2/submissions/submission-0002/rationale.md": {
+    "bytes": 492,
+    "sha256": "fa7b0597cfcd45bd93392da716f39b94a71e9e9a598fc6976ae3bc2d5f0d1de6"
+  },
+  "agent-runs/2026-11-30-t2-rate025/hybrid-t2/submissions/submission-0003/policy.py": {
+    "bytes": 6264,
+    "sha256": "444469e6ebfc4f90abad83ddb4024f9d5713b8b662b3aea2b892ff821a9b415f"
+  },
+  "agent-runs/2026-11-30-t2-rate025/hybrid-t2/submissions/submission-0003/rationale.md": {
+    "bytes": 514,
+    "sha256": "1e8bc0e33d0a4fa84367730940615faad7a661f3214254bcdd12dd4cfc2f3c49"
+  },
+  "agent-runs/2026-11-30-t2-rate025/hybrid-t2/submissions/submission-0004/policy.py": {
+    "bytes": 6812,
+    "sha256": "47938c6424b4f8c3c8e9bbbc7009da4ff13ad15a93fb4a80e933711c73978d49"
+  },
+  "agent-runs/2026-11-30-t2-rate025/hybrid-t2/submissions/submission-0004/rationale.md": {
+    "bytes": 428,
+    "sha256": "3390594ec101d4f0c7029a1821260c4a8279f1661cf8b2a47745083dc6370762"
+  },
+  "agent-runs/2026-11-30-t2-rate025/hybrid-t2/submissions/submission-0005/policy.py": {
+    "bytes": 6819,
+    "sha256": "24c7df5dfb6145709f82207a13a4a4845486856802c27f802315954c9a11abd8"
+  },
+  "agent-runs/2026-11-30-t2-rate025/hybrid-t2/submissions/submission-0005/rationale.md": {
+    "bytes": 451,
+    "sha256": "955d29f48142cc6be08c1b50b7bebd71874533526336b837532f92c899bac8e0"
+  },
+  "agent-runs/2026-11-30-t2-rate025/hybrid-t2/submissions/submission-0006/policy.py": {
+    "bytes": 6822,
+    "sha256": "8b8226a9b9b13f6ea6d910e27873b21fd3b9f23f42bdba10c8021e5d674e80d7"
+  },
+  "agent-runs/2026-11-30-t2-rate025/hybrid-t2/submissions/submission-0006/rationale.md": {
+    "bytes": 607,
+    "sha256": "5d3c495b38510b2cab2d48e5b2d5b40675ee944b16a092ccd452abf006833204"
+  },
+  "agent-runs/2026-11-30-t2-rate025/hybrid-t2/submissions/submission-0007/policy.py": {
+    "bytes": 7671,
+    "sha256": "e0fd0668b0e023f9b447d33af850a7bdf37d149ad5e7cebabb19b41b8e12d6d2"
+  },
+  "agent-runs/2026-11-30-t2-rate025/hybrid-t2/submissions/submission-0007/rationale.md": {
+    "bytes": 539,
+    "sha256": "1dbb07f390026c2ab86acf4b199e4f77efe4bb5e0022d00b577d31149662a5ea"
+  },
+  "agent-runs/2026-11-30-t2-rate025/hybrid-t2/submissions/submission-0008/policy.py": {
+    "bytes": 7744,
+    "sha256": "4594eeaec8b100c7df5677d405d0a40c442b6125848e7b7b1e8e9784400b54f9"
+  },
+  "agent-runs/2026-11-30-t2-rate025/hybrid-t2/submissions/submission-0008/rationale.md": {
+    "bytes": 503,
+    "sha256": "7d659b1803a9bf1ec32871b158ac1cf07db98c93893e071c917c16c9d27ce8b6"
+  },
+  "agent-runs/2026-11-30-t2-rate025/hybrid-t2/submissions/submission-0009/policy.py": {
+    "bytes": 8301,
+    "sha256": "c2ba4674f03bebca859330ae5c6c953d2ad9174115b4b440464fa24a15baf73f"
+  },
+  "agent-runs/2026-11-30-t2-rate025/hybrid-t2/submissions/submission-0009/rationale.md": {
+    "bytes": 599,
+    "sha256": "e8c07cf7a2df5b316dc71f6ea56f5ae18c106a59457d649c6353c3a175c6963f"
+  },
+  "agent-runs/2026-11-30-t2-rate025/hybrid-t2/submissions/submission-0010/policy.py": {
+    "bytes": 8677,
+    "sha256": "04862f80f1d946df60f0a4fac000591ff33f32890d502cb2b0f8ef0c5fccb84e"
+  },
+  "agent-runs/2026-11-30-t2-rate025/hybrid-t2/submissions/submission-0010/rationale.md": {
+    "bytes": 505,
+    "sha256": "8fe19b3003b2e31f281860ad126707b20742e6328e0d9a8c6079150b08c2d695"
+  },
+  "agent-runs/2026-11-30-t2-rate025/hybrid-t2/submissions/submission-0011/policy.py": {
+    "bytes": 9013,
+    "sha256": "825b5e91a78dc976b4d8c31ad1107f3be69430765e66ffc5df76bec3408e18ba"
+  },
+  "agent-runs/2026-11-30-t2-rate025/hybrid-t2/submissions/submission-0011/rationale.md": {
+    "bytes": 528,
+    "sha256": "dcb36c6d57f8f179a19e850348451e83f5ddeb8c739d8471dc60a71a81fb0e73"
+  },
+  "agent-runs/2026-11-30-t2-rate025/hybrid-t2/submissions/submission-0012/policy.py": {
+    "bytes": 9459,
+    "sha256": "3d427375ddcb1ce1e23fe7c6f048833565e509aace81e8231ff7c16aa88c1136"
+  },
+  "agent-runs/2026-11-30-t2-rate025/hybrid-t2/submissions/submission-0012/rationale.md": {
+    "bytes": 564,
+    "sha256": "739d2a450fae651e6e21b238cfad579ef6a67a31838e065815142ddeea9ba3b8"
+  },
+  "agent-runs/2026-11-30-t2-rate025/hybrid-t2/submissions/submission-0013/policy.py": {
+    "bytes": 8711,
+    "sha256": "d7f6456d44fc29eeef915c699d0c4c0a77794f502fc6d92024a43f16557d7755"
+  },
+  "agent-runs/2026-11-30-t2-rate025/hybrid-t2/submissions/submission-0013/rationale.md": {
+    "bytes": 503,
+    "sha256": "014c26ee84cfea8ee8c9be46ab9f2ff5133610667ee3705721d847cd56b96529"
+  },
+  "agent-runs/2026-11-30-t2-rate025/hybrid-t2/submissions/submission-0014/policy.py": {
+    "bytes": 8711,
+    "sha256": "d98f50f79bed2731e7e4c74626a4a249581804bff46307f3705336a7e6a2afdc"
+  },
+  "agent-runs/2026-11-30-t2-rate025/hybrid-t2/submissions/submission-0014/rationale.md": {
+    "bytes": 413,
+    "sha256": "9279882367e810a9f4daae015b3af65008ba9527db7254796cae7fa423a4376b"
+  },
+  "agent-runs/2026-11-30-t2-rate025/hybrid-t2/submissions/submission-0015/policy.py": {
+    "bytes": 8919,
+    "sha256": "c7ced9e38c9a6985dd4157f7df245fa18ed7348f59d9e6994f1781e643722797"
+  },
+  "agent-runs/2026-11-30-t2-rate025/hybrid-t2/submissions/submission-0015/rationale.md": {
+    "bytes": 554,
+    "sha256": "640cf9535881c564fb1bf1fa6a256e63120aacb504433fe534b049d26e9b6dcd"
+  },
+  "agent-runs/2026-11-30-t2-rate025/hybrid-t2/submissions/submission-0016/policy.py": {
+    "bytes": 9185,
+    "sha256": "c456ac0f3c19f7f0bdad2a03ab4406a3d6f44b87c899cdbf43b5842dec9d3395"
+  },
+  "agent-runs/2026-11-30-t2-rate025/hybrid-t2/submissions/submission-0016/rationale.md": {
+    "bytes": 621,
+    "sha256": "445d1d6ad2ca45196d8ee6618ccce9b6cd551b4ab90ca4dc3a6e6a6bb38656b9"
+  },
+  "agent-runs/2026-11-30-t2-rate025/hybrid-t2/submissions/submission-0017/policy.py": {
+    "bytes": 9185,
+    "sha256": "d087c386970f5bd2a2ff4cead7dd4c3d8e68e69e55f05b1d204fe6b62da2ae8b"
+  },
+  "agent-runs/2026-11-30-t2-rate025/hybrid-t2/submissions/submission-0017/rationale.md": {
+    "bytes": 527,
+    "sha256": "637d436e7f49d317d1e985c58f4e9edccb2752083c6c98d2e794894795893964"
+  },
+  "agent-runs/2026-11-30-t2-rate025/hybrid-t2/submissions/submission-0018/policy.py": {
+    "bytes": 9127,
+    "sha256": "ecd3cbc054ce8152bcc2eb2edc9b30b1870b4473d99270101d43d6dba954d7bf"
+  },
+  "agent-runs/2026-11-30-t2-rate025/hybrid-t2/submissions/submission-0018/rationale.md": {
+    "bytes": 504,
+    "sha256": "caef63f5c50f7cb6313c79c2debf9b246a154819db509ea91a3cf193641fea4f"
+  },
+  "agent-runs/2026-11-30-t2-rate025/hybrid-t2/submissions/submission-0019/policy.py": {
+    "bytes": 9208,
+    "sha256": "1f975618c8dba5f189265ca8358b0fc577a22f8b3ff466f83d57be71239ce8b3"
+  },
+  "agent-runs/2026-11-30-t2-rate025/hybrid-t2/submissions/submission-0019/rationale.md": {
+    "bytes": 624,
+    "sha256": "d04550329675f0c2bd84e4795cbcde8650f0c0e2c34ce901d423f135f67bbb9c"
+  },
+  "agent-runs/2026-11-30-t2-rate025/hybrid-t2/submissions/submission-0020/policy.py": {
+    "bytes": 9222,
+    "sha256": "98dd5337c5f6241e38eb143f2817b5c5970fa969fc4e97d8cad7915f6d58e098"
+  },
+  "agent-runs/2026-11-30-t2-rate025/hybrid-t2/submissions/submission-0020/rationale.md": {
+    "bytes": 457,
+    "sha256": "fe616debaef51609c522da26f78e2697efbe5f46c58057c8934d657cd714dc46"
+  },
+  "agent-runs/2026-11-30-t2-rate025/hybrid-t2/submissions/submission-0021/policy.py": {
+    "bytes": 9514,
+    "sha256": "98c200004ba69e8fdf48a33aa781cf4238b6820d7f1af9056d38c9d269c5d370"
+  },
+  "agent-runs/2026-11-30-t2-rate025/hybrid-t2/submissions/submission-0021/rationale.md": {
+    "bytes": 598,
+    "sha256": "7ad00fac270cfc2128d9549f2575ecc32ab1ed56c266d03e54768c3de8ffacb2"
+  },
+  "agent-runs/2026-11-30-t2-rate025/hybrid-t2/submissions/submission-0022/policy.py": {
+    "bytes": 9208,
+    "sha256": "4fc1a1199efefe4e114b06a7cbc36a432885cdc61d5712d4399ba3b2b70f4cd3"
+  },
+  "agent-runs/2026-11-30-t2-rate025/hybrid-t2/submissions/submission-0022/rationale.md": {
+    "bytes": 548,
+    "sha256": "72338b257800c4e9737c7bf7564cf4af1617f7d289db47d963169e1095b6818f"
+  },
+  "agent-runs/2026-11-30-t2-rate025/hybrid-t2/submissions/submission-0023/policy.py": {
+    "bytes": 9794,
+    "sha256": "c5adf88ff1ca918619c0fa42b51457e3a27b66bca69af81326c08907577d81dd"
+  },
+  "agent-runs/2026-11-30-t2-rate025/hybrid-t2/submissions/submission-0023/rationale.md": {
+    "bytes": 657,
+    "sha256": "e6ed8ca7fd414460825cd6bd2e05f5fca6cabe0f0e2c3044b943a3997bbf0e9d"
+  },
+  "agent-runs/2026-11-30-t2-rate025/hybrid-t2/submissions/submission-0024/policy.py": {
+    "bytes": 9273,
+    "sha256": "be80fcbe692cdeb5c0611af94346fc326aa8113ccd06b820fd90da1156308607"
+  },
+  "agent-runs/2026-11-30-t2-rate025/hybrid-t2/submissions/submission-0024/rationale.md": {
+    "bytes": 588,
+    "sha256": "8bcce295e57d496d85cc2369edd7b90060605cf7e882c37ee4c7c6dd6da99b67"
+  },
+  "agent-runs/2026-11-30-t2-rate025/hybrid-t2/submissions/submission-0025/policy.py": {
+    "bytes": 9513,
+    "sha256": "da1f81ecc4befb87b807a604b4cac4e43f53abf88decef3ecfc7fc5fddf5f33c"
+  },
+  "agent-runs/2026-11-30-t2-rate025/hybrid-t2/submissions/submission-0025/rationale.md": {
+    "bytes": 559,
+    "sha256": "5364fc304e9e8c358f7a73d4cd36f05d83a506e5ad9d62e84ec7e726bf2608a0"
+  },
+  "agent-runs/2026-11-30-t2-rate025/hybrid-t2/submissions/submission-0026/policy.py": {
+    "bytes": 9615,
+    "sha256": "f99f343bdffef0255275620896baa80aaa603fd839be4cdf8fae8110042be35b"
+  },
+  "agent-runs/2026-11-30-t2-rate025/hybrid-t2/submissions/submission-0026/rationale.md": {
+    "bytes": 680,
+    "sha256": "6d8a88cf9deaac78c7844dcb9ccf88879b4afb3caeff5c8eabe92207cece818e"
+  },
+  "agent-runs/2026-11-30-t2-rate025/hybrid-t2/submissions/submission-0027/policy.py": {
+    "bytes": 9513,
+    "sha256": "2d5771bc117028a8ea4bedc28479fb434ff977172f8b4e0a903059a8bebf55a5"
+  },
+  "agent-runs/2026-11-30-t2-rate025/hybrid-t2/submissions/submission-0027/rationale.md": {
+    "bytes": 626,
+    "sha256": "a29437d96231c50392bbced7d8a4f330cfa1428e2a20b1486aec060e8c58ff6e"
+  },
+  "agent-runs/2026-11-30-t2-rate025/hybrid-t2/submissions/submission-0028/policy.py": {
+    "bytes": 9514,
+    "sha256": "b4c6e86de43a7d878878b00e4f80d26074710a1a7e591a6b3d4b9fc16f157321"
+  },
+  "agent-runs/2026-11-30-t2-rate025/hybrid-t2/submissions/submission-0028/rationale.md": {
+    "bytes": 690,
+    "sha256": "3e9ca24a015276930afd2a0c670cf0103c2953636ed206f7353f8db7a8139213"
+  },
+  "agent-runs/2026-11-30-t2-rate025/hybrid-t2/submissions/submission-0029/policy.py": {
+    "bytes": 9671,
+    "sha256": "0af3eedeee430bff17b0262271386532ea28545b2e7e776c31e224c9b4ed9c63"
+  },
+  "agent-runs/2026-11-30-t2-rate025/hybrid-t2/submissions/submission-0029/rationale.md": {
+    "bytes": 472,
+    "sha256": "31081a54b98d2f4f11474f3c882927cb03c1e7b6358addf5c2a4f39b8c4bac3c"
+  },
+  "agent-runs/2026-11-30-t2-rate025/hybrid-t2/submissions/submission-0030/policy.py": {
+    "bytes": 9651,
+    "sha256": "a43944747c67c825ba19acb85ad3e6a5b26bb8e52c7cbd4ec42f2017c44827fc"
+  },
+  "agent-runs/2026-11-30-t2-rate025/hybrid-t2/submissions/submission-0030/rationale.md": {
+    "bytes": 578,
+    "sha256": "feb468ab82e36c6ef582b11814f8264b04d0f68693c11ce058c54f241022b0fe"
+  },
+  "agent-runs/2026-11-30-t2-rate025/hybrid-t2/submissions.jsonl": {
+    "bytes": 35829,
+    "sha256": "fd40eab61bda8f73b6b2051026d21e2c9c5c2aecea303c3b6032a3404878d392"
+  },
+  "agent-runs/2026-11-30-t2-rate025/run-plan.json": {
+    "bytes": 916,
+    "sha256": "3fc890fd2565fe313f377ad04e584ec2a62942bb05eb4382afbd0bdf124a947d"
+  },
+  "calibration/fresh-v2-validation.json": {
+    "bytes": 5902,
+    "sha256": "de2f498aa9285bbfb43d3815bc23dad832584529240d6bd67c847ed3d2477d37"
+  },
+  "calibration/t3-gap-analysis.json": {
+    "bytes": 36608,
+    "sha256": "5f4b64a22a0c7f3a9b877d0574d7bdf2e380887df3495450ecbb1d05ab8ca54e"
+  },
+  "calibration/t3-gpu-results.json": {
+    "bytes": 7789,
+    "sha256": "a21b46708d4848816f7c2b830bdc9eec7bee00c22df99220620e70376936cfd3"
+  },
+  "calibration/t3-v2-frozen-predictions.json": {
+    "bytes": 1914,
+    "sha256": "42600cf21bf241f790a36248957937a0eb93e425ee652bcb72215e324cd0d5e3"
+  },
+  "calibration/t3-v2-v3-comparison.json": {
+    "bytes": 6399,
+    "sha256": "b2d20214d4736ed72b9d7cbe3b8a15987a0c9010e506cef98369d76d15ebbb20"
+  },
+  "calibration/v3-fit-and-diagnostics.json": {
+    "bytes": 6236,
+    "sha256": "2da88f4b6d3a6c9c352edfeda93bb49342e044311b4054ba220b50311742a322"
+  },
+  "diagnostics/capacity-matched-opt.json": {
+    "bytes": 2010,
+    "sha256": "53c55ca85cc6355908957166081d4ef7397be22902daae5cd944617287053451"
+  },
+  "diagnostics/original-rate-loop-audit.json": {
+    "bytes": 2854,
+    "sha256": "772936a781f11f89cd16b37a4cb26a3abca2c5cede5c895282444d17db6ca665"
+  },
+  "gpu/launchers/run_pilot_t2.sh": {
+    "bytes": 2617,
+    "sha256": "84b9f4508179f554b2432486b602948f177bd04a0cea41414adbe82e37c99315"
+  },
+  "gpu/launchers/run_t2_rate025.sh": {
+    "bytes": 2409,
+    "sha256": "d52ea7e24ead8feb8ceb84c44a76177f75aa58214a4bdaafb7e8a5c6bc1ce5c4"
+  },
+  "gpu/launchers/run_unicache.sh": {
+    "bytes": 999,
+    "sha256": "4376a22da455e3523020185c219e0d5b34eaeecb14275f6395c6c24059cdf958"
+  },
+  "gpu/launchers/validate_run.py": {
+    "bytes": 1272,
+    "sha256": "ad0f84156f925c8360e406d7d9804acf60208e24f948beae5039348c9a007e18"
+  },
+  "gpu/t2-gap-analysis.json": {
+    "bytes": 6152,
+    "sha256": "e029ebbe2890d5116d261163d9c94d313b0c79f58be11524e0ede8a53531295d"
+  },
+  "gpu/t2-rate025-results.json": {
+    "bytes": 2061,
+    "sha256": "0a35a713c4df8c9622b7b70b683b094a22519c9ce0200cc3b95284ada5eb185b"
+  },
+  "gpu/t2-unicache-v3-sim-eval.json": {
+    "bytes": 447,
+    "sha256": "141c143bfc318afd035ce9c0b67f6b2652c9630238c5034d9c9cd19c2fd42e8e"
+  },
+  "initial-default/gpu-results.json": {
+    "bytes": 1042,
+    "sha256": "00f5ebe15b987e136fdb1fea361c040781613f7f437c8fe63e5f84ac7b5db1b3"
+  },
+  "initial-default/gpu-validation/gpu-full-t1-eval-a1-1-validation.txt": {
+    "bytes": 572,
+    "sha256": "393e244fa9d92e6f7f33841794315306b54873b8f37e669b28337d826e8e37fa"
+  },
+  "initial-default/gpu-validation/gpu-full-t1-eval-lru-1-validation.txt": {
+    "bytes": 574,
+    "sha256": "1070b79f5eff6cc4bed5558fd24aec64f433515c1b168b2a5cbd11e55d1a70f6"
+  },
+  "initial-default/gpu-validation/gpu-full-t1-eval-unicache-1-validation.txt": {
+    "bytes": 574,
+    "sha256": "c853c53d77dbd9faeb43561f54f05050ad76e2a86ef78294881a3b04b9077623"
+  },
+  "initial-default/t1-lru/latency_summary.json": {
+    "bytes": 719,
+    "sha256": "ed891d3fd6be246d1a915bf204b34d77ddf571ed9e71b956f05dcbc486c00f7d"
+  },
+  "initial-default/t1-lru/summary.json": {
+    "bytes": 1347,
+    "sha256": "b09210259960a3e3276f03208e7567d072f8408a6cae8dda34c317f44b596541"
+  },
+  "initial-default/t1-miguel-a1/latency_summary.json": {
+    "bytes": 715,
+    "sha256": "ece071f614675c97ed545a26d3289e320741e2aeaa27df312685f19aa75b4a88"
+  },
+  "initial-default/t1-miguel-a1/summary.json": {
+    "bytes": 1330,
+    "sha256": "09f395caa646d17b8844105bc7ad02ae10cacfd9b5017065fec9ff1e9855b42c"
+  },
+  "initial-default/t1-unicache/latency_summary.json": {
+    "bytes": 710,
+    "sha256": "e51eeb193820a720baebeef163fc5551493b3c58f733fdef799d21a64e6ccbdd"
+  },
+  "initial-default/t1-unicache/summary.json": {
+    "bytes": 1330,
+    "sha256": "e72d059b53e7c06bb9db6531ad99f316192ba0a0a0633bff4d68820e98c941bb"
+  },
+  "initial-default/t3-lru/latency_summary.json": {
+    "bytes": 720,
+    "sha256": "e39346e1f6d7fd36e32af6b7899cb9a95e68df1b18154a6c111ce98c4ceab3de"
+  },
+  "initial-default/t3-lru/summary.json": {
+    "bytes": 1179,
+    "sha256": "c2d1cf73c55ddd20c3ad7b2f61965497b74712c94f2a7455c3325af4fda8d24a"
+  },
+  "initial-default/t3-miguel-a1/latency_summary.json": {
+    "bytes": 720,
+    "sha256": "0c7ff3dc96d5f9ac71c96423833f3f86e5d7d211a56fc35c347bb69ebc3d01c6"
+  },
+  "initial-default/t3-miguel-a1/summary.json": {
+    "bytes": 1178,
+    "sha256": "be462e12aa7c744399ec17b9355b19c5c2f4cb81581381bd4934391aef11ad14"
+  },
+  "initial-default/t3-unicache/latency_summary.json": {
+    "bytes": 718,
+    "sha256": "74de02c462977d36335c1e103c9bc3b17f9afb24eb048c1054817dc80c2c113f"
+  },
+  "initial-default/t3-unicache/summary.json": {
+    "bytes": 1179,
+    "sha256": "456525193f2a2df9ac2f3e00320ad495a1cde0b2da00ae4610d4c3d2e0ac8cd1"
+  },
+  "inventory.json": {
+    "bytes": 1056,
+    "sha256": "df8d00d4f6e6ca482d6212efdf82a44091e4fce9239b6e74cce59293748a92a4"
+  },
+  "rate-sweep/hybrid-t1/headroom.json": {
+    "bytes": 466,
+    "sha256": "f1ef71afcc434774441bbf347a973d628159c4295f428e67acdd753c81624c7e"
+  },
+  "rate-sweep/hybrid-t2/headroom.json": {
+    "bytes": 465,
+    "sha256": "ddfbe0133989e73984f2271fc57b5a10030e1c82eaa0b42579c8e56835a9f609"
+  },
+  "rate-sweep/hybrid-t3/headroom.json": {
+    "bytes": 471,
+    "sha256": "0a21ad6a3b9b647ac068edf6091ce9faa6c03182b2723b94a6eda3a82e51fc26"
+  },
+  "rate-sweep/plan.json": {
+    "bytes": 4601,
+    "sha256": "5da0b2e36d1bf309c150779b7f1b26c34082c71afda1a9801e55c28a65ed5977"
+  },
+  "rate-sweep/results.csv": {
+    "bytes": 10666,
+    "sha256": "14e4468366f70f2414f07e39cbc70e20dc9b19c824aca13507067776147cb461"
+  },
+  "rate-sweep/results.json": {
+    "bytes": 26829,
+    "sha256": "20ec8db877afc83693b5fa71aff2e9e21e61853eaea85edd5613d796cba6923a"
+  }
+}

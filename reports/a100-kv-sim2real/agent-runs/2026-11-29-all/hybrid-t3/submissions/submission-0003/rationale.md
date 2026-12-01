@@ -1,0 +1,1 @@
+Among blocks with equal pending-request counts, retain the block needed by the earliest admitted request. Under FCFS, a miss for that request can add prefill work sooner and delay requests behind it. Pending-request count remains the primary eviction criterion, and workload scoring resolves remaining ties. Smoke tests and tune replay are pending host verification.

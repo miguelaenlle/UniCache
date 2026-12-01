@@ -1,0 +1,94 @@
+{
+  "split": "tune",
+  "rates": [
+    0.125,
+    0.25,
+    0.5,
+    1.0
+  ],
+  "model": "Llama-3.2-3B-Instruct",
+  "gpu_blocks": 4096,
+  "block_size": 16,
+  "cpu_blocks": 0,
+  "scheduler": "native FCFS",
+  "calibration_sha256": "e9a5835be76bccc36014ef9df049674ecb25db792862d43b2809f7ef64c5cd85",
+  "rate_rule": "Divide frozen first-turn timestamps by relative multiplier; preserve mu, sigma, seed and sessions",
+  "transition_rule": "First tested rate above minimum whose LRU mean TTFT >=2x minimum-rate mean; otherwise highest rate, flag no transition",
+  "baseline_comparisons": [
+    "LRU",
+    "LFU",
+    "FIFO",
+    "LeCaR",
+    "UniCache"
+  ],
+  "eval_used": false,
+  "coding_model_calls": false,
+  "configs": {
+    "hybrid-t1": {
+      "0.125": {
+        "path": "$REPO/result/rate-sweep-offline-v3-tune/2026-11-30/inputs/hybrid-t1/rate-0.125/tune.local.yaml",
+        "sha256": "996d55f532f030ef9220df54805e9c131ab2d99a37daf056db7b0f971720c395",
+        "original_sha256": "03427984d83a0b47393d978ffcb18bb318c7142b4991b23c480e4d596da9176f"
+      },
+      "0.25": {
+        "path": "$REPO/result/rate-sweep-offline-v3-tune/2026-11-30/inputs/hybrid-t1/rate-0.25/tune.local.yaml",
+        "sha256": "7b161ca895812b5bcac262001fc9a852e0199625512b7cb2da54f700efff0ccf",
+        "original_sha256": "03427984d83a0b47393d978ffcb18bb318c7142b4991b23c480e4d596da9176f"
+      },
+      "0.5": {
+        "path": "$REPO/result/rate-sweep-offline-v3-tune/2026-11-30/inputs/hybrid-t1/rate-0.5/tune.local.yaml",
+        "sha256": "41d8956658d8d83b10d7e2b9f6dee93384746580258253f954fdee3b5a951ff3",
+        "original_sha256": "03427984d83a0b47393d978ffcb18bb318c7142b4991b23c480e4d596da9176f"
+      },
+      "1.0": {
+        "path": "$REPO/result/rate-sweep-offline-v3-tune/2026-11-30/inputs/hybrid-t1/rate-1/tune.local.yaml",
+        "sha256": "03427984d83a0b47393d978ffcb18bb318c7142b4991b23c480e4d596da9176f",
+        "original_sha256": "03427984d83a0b47393d978ffcb18bb318c7142b4991b23c480e4d596da9176f"
+      }
+    },
+    "hybrid-t2": {
+      "0.125": {
+        "path": "$REPO/result/rate-sweep-offline-v3-tune/2026-11-30/inputs/hybrid-t2/rate-0.125/tune.local.yaml",
+        "sha256": "71c568794457861bbcc3151a4a3af7be211afa11c8f3d579ec3203ba8d49051a",
+        "original_sha256": "d6f9939717c2002d0a2a01887209a31f624390a16856c89bb433f75117068e1c"
+      },
+      "0.25": {
+        "path": "$REPO/result/rate-sweep-offline-v3-tune/2026-11-30/inputs/hybrid-t2/rate-0.25/tune.local.yaml",
+        "sha256": "e8217489b8c3f74559f1f816d98d6c71ae4b43504dbd32016b3400d5da200a63",
+        "original_sha256": "d6f9939717c2002d0a2a01887209a31f624390a16856c89bb433f75117068e1c"
+      },
+      "0.5": {
+        "path": "$REPO/result/rate-sweep-offline-v3-tune/2026-11-30/inputs/hybrid-t2/rate-0.5/tune.local.yaml",
+        "sha256": "8bf0b9b67d575724b7b619c6181d41ae7012a26aa4f882f011aacafd8cdcfddd",
+        "original_sha256": "d6f9939717c2002d0a2a01887209a31f624390a16856c89bb433f75117068e1c"
+      },
+      "1.0": {
+        "path": "$REPO/result/rate-sweep-offline-v3-tune/2026-11-30/inputs/hybrid-t2/rate-1/tune.local.yaml",
+        "sha256": "d6f9939717c2002d0a2a01887209a31f624390a16856c89bb433f75117068e1c",
+        "original_sha256": "d6f9939717c2002d0a2a01887209a31f624390a16856c89bb433f75117068e1c"
+      }
+    },
+    "hybrid-t3": {
+      "0.125": {
+        "path": "$REPO/result/rate-sweep-offline-v3-tune/2026-11-30/inputs/hybrid-t3/rate-0.125/tune.local.yaml",
+        "sha256": "6e7c324f4b7080cc22b17e05a0a510a8f22a9ec07f021bb51e9ca76bcb48fc5c",
+        "original_sha256": "19ea673477682a9e02e59b684c558e7ce892b81e96c1bcdefe37f9648890235a"
+      },
+      "0.25": {
+        "path": "$REPO/result/rate-sweep-offline-v3-tune/2026-11-30/inputs/hybrid-t3/rate-0.25/tune.local.yaml",
+        "sha256": "18d44d0a209a2d4b18e7b318ace961a7b458cc570a37de9972632af3ada66695",
+        "original_sha256": "19ea673477682a9e02e59b684c558e7ce892b81e96c1bcdefe37f9648890235a"
+      },
+      "0.5": {
+        "path": "$REPO/result/rate-sweep-offline-v3-tune/2026-11-30/inputs/hybrid-t3/rate-0.5/tune.local.yaml",
+        "sha256": "833f4ed00dfd2a1d5014c6ea5ae791178e398ee0c979483f9669bb9f462b7cea",
+        "original_sha256": "19ea673477682a9e02e59b684c558e7ce892b81e96c1bcdefe37f9648890235a"
+      },
+      "1.0": {
+        "path": "$REPO/result/rate-sweep-offline-v3-tune/2026-11-30/inputs/hybrid-t3/rate-1/tune.local.yaml",
+        "sha256": "19ea673477682a9e02e59b684c558e7ce892b81e96c1bcdefe37f9648890235a",
+        "original_sha256": "19ea673477682a9e02e59b684c558e7ce892b81e96c1bcdefe37f9648890235a"
+      }
+    }
+  }
+}

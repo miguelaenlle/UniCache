@@ -1,0 +1,51 @@
+{
+  "global_time": 1340.5635673488498,
+  "simulation_time": 71.75851029198384,
+  "cache_stats": {
+    "evictions": 1399510,
+    "evicted_then_missed": 1235956,
+    "preemptions": 0
+  },
+  "simulator_data": {
+    "max_records": 3200,
+    "len_request_id_2_conv_key_map": 13621,
+    "len_request_id_2_hit_rate_map": 13621
+  },
+  "hit_rate_summary": {
+    "total_requests": 13621,
+    "average_hit_rate": 0.10753556474907004,
+    "min_hit_rate": 0.0,
+    "max_hit_rate": 0.9986431478968792,
+    "std_dev_hit_rate": 0.24920382427268378,
+    "global_hit_tokens_num": 4639472,
+    "global_tokens": 26208484,
+    "global_hit_rate": 0.1770217613502559,
+    "per_task": {
+      "AgentBank_apps": {
+        "hit_tokens": 20608,
+        "prompt_tokens": 357912,
+        "hit_rate": 0.05757839915956995
+      },
+      "Codeparrot": {
+        "hit_tokens": 43824,
+        "prompt_tokens": 448793,
+        "hit_rate": 0.09764858186290784
+      },
+      "mashqa": {
+        "hit_tokens": 38768,
+        "prompt_tokens": 888502,
+        "hit_rate": 0.043632991259445676
+      },
+      "AgentBank_alfred": {
+        "hit_tokens": 4514144,
+        "prompt_tokens": 23961154,
+        "hit_rate": 0.18839426515100233
+      },
+      "ShareGPT": {
+        "hit_tokens": 22128,
+        "prompt_tokens": 552123,
+        "hit_rate": 0.04007802609201211
+      }
+    }
+  }
+}

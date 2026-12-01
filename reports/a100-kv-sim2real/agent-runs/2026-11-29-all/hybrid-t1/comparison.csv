@@ -1,0 +1,7 @@
+policy,kind,submission,tune_hit_ratio,eval_hit_ratio
+LRU,baseline,,0.04608884125979314,0.1306666955631619
+LFU,baseline,,0.05264868056566126,
+FIFO,baseline,,0.04330663601184554,
+LeCaR,baseline,,0.04531394196586072,
+UniCache,baseline,,0.04746075416068606,
+Agent,selected,30,0.04740958156580373,0.1293999301905444

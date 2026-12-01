@@ -1,0 +1,56 @@
+{
+  "scale": {
+    "prefill": 2.6382633104083344,
+    "decode": 2.274923822334977
+  },
+  "overhead_ms": {
+    "prefill": 59.2892162629688,
+    "decode": 14.544533252593853
+  },
+  "cpu_scale": {
+    "prefill": 0.0,
+    "decode": 0.0
+  },
+  "policy_call_ms": 0.1037197911036034,
+  "policy_cpu_scale": 0.0,
+  "fit": {
+    "status": "offline candidate; no new GPU validation",
+    "source": "synthetic bridge-grid-r0-gpu6 only; trace scores not fitted",
+    "training_sha256": "75d72dfecb8949e3e8bcd3516d97803be720a10280d8f0c4833bd635c48162a2",
+    "weighting": "relative least squares; no mixed GPU1/GPU6 coefficient pooling",
+    "prefill_selection": "v2 ordinary prefill; interaction branch when every prompt is >=90% cached; branch choice informed by diagnostic errors",
+    "output_processing": "Existing GPU data async; CPU sim sync. Control implemented but not GPU-tested.",
+    "request_and_rpc_cost": "Inherited from separately instrumented v2; not re-fitted on trace data",
+    "limitations": [
+      "High-hit small-suffix extrapolation not validated by synthetic training.",
+      "Shared GPU timing variations retained as diagnostics, not solved causally.",
+      "Aggregate logs cannot recover moments of heterogeneous multi-prompt batches."
+    ]
+  },
+  "linear": {
+    "prefill": {
+      "const": 21.917055468703616,
+      "per_prompt": 0.0,
+      "per_1k_new": 62.73162002935785,
+      "per_1k_cached": 38.964339480931145
+    },
+    "decode": {
+      "const": 20.673016454178256,
+      "per_seq": 0.12504364074028784,
+      "per_1k_kv": 0.2045268349603624
+    },
+    "prefill_high_cache": {
+      "const": 25.285976599350864,
+      "per_prompt": 0.41078099425280357,
+      "per_1k_new": 54.02756403195826,
+      "per_1m_new_sq": 2.350683300831906,
+      "per_1m_new_cached": 12.391198551564031,
+      "per_cached_prompt": 15.799466551507408,
+      "min_cache_fraction": 0.9
+    }
+  },
+  "request_ms": {
+    "const": 0.6266238841373415,
+    "per_1k": 1.8221340128140489
+  }
+}

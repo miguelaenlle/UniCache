@@ -236,7 +236,7 @@ class Evaluator:
         self.closed = False
         self.salt = os.urandom(16).hex()   # anonymises sessions in detailed feedback; never written out
 
-    def replay(self, policy, split, folder, candidate=None, use_map=None):
+    def replay(self, policy, split, folder, candidate=None, use_map=None, scheduler='FCFS'):
         print(f'Replay {policy}/{split}: {folder.name}', flush=True)
         folder.mkdir(parents=True, exist_ok=False)
         completed = folder / 'completed.json'
@@ -250,6 +250,8 @@ class Evaluator:
                 disabled_control = probe.initial['cache_mode'] == 'disabled'
             finally:
                 probe.close()
+            if disabled_control and getattr(self.args, 'require_prefix_cache', False):
+                raise RuntimeError('This run requires CACHE_MODE=prefix')
         env = dict(os.environ, VLLM_USE_V1='0', VLLM_NO_USAGE_STATS='1', PYTHONHASHSEED='0',
                    HF_HUB_OFFLINE='1', TOKENIZERS_PARALLELISM='false', MPLBACKEND='Agg',
                    COLLECT_TRACE='1' if policy == 'NONE' else '0', UNICACHE_COMPLETIONS=str(completed))
@@ -264,25 +266,40 @@ class Evaluator:
             path = folder / var
             path.mkdir()
             env[var] = str(path)
-        cmd = [sys.executable, '-m', 'policy_agent.replay', '--model', str(ROOT/SERVING_MODELS[self.args.serving_model]),
+        engine_root = Path(getattr(self.args, 'engine_repo', ROOT)).resolve()
+        cmd = [sys.executable, '-m', 'policy_agent.replay', '--model', str(engine_root/SERVING_MODELS[self.args.serving_model]),
                '--device', 'cpu', '--max-num-seqs', str(getattr(self.args, 'max_num_seqs', 32)), '--max-model-len', '131072', '--block-size', str(self.args.block_size),
                '--simulator-enable-virtual-time', '--simulator-num-gpu-blocks', str(self.args.gpu_blocks),
-               '--simulator-num-cpu-blocks', '50000', '--eviction-policy', ALIASES.get(policy, policy),
+               '--simulator-num-cpu-blocks', str(getattr(self.args, 'cpu_blocks', 50000)), '--eviction-policy', ALIASES.get(policy, policy),
                '--simulator-ttft', '3.9e-05 * (batch_size ** 0.997) * (max_len ** 1.014)',
                '--simulator-tpot', '.01', '--simulator-output-dir', str(folder),
                '--simulator-task-config', str(self.configs[split]), '--log-level', 'WARNING']
         if not disabled_control:
             cmd.append('--enable-prefix-caching')
+        if scheduler != 'FCFS':
+            raise ValueError('KV experiments support only native FCFS scheduling')
         if self.args.timing == 'aic':
             cmd += ['--simulator-timing', 'aic', '--simulator-aic-system', self.args.aic_system]
             if self.args.timing_calibration:
                 cmd += ['--simulator-timing-calibration', str(Path(self.args.timing_calibration).resolve())]
         if use_map:
             cmd += ['--opt-block-use-map-path', str(use_map)]
+        if getattr(self.args, 'step_log', False):
+            cmd += ['--simulator-step-log', str(folder/'steps.csv')]
+        manifest = {'policy': policy, 'split': split, 'scheduler': scheduler,
+                    'policy_interface': getattr(self.args, 'policy_interface', 'v1') if candidate else 'native',
+                    'candidate_sha256': digest(Path(candidate)) if candidate else None,
+                    'task_config_sha256': digest(Path(self.configs[split])),
+                    'calibration_sha256': digest(Path(self.args.timing_calibration))
+                        if self.args.timing == 'aic' and self.args.timing_calibration else None,
+                    'engine_timing_sha256': digest(engine_root/'vllm/simulator/step_timing.py'),
+                    'device': 'cpu', 'gpu_blocks': self.args.gpu_blocks,
+                    'cpu_blocks': getattr(self.args, 'cpu_blocks', 50000), 'block_size': self.args.block_size}
+        write(folder/'replay-manifest.json', manifest)
         write(folder/'command.json', cmd)
         with (folder/'run.log').open('w') as log:
             try:
-                subprocess.run(cmd, cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT,
+                subprocess.run(cmd, cwd=engine_root, env=env, stdout=log, stderr=subprocess.STDOUT,
                                check=True, timeout=1800)
             except (subprocess.SubprocessError, OSError) as error:
                 tail = (folder/'run.log').read_text()[-10000:]
@@ -334,7 +351,7 @@ class Evaluator:
                                                   or lat.get('unfinished_requests')):
                 raise RuntimeError('Trace correctness failed: latency summary does not cover every request')
             for key, name in [('ttft_s', 'ttft'), ('itl_s', 'itl'), ('e2e_s', 'e2e')]:
-                for stat in ('mean', 'p90'):
+                for stat in ('mean', 'p90', 'p99'):
                     value = (lat.get(key) or {}).get(stat)
                     if value is not None:
                         score[f'{name}_{stat}_s'] = value
@@ -342,11 +359,26 @@ class Evaluator:
             raise RuntimeError('TTFT objective but no latency summary was written')
         return score, parent
 
+
     def artifacts(self):
         valid = [r for r in self.rows if r['status'] == 'ok']
         best = max(valid, key=lambda r: (objective_value(self.args, r['tune']), -r['submission'])) if valid else None
         if best:
             shutil.copyfile(self.out/'internal'/f"submission-{best['submission']:04d}"/'policy.py', self.out/'policy.py')
+        if self.args.objective == 'ttft':
+            records = []
+            for name, scores in [*self.comparisons, *([('Agent', best)] if best else [])]:
+                for split in ('tune', 'eval'):
+                    if split in scores:
+                        records.append({'policy': name, 'split': split,
+                                        **{key: value for key, value in scores[split].items()
+                                           if key.startswith(('ttft_', 'itl_', 'e2e_'))}})
+            if records:
+                fields = ['policy', 'split', *sorted({k for r in records for k in r} - {'policy', 'split'})]
+                with (self.out/'latency-comparison.csv').open('w', newline='') as f:
+                    writer = csv.DictWriter(f, fieldnames=fields)
+                    writer.writeheader()
+                    writer.writerows(records)
         with (self.out/'comparison.csv').open('w', newline='') as f:
             w = csv.writer(f)
             w.writerow(['policy', 'kind', 'submission', 'tune_hit_ratio', 'eval_hit_ratio'])
@@ -373,6 +405,21 @@ class Evaluator:
         fig.tight_layout()
         fig.savefig(self.out/'hit-ratio.png')
         plt.close(fig)
+        if self.args.objective == 'ttft':
+            fig, axes = plt.subplots(1, 2, figsize=(11, 4))
+            for ax, split in zip(axes, ('tune', 'eval')):
+                points = [r for r in self.rows if 'ttft_mean_s' in r.get(split, {})]
+                ax.plot([r['submission'] for r in points],
+                        [r[split]['ttft_mean_s'] * 1000 for r in points], 'o-', label='Agent')
+                for name, scores in self.comparisons:
+                    if 'ttft_mean_s' in scores.get(split, {}):
+                        ax.axhline(scores[split]['ttft_mean_s'] * 1000, linestyle='--', alpha=.6, label=name)
+                ax.set(title=split, xlabel='Submission', ylabel='Mean TTFT (ms)')
+                ax.xaxis.set_major_locator(MaxNLocator(integer=True))
+            axes[1].legend(fontsize=7)
+            fig.tight_layout()
+            fig.savefig(self.out/'ttft.png')
+            plt.close(fig)
         (self.out/'submissions.jsonl').write_text(''.join(json.dumps(r)+'\n' for r in self.rows))
         write(self.out/'selection.json', {'submission': best['submission'] if best else None})
 
@@ -395,8 +442,9 @@ class Evaluator:
                 detail_rows = tune_detail(parent, metadata, row['tune'], self.salt)
             row['status'] = 'ok'
         except Exception as error:
+            row.pop('tune', None)
             row.update(status='validity_failed' if any(x in str(error) for x in ('PolicyTimeout', 'PermissionError')) else 'correctness_failed', error=str(error))
-        if row['status'] == 'ok':
+        if row['status'] == 'ok' and not getattr(self.args, 'tune_only', False):
             try:
                 print(f'Submission {number}: tune hit ratio {row["tune"]["token_weighted_hit_ratio"]:.2%}; evaluating eval', flush=True)
                 row['eval'], _ = self.replay(self.args.start_policy, 'eval', folder/'eval', candidate)
@@ -419,6 +467,7 @@ class Evaluator:
         self.artifacts()
         print(f'Submission {number}: {row["status"]}; {row["attempts_remaining"]} attempts left', flush=True)
         return public
+
 
 
 def claude_command(sandbox, coding_model):

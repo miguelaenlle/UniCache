@@ -1,0 +1,8 @@
+{
+  "submission": 30,
+  "policy_sha256": "7d35a8d37e4f429563ef20fa8813b2d53c94a521f30f9c8bd9ed33d46e94ccdf",
+  "calibration_sha256": "e9a5835be76bccc36014ef9df049674ecb25db792862d43b2809f7ef64c5cd85",
+  "selected_by": "tune mean TTFT only",
+  "frozen_before_eval": true,
+  "best_heuristic_selected_on_tune": "UniCache"
+}

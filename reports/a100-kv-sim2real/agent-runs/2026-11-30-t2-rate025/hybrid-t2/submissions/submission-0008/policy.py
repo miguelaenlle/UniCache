@@ -1,0 +1,195 @@
+# SPDX-License-Identifier: Apache-2.0
+import heapq
+from collections import OrderedDict
+
+
+class _Block:
+    __slots__ = ('generation', 'content_hash', 'depth', 'count', 'entry')
+
+    def __init__(self, generation):
+        self.generation = generation
+        self.content_hash = None
+        self.depth = 0
+        self.count = 0
+        self.entry = None
+
+
+class Policy:
+    CACHE_MODE = 'prefix'
+
+    def __init__(self, config):
+        self.blocks = {}
+        self.eligible = {}
+        self.eligible_by_hash = {}
+        self.heap = []
+        self.pending = {}
+        self.demand = {}
+        self.admission_index = 0
+        self.evicted_counts = OrderedDict()
+        self.history_limit = 16384
+
+    def _remove(self, block_id, block):
+        if block.entry is None:
+            return
+        del self.eligible[block_id]
+        bucket = self.eligible_by_hash[block.content_hash]
+        bucket.remove(block_id)
+        if not bucket:
+            del self.eligible_by_hash[block.content_hash]
+        block.entry = None
+
+    def _push(self, block_id, block):
+        if block.entry is None:
+            self.eligible_by_hash.setdefault(block.content_hash, set()).add(block_id)
+        admissions = self.demand.get(block.content_hash)
+        demand_count = len(admissions) if admissions is not None else 0
+        oldest_admission = next(iter(admissions)) if admissions is not None else 0
+        count = block.count
+        if demand_count == 0:
+            count += self.evicted_counts.get(block.content_hash, 0)
+        entry = (demand_count, -oldest_admission, count, -block.depth,
+                 block_id, block.generation)
+        block.entry = entry
+        self.eligible[block_id] = entry
+        heapq.heappush(self.heap, entry)
+        if len(self.heap) > 4 * len(self.eligible) + 256:
+            self.heap = list(self.eligible.values())
+            heapq.heapify(self.heap)
+
+    def _refresh(self, content_hash):
+        for block_id in self.eligible_by_hash.get(content_hash, ()):
+            self._push(block_id, self.blocks[block_id])
+
+    def _remember(self, block):
+        content_hash = block.content_hash
+        if content_hash is None or block.count < 2:
+            return
+        previous_bonus = self.evicted_counts.get(content_hash, 0)
+        bonus = max(previous_bonus, min(3, block.count - 1))
+        self.evicted_counts[content_hash] = bonus
+        self.evicted_counts.move_to_end(content_hash)
+        if bonus != previous_bonus:
+            self._refresh(content_hash)
+        if len(self.evicted_counts) > self.history_limit:
+            expired_hash, _ = self.evicted_counts.popitem(last=False)
+            self._refresh(expired_hash)
+
+    def _clear_request(self, request_id):
+        pending = self.pending.pop(request_id, None)
+        if pending is None:
+            return
+        admission_index, hashes = pending
+        for content_hash in hashes:
+            admissions = self.demand[content_hash]
+            del admissions[admission_index]
+            if not admissions:
+                del self.demand[content_hash]
+            self._refresh(content_hash)
+
+    def _bind(self, block_id, block, event):
+        content_hash = event.get('content_hash')
+        if content_hash is not None:
+            content_hash = str(content_hash)
+        else:
+            content_hash = block.content_hash
+        depth = event.get('depth', event.get('num_hashed_tokens',
+                          event.get('prefix_tokens', block.depth)))
+        if content_hash == block.content_hash and depth == block.depth:
+            return
+        eligible = block.entry is not None
+        if eligible:
+            self._remove(block_id, block)
+        block.content_hash = content_hash
+        block.depth = depth
+        if eligible:
+            self._push(block_id, block)
+
+    def on_event(self, event):
+        kind = event['kind']
+        if kind == 'cache_reset':
+            self.blocks.clear()
+            self.eligible.clear()
+            self.eligible_by_hash.clear()
+            self.heap.clear()
+            return
+
+        if kind == 'request_admitted':
+            request_id = event.get('request_id')
+            if request_id is not None:
+                self._clear_request(request_id)
+                hashes = {str(value) for value in event.get('prefix_hashes') or ()
+                          if value is not None}
+                if hashes:
+                    self.admission_index += 1
+                    admission_index = self.admission_index
+                    self.pending[request_id] = (admission_index, hashes)
+                    for content_hash in hashes:
+                        self.demand.setdefault(content_hash, {})[admission_index] = None
+                        self._refresh(content_hash)
+            return
+
+        if kind == 'request_finished':
+            self._clear_request(event.get('request_id'))
+            return
+
+        if kind == 'sequence_step':
+            if event['is_prefill']:
+                self._clear_request(event.get('request_id'))
+                for block_id in event['block_ids']:
+                    block = self.blocks.get(block_id)
+                    if block is None:
+                        block = self.blocks[block_id] = _Block(0)
+                    block.count += 1
+                    if block.entry is not None:
+                        self._push(block_id, block)
+            return
+
+        block_id = event.get('block_id')
+        if block_id is None:
+            return
+        block = self.blocks.get(block_id)
+        generation = event.get('generation')
+        if kind in ('block_allocated', 'block_created'):
+            if generation is None:
+                generation = 0 if block is None else block.generation + (kind == 'block_allocated')
+            if block is None or generation > block.generation:
+                if block is not None:
+                    self._remove(block_id, block)
+                block = self.blocks[block_id] = _Block(generation)
+            if generation == block.generation:
+                self._remove(block_id, block)
+                self._bind(block_id, block, event)
+            return
+
+        if kind in ('eligibility_changed', 'eligible') and event.get('eligible', True):
+            if block is None or (generation is not None and generation > block.generation):
+                if block is not None:
+                    self._remove(block_id, block)
+                block = self.blocks[block_id] = _Block(0 if generation is None else generation)
+            if generation is None or generation == block.generation:
+                self._remove(block_id, block)
+                self._bind(block_id, block, event)
+                self._push(block_id, block)
+            return
+
+        if block is None or (generation is not None and generation != block.generation):
+            return
+        if kind in ('hash_binding', 'block_changed'):
+            self._bind(block_id, block, event)
+        elif kind == 'block_evicted':
+            self._remove(block_id, block)
+            self._remember(block)
+        elif kind in ('eligibility_changed', 'eligible', 'activation', 'active',
+                      'block_activated'):
+            self._remove(block_id, block)
+        elif kind == 'refcount_changed' and (event.get('refcount') or 0) > 0:
+            self._remove(block_id, block)
+
+    def evict(self, context):
+        while self.heap:
+            entry = heapq.heappop(self.heap)
+            block_id, generation = entry[-2:]
+            if self.eligible.get(block_id) is entry:
+                self._remove(block_id, self.blocks[block_id])
+                return {'block_id': block_id, 'generation': generation}
+        raise ValueError('No eligible cache blocks')

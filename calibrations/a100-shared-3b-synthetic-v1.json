@@ -1,0 +1,409 @@
+{
+  "scale": {
+    "prefill": 2.6382633104083344,
+    "decode": 2.274923822334977
+  },
+  "overhead_ms": {
+    "prefill": 59.2892162629688,
+    "decode": 14.544533252593853
+  },
+  "cpu_scale": {
+    "prefill": 0.0,
+    "decode": 0.0
+  },
+  "policy_call_ms": 0.15921820290303265,
+  "policy_cpu_scale": 0.0,
+  "fit": {
+    "source": "synthetic-only; traces excluded",
+    "conditions": "shared-A100; conditional calibration, no exclusivity claim",
+    "plan_sha256": "60dc3c36993b11c6d8ab1f482e504ed8194f97f1bf4e39eee31131ee176a93f7",
+    "system": "a100_sxm",
+    "model": "result/a100-hybrid-pilot/models/Llama-3.2-3B-Instruct",
+    "phases": {
+      "prefill": {
+        "training_error": {
+          "rows": 64,
+          "median_ape": 0.24442335947902283,
+          "p90_ape": 0.7891932121999337,
+          "mean_bias_ms": 1.7763568394002505e-14,
+          "true_total_ms": 23352.67294201185,
+          "predicted_total_ms": 23352.67294201185
+        },
+        "raw_training_error": {
+          "rows": 64,
+          "median_ape": 0.7219269926428402,
+          "p90_ape": 0.8320387412838398,
+          "mean_bias_ms": -249.0531422448366,
+          "true_total_ms": 23352.67294201185,
+          "predicted_total_ms": 7413.271838342305
+        },
+        "raw_ms_range": [
+          7.178154645809101,
+          833.8958547569673
+        ]
+      },
+      "decode": {
+        "training_error": {
+          "rows": 1216,
+          "median_ape": 0.10216158226236788,
+          "p90_ape": 0.2864752216946606,
+          "mean_bias_ms": -3.3657287483373165e-15,
+          "true_total_ms": 35613.90737033798,
+          "predicted_total_ms": 35613.90737033798
+        },
+        "raw_training_error": {
+          "rows": 1216,
+          "median_ape": 0.7789566613773564,
+          "p90_ape": 0.8260441507810177,
+          "mean_bias_ms": -22.806999713329308,
+          "true_total_ms": 35613.90737033798,
+          "predicted_total_ms": 7880.595718929545
+        },
+        "raw_ms_range": [
+          5.577538009576055,
+          9.0180228561328
+        ]
+      }
+    },
+    "heldout": {
+      "bridge-grid-r0-gpu6": {
+        "prefill": {
+          "raw": {
+            "rows": 32,
+            "median_ape": 0.6624743363398867,
+            "p90_ape": 0.7799743040673381,
+            "mean_bias_ms": -185.4947548671116,
+            "true_total_ms": 9642.468074918725,
+            "predicted_total_ms": 3706.6359191711526
+          },
+          "calibrated": {
+            "rows": 32,
+            "median_ape": 0.3431719438724762,
+            "p90_ape": 1.3103803338524225,
+            "mean_bias_ms": 63.558387377725026,
+            "true_total_ms": 9642.468074918725,
+            "predicted_total_ms": 11676.336471005925
+          }
+        },
+        "decode": {
+          "raw": {
+            "rows": 608,
+            "median_ape": 0.7256706904087732,
+            "p90_ape": 0.7610493563416645,
+            "mean_bias_ms": -17.49358578302858,
+            "true_total_ms": 14576.398015546147,
+            "predicted_total_ms": 3940.2978594647725
+          },
+          "calibrated": {
+            "rows": 608,
+            "median_ape": 0.2338116601691358,
+            "p90_ape": 0.3337931862339226,
+            "mean_bias_ms": 5.313413930300729,
+            "true_total_ms": 14576.398015546147,
+            "predicted_total_ms": 17806.95368516899
+          }
+        }
+      },
+      "grid-r2": {
+        "prefill": {
+          "raw": {
+            "rows": 32,
+            "median_ape": 0.7387560853234811,
+            "p90_ape": 0.8438872509476713,
+            "mean_bias_ms": -261.22509690307925,
+            "true_total_ms": 12065.839020069689,
+            "predicted_total_ms": 3706.6359191711526
+          },
+          "calibrated": {
+            "rows": 32,
+            "median_ape": 0.16686166234966623,
+            "p90_ape": 0.688186666717725,
+            "mean_bias_ms": -12.171954658242594,
+            "true_total_ms": 12065.839020069689,
+            "predicted_total_ms": 11676.336471005925
+          }
+        },
+        "decode": {
+          "raw": {
+            "rows": 608,
+            "median_ape": 0.7728926123778435,
+            "p90_ape": 0.8139719406962965,
+            "mean_bias_ms": -22.33940115666452,
+            "true_total_ms": 17522.6537627168,
+            "predicted_total_ms": 3940.2978594647725
+          },
+          "calibrated": {
+            "rows": 608,
+            "median_ape": 0.07089958393263827,
+            "p90_ape": 0.23329985013012075,
+            "mean_bias_ms": 0.46759855666478584,
+            "true_total_ms": 17522.6537627168,
+            "predicted_total_ms": 17806.95368516899
+          }
+        }
+      },
+      "load-rps2": {
+        "prefill": {
+          "raw": {
+            "rows": 122,
+            "median_ape": 0.6926779583009848,
+            "p90_ape": 0.6938999361436766,
+            "mean_bias_ms": -36.64056586188848,
+            "true_total_ms": 6492.778446205193,
+            "predicted_total_ms": 2022.629411054796
+          },
+          "calibrated": {
+            "rows": 122,
+            "median_ape": 0.948031715405032,
+            "p90_ape": 0.9587093663265698,
+            "mean_bias_ms": 49.80930248865317,
+            "true_total_ms": 6492.778446205193,
+            "predicted_total_ms": 12569.513349820883
+          }
+        },
+        "decode": {
+          "raw": {
+            "rows": 2798,
+            "median_ape": 0.7188942998426366,
+            "p90_ape": 0.7438192176896691,
+            "mean_bias_ms": -15.288694914234759,
+            "true_total_ms": 59499.402150831884,
+            "predicted_total_ms": 16721.63378080303
+          },
+          "calibrated": {
+            "rows": 2798,
+            "median_ape": 0.33184925727923825,
+            "p90_ape": 0.34854690462236937,
+            "mean_bias_ms": 6.875141145902721,
+            "true_total_ms": 59499.402150831884,
+            "predicted_total_ms": 78736.04707706769
+          }
+        }
+      },
+      "load-rps8": {
+        "prefill": {
+          "raw": {
+            "rows": 111,
+            "median_ape": 0.6925355285572017,
+            "p90_ape": 0.6944953154447018,
+            "mean_bias_ms": -38.40141496995527,
+            "true_total_ms": 6236.096097098198,
+            "predicted_total_ms": 1973.539035433161
+          },
+          "calibrated": {
+            "rows": 111,
+            "median_ape": 0.9456031723428421,
+            "p90_ape": 0.9608489304880183,
+            "mean_bias_ms": 50.01551835075048,
+            "true_total_ms": 6236.096097098198,
+            "predicted_total_ms": 11787.8186340315
+          }
+        },
+        "decode": {
+          "raw": {
+            "rows": 493,
+            "median_ape": 0.7193359202136097,
+            "p90_ape": 0.7351041146720638,
+            "mean_bias_ms": -17.305423463966125,
+            "true_total_ms": 11881.984028965235,
+            "predicted_total_ms": 3350.410261229934
+          },
+          "calibrated": {
+            "rows": 493,
+            "median_ape": 0.2261975808001113,
+            "p90_ape": 0.25600140630478707,
+            "mean_bias_ms": 5.903446211827716,
+            "true_total_ms": 11881.984028965235,
+            "predicted_total_ms": 14792.3830113963
+          }
+        }
+      },
+      "load-rps32": {
+        "prefill": {
+          "raw": {
+            "rows": 10,
+            "median_ape": 0.6101287696927176,
+            "p90_ape": 0.6631708066739239,
+            "mean_bias_ms": -233.69051054567163,
+            "true_total_ms": 3993.915175058646,
+            "predicted_total_ms": 1657.01006960193
+          },
+          "calibrated": {
+            "rows": 10,
+            "median_ape": 0.3108265676234336,
+            "p90_ape": 0.6607899807736912,
+            "mean_bias_ms": 97.0605859178974,
+            "true_total_ms": 3993.915175058646,
+            "predicted_total_ms": 4964.52103423762
+          }
+        },
+        "decode": {
+          "raw": {
+            "rows": 256,
+            "median_ape": 0.7286847358540538,
+            "p90_ape": 0.7333731632260638,
+            "mean_bias_ms": -18.697504150194177,
+            "true_total_ms": 6673.4414079692215,
+            "predicted_total_ms": 1886.8803455195116
+          },
+          "calibrated": {
+            "rows": 256,
+            "median_ape": 0.14922757613893362,
+            "p90_ape": 0.23623805317312357,
+            "mean_bias_ms": 5.244016221143728,
+            "true_total_ms": 6673.4414079692215,
+            "predicted_total_ms": 8015.909560582016
+          }
+        }
+      }
+    },
+    "ipc": {
+      "pairs": [
+        {
+          "rep": 0,
+          "matched": true,
+          "calls": 2568.0,
+          "delta_ms": 921.2544699548744,
+          "per_call_ms": 0.3587439524746395
+        },
+        {
+          "rep": 1,
+          "matched": true,
+          "calls": 2568.0,
+          "delta_ms": 146.1882650910411,
+          "per_call_ms": 0.056926894505857126
+        },
+        {
+          "rep": 2,
+          "matched": true,
+          "calls": 2568.0,
+          "delta_ms": 408.8723450549878,
+          "per_call_ms": 0.15921820290303265
+        }
+      ],
+      "identifiable": true,
+      "note": "Includes worker computation and communication; do not also charge worker CPU."
+    },
+    "measurement_context": {
+      "bridge-grid-r0-gpu6": {
+        "host": "idealab-05.cs.illinois.edu",
+        "python": "3.10.12 (main, Aug 31 2026, 10:18:17) [GCC 11.4.0]",
+        "started": 1795988882.7158132,
+        "mode": "gpu",
+        "cuda_visible_devices": "6",
+        "plan_sha256": "60dc3c36993b11c6d8ab1f482e504ed8194f97f1bf4e39eee31131ee176a93f7",
+        "gpu_before": "index, uuid, memory.used [MiB], memory.free [MiB], utilization.gpu [%]\n0, GPU-85b5dd5a-d3ec-b4c6-c533-b98e0004447e, 75402 MiB, 5648 MiB, 98 %\n1, GPU-56039953-86fd-50c3-d8a6-dc4f4e638390, 60478 MiB, 20572 MiB, 100 %\n2, GPU-060bb577-c40e-9038-a626-e2f50024f6d2, 62048 MiB, 19001 MiB, 11 %\n3, GPU-89e221e2-1861-e343-a540-d87541603f63, 54966 MiB, 26084 MiB, 100 %\n4, GPU-7851c4ee-363e-b442-5611-efd8efdce781, 69638 MiB, 11412 MiB, 100 %\n5, GPU-9034b7ec-1d7c-e5b8-6408-aee0d5512a42, 69142 MiB, 11908 MiB, 99 %\n6, GPU-7ea5fa77-55b7-9595-3877-59787d14dc56, 52088 MiB, 28961 MiB, 100 %\n7, GPU-0621e8b6-bca1-8091-1e99-0407babe4c25, 72750 MiB, 8300 MiB, 100 %\n"
+      },
+      "grid-r0": {
+        "cuda_visible_devices": "1",
+        "gpu_uuid": "GPU-56039953-86fd-50c3-d8a6-dc4f4e638390",
+        "source_directory": "/home/danhn4/a100-calibration-gpu1-v1/gpu/grid-r0",
+        "provenance": "Recorded retrospectively from known collection configuration; raw outputs unchanged"
+      },
+      "grid-r1": {
+        "cuda_visible_devices": "1",
+        "gpu_uuid": "GPU-56039953-86fd-50c3-d8a6-dc4f4e638390",
+        "source_directory": "/home/danhn4/a100-calibration-gpu1-v1/gpu/grid-r1",
+        "provenance": "Recorded retrospectively from known collection configuration; raw outputs unchanged"
+      },
+      "grid-r2": {
+        "cuda_visible_devices": "1",
+        "gpu_uuid": "GPU-56039953-86fd-50c3-d8a6-dc4f4e638390",
+        "source_directory": "/home/danhn4/a100-calibration-gpu1-v1/gpu/grid-r2",
+        "provenance": "Recorded retrospectively from known collection configuration; raw outputs unchanged"
+      },
+      "ipc-r0-lru": {
+        "cuda_visible_devices": "1",
+        "gpu_uuid": "GPU-56039953-86fd-50c3-d8a6-dc4f4e638390",
+        "source_directory": "/home/danhn4/a100-calibration-gpu1-v1/gpu/ipc-r0-lru",
+        "provenance": "Recorded retrospectively from known collection configuration; raw outputs unchanged"
+      },
+      "ipc-r0-worker-lru": {
+        "cuda_visible_devices": "1",
+        "gpu_uuid": "GPU-56039953-86fd-50c3-d8a6-dc4f4e638390",
+        "source_directory": "/home/danhn4/a100-calibration-gpu1-v1/gpu/ipc-r0-worker-lru",
+        "provenance": "Recorded retrospectively from known collection configuration; raw outputs unchanged"
+      },
+      "ipc-r1-worker-lru": {
+        "cuda_visible_devices": "1",
+        "gpu_uuid": "GPU-56039953-86fd-50c3-d8a6-dc4f4e638390",
+        "source_directory": "/home/danhn4/a100-calibration-gpu1-v1/gpu/ipc-r1-worker-lru",
+        "provenance": "Recorded retrospectively from known collection configuration; raw outputs unchanged"
+      },
+      "ipc-r1-lru": {
+        "cuda_visible_devices": "1",
+        "gpu_uuid": "GPU-56039953-86fd-50c3-d8a6-dc4f4e638390",
+        "source_directory": "/home/danhn4/a100-calibration-gpu1-v1/gpu/ipc-r1-lru",
+        "provenance": "Recorded retrospectively from known collection configuration; raw outputs unchanged"
+      },
+      "ipc-r2-lru": {
+        "host": "idealab-05.cs.illinois.edu",
+        "python": "3.10.12 (main, Aug 31 2026, 10:18:17) [GCC 11.4.0]",
+        "started": 1795989045.658454,
+        "mode": "gpu",
+        "cuda_visible_devices": "6",
+        "plan_sha256": "60dc3c36993b11c6d8ab1f482e504ed8194f97f1bf4e39eee31131ee176a93f7",
+        "gpu_before": "index, uuid, memory.used [MiB], memory.free [MiB], utilization.gpu [%]\n0, GPU-85b5dd5a-d3ec-b4c6-c533-b98e0004447e, 75402 MiB, 5648 MiB, 98 %\n1, GPU-56039953-86fd-50c3-d8a6-dc4f4e638390, 60478 MiB, 20572 MiB, 100 %\n2, GPU-060bb577-c40e-9038-a626-e2f50024f6d2, 62048 MiB, 19001 MiB, 18 %\n3, GPU-89e221e2-1861-e343-a540-d87541603f63, 55862 MiB, 25188 MiB, 100 %\n4, GPU-7851c4ee-363e-b442-5611-efd8efdce781, 69638 MiB, 11412 MiB, 100 %\n5, GPU-9034b7ec-1d7c-e5b8-6408-aee0d5512a42, 69142 MiB, 11908 MiB, 99 %\n6, GPU-7ea5fa77-55b7-9595-3877-59787d14dc56, 52088 MiB, 28961 MiB, 100 %\n7, GPU-0621e8b6-bca1-8091-1e99-0407babe4c25, 72750 MiB, 8300 MiB, 100 %\n"
+      },
+      "ipc-r2-worker-lru": {
+        "host": "idealab-05.cs.illinois.edu",
+        "python": "3.10.12 (main, Aug 31 2026, 10:18:17) [GCC 11.4.0]",
+        "started": 1795989090.047868,
+        "mode": "gpu",
+        "cuda_visible_devices": "6",
+        "plan_sha256": "60dc3c36993b11c6d8ab1f482e504ed8194f97f1bf4e39eee31131ee176a93f7",
+        "gpu_before": "index, uuid, memory.used [MiB], memory.free [MiB], utilization.gpu [%]\n0, GPU-85b5dd5a-d3ec-b4c6-c533-b98e0004447e, 75402 MiB, 5648 MiB, 98 %\n1, GPU-56039953-86fd-50c3-d8a6-dc4f4e638390, 60478 MiB, 20572 MiB, 100 %\n2, GPU-060bb577-c40e-9038-a626-e2f50024f6d2, 62048 MiB, 19001 MiB, 10 %\n3, GPU-89e221e2-1861-e343-a540-d87541603f63, 55862 MiB, 25188 MiB, 100 %\n4, GPU-7851c4ee-363e-b442-5611-efd8efdce781, 69638 MiB, 11412 MiB, 100 %\n5, GPU-9034b7ec-1d7c-e5b8-6408-aee0d5512a42, 69142 MiB, 11908 MiB, 99 %\n6, GPU-7ea5fa77-55b7-9595-3877-59787d14dc56, 52088 MiB, 28961 MiB, 100 %\n7, GPU-0621e8b6-bca1-8091-1e99-0407babe4c25, 72750 MiB, 8300 MiB, 99 %\n"
+      },
+      "load-rps2": {
+        "host": "idealab-05.cs.illinois.edu",
+        "python": "3.10.12 (main, Aug 31 2026, 10:18:17) [GCC 11.4.0]",
+        "started": 1795989130.8150785,
+        "mode": "gpu",
+        "cuda_visible_devices": "6",
+        "plan_sha256": "60dc3c36993b11c6d8ab1f482e504ed8194f97f1bf4e39eee31131ee176a93f7",
+        "gpu_before": "index, uuid, memory.used [MiB], memory.free [MiB], utilization.gpu [%]\n0, GPU-85b5dd5a-d3ec-b4c6-c533-b98e0004447e, 75402 MiB, 5648 MiB, 97 %\n1, GPU-56039953-86fd-50c3-d8a6-dc4f4e638390, 60478 MiB, 20572 MiB, 100 %\n2, GPU-060bb577-c40e-9038-a626-e2f50024f6d2, 62048 MiB, 19001 MiB, 11 %\n3, GPU-89e221e2-1861-e343-a540-d87541603f63, 56318 MiB, 24732 MiB, 100 %\n4, GPU-7851c4ee-363e-b442-5611-efd8efdce781, 69638 MiB, 11412 MiB, 100 %\n5, GPU-9034b7ec-1d7c-e5b8-6408-aee0d5512a42, 69142 MiB, 11908 MiB, 99 %\n6, GPU-7ea5fa77-55b7-9595-3877-59787d14dc56, 52088 MiB, 28961 MiB, 100 %\n7, GPU-0621e8b6-bca1-8091-1e99-0407babe4c25, 72750 MiB, 8300 MiB, 100 %\n"
+      },
+      "load-rps8": {
+        "host": "idealab-05.cs.illinois.edu",
+        "python": "3.10.12 (main, Aug 31 2026, 10:18:17) [GCC 11.4.0]",
+        "started": 1795989234.4297414,
+        "mode": "gpu",
+        "cuda_visible_devices": "6",
+        "plan_sha256": "60dc3c36993b11c6d8ab1f482e504ed8194f97f1bf4e39eee31131ee176a93f7",
+        "gpu_before": "index, uuid, memory.used [MiB], memory.free [MiB], utilization.gpu [%]\n0, GPU-85b5dd5a-d3ec-b4c6-c533-b98e0004447e, 75402 MiB, 5648 MiB, 97 %\n1, GPU-56039953-86fd-50c3-d8a6-dc4f4e638390, 60478 MiB, 20572 MiB, 100 %\n2, GPU-060bb577-c40e-9038-a626-e2f50024f6d2, 62048 MiB, 19001 MiB, 12 %\n3, GPU-89e221e2-1861-e343-a540-d87541603f63, 56320 MiB, 24730 MiB, 100 %\n4, GPU-7851c4ee-363e-b442-5611-efd8efdce781, 69638 MiB, 11412 MiB, 100 %\n5, GPU-9034b7ec-1d7c-e5b8-6408-aee0d5512a42, 65746 MiB, 15304 MiB, 100 %\n6, GPU-7ea5fa77-55b7-9595-3877-59787d14dc56, 52088 MiB, 28961 MiB, 100 %\n7, GPU-0621e8b6-bca1-8091-1e99-0407babe4c25, 72750 MiB, 8300 MiB, 99 %\n"
+      },
+      "load-rps32": {
+        "host": "idealab-05.cs.illinois.edu",
+        "python": "3.10.12 (main, Aug 31 2026, 10:18:17) [GCC 11.4.0]",
+        "started": 1795989290.1783402,
+        "mode": "gpu",
+        "cuda_visible_devices": "6",
+        "plan_sha256": "60dc3c36993b11c6d8ab1f482e504ed8194f97f1bf4e39eee31131ee176a93f7",
+        "gpu_before": "index, uuid, memory.used [MiB], memory.free [MiB], utilization.gpu [%]\n0, GPU-85b5dd5a-d3ec-b4c6-c533-b98e0004447e, 75402 MiB, 5648 MiB, 98 %\n1, GPU-56039953-86fd-50c3-d8a6-dc4f4e638390, 60478 MiB, 20572 MiB, 100 %\n2, GPU-060bb577-c40e-9038-a626-e2f50024f6d2, 62048 MiB, 19001 MiB, 11 %\n3, GPU-89e221e2-1861-e343-a540-d87541603f63, 56320 MiB, 24730 MiB, 100 %\n4, GPU-7851c4ee-363e-b442-5611-efd8efdce781, 69638 MiB, 11412 MiB, 100 %\n5, GPU-9034b7ec-1d7c-e5b8-6408-aee0d5512a42, 65746 MiB, 15304 MiB, 100 %\n6, GPU-7ea5fa77-55b7-9595-3877-59787d14dc56, 52088 MiB, 28961 MiB, 100 %\n7, GPU-0621e8b6-bca1-8091-1e99-0407babe4c25, 72750 MiB, 8300 MiB, 100 %\n"
+      }
+    },
+    "continuation": {
+      "source": "/home/danhn4/a100-calibration-gpu1-v1",
+      "retained_validated": [
+        "grid-r0",
+        "grid-r1",
+        "grid-r2",
+        "ipc-r0-lru",
+        "ipc-r0-worker-lru",
+        "ipc-r1-lru",
+        "ipc-r1-worker-lru"
+      ],
+      "new_gpu": 6,
+      "new_gpu_uuid": "GPU-7ea5fa77-55b7-9595-3877-59787d14dc56",
+      "reference": "Repeat grid-r0 on GPU6; hold it out of fitting",
+      "unfinished_gpu1_output": "Not copied; both halves of pair r2 rerun on GPU6"
+    },
+    "limitations": [
+      "Shared GPU: contention is not separated from execution costs.",
+      "Charges whole engine.step wall time, including native engine CPU, once; no extra cpu_scale.",
+      "Does not measure request admission outside engine.step; trace validation required.",
+      "IPC correction estimates reference LRU worker cost, not arbitrary policy computation.",
+      "Held-out repeated grid tests token/repetition generalization; load cases test changed batch mixtures."
+    ]
+  }
+}

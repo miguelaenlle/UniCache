@@ -1,0 +1,6 @@
+{
+  "ok": true,
+  "policy": "LRU",
+  "source_sha256": "3eb83bf3711ba4b5ce9622f896b168198227f4c12584eed5b9463440b3799f6d",
+  "policy_cost_disabled_only_for_parity": true
+}

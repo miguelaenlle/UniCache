@@ -1,0 +1,1 @@
+Shorten submission 1’s decay half-life from 240 to 60 virtual seconds. The 240-second decay slightly improved mean TTFT over cumulative LFU while reducing token hit ratio. This trial tests whether discounting older reuse more aggressively can preserve prefixes used during current bursts and reduce FCFS queueing. The 60-second half-life is a heuristic and awaits host replay.

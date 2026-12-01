@@ -1,0 +1,23 @@
+{
+  "traces": [
+    "hybrid-t1"
+  ],
+  "submissions_each": 30,
+  "objective": "mean tune TTFT",
+  "policy_target": "eviction",
+  "scheduler": "native FCFS",
+  "block_size": 16,
+  "gpu_blocks": 4096,
+  "cpu_blocks": 0,
+  "max_num_seqs": 32,
+  "calibration_sha256": "e9a5835be76bccc36014ef9df049674ecb25db792862d43b2809f7ef64c5cd85",
+  "engine_timing_sha256": "57c7f11c5486709f07d1455f1dece4e807ae9bcfd5f5b77cbcbcc432f88310f2",
+  "coding_agent": "Codex CLI, normal authenticated default model, tools disabled and Seatbelt isolated",
+  "eval_protocol": "No per-submission eval; freeze by tune, then selected policy eval once",
+  "limitations": [
+    "v3 is a development timing model; GPU performance not established",
+    "GPU async output differs from CPU sync; later GPU validation required",
+    "Reference-worker cost does not fully price arbitrary policy compute"
+  ],
+  "relative_first_turn_arrival_rate": 0.5
+}

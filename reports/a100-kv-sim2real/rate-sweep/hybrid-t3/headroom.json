@@ -1,0 +1,12 @@
+{
+  "selection": {
+    "relative_load": 0.25,
+    "transition_detected_by_rule": true,
+    "selected_on": "LRU tune data only",
+    "minimum_rate_ttft_s": 0.14589645376083413
+  },
+  "best_native_heuristic": "LeCaR",
+  "native_heuristic_gain_vs_lru_pct": 0.321034945507237,
+  "worker_selected_heuristic_gain_vs_worker_lru_pct": 0.048585416104263146,
+  "note": "Selected native heuristic port is not a best-of-all-worker selector; no eval or agent optimization performed"
+}

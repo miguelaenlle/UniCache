@@ -1,0 +1,6 @@
+{
+  "ok": true,
+  "policy": "LFU",
+  "source_sha256": "9ba5f522e6d4dcd81740b058ffd90c4984161313c6275f4387272b5837de1196",
+  "policy_cost_disabled_only_for_parity": true
+}

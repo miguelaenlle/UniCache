@@ -1,0 +1,6 @@
+{
+  "ok": true,
+  "policy": "UniCache",
+  "source_sha256": "4126b55356bbe43023dbbfa6bd9d700a11f93d8c3d73b591f7eb7c45568d4456",
+  "policy_cost_disabled_only_for_parity": true
+}

@@ -1,0 +1,198 @@
+{
+  "LRU": {
+    "hit_ratio": 0.31189936361085085,
+    "latency": {
+      "completed_requests": 5593,
+      "unfinished_requests": 0,
+      "ttft_s": {
+        "mean": 9.418786453642317,
+        "p50": 1.0623233318328857,
+        "p90": 33.82300443649292,
+        "p99": 39.43496040344238
+      },
+      "itl_s": {
+        "mean": 0.025940941548955137,
+        "p50": 0.01984429359436035,
+        "p90": 0.05130195617675781,
+        "p99": 0.16745758056640625
+      },
+      "tpot_s": {
+        "mean": 0.027907986532613914,
+        "p50": 0.030351804876790463,
+        "p90": 0.04633618196679199,
+        "p99": 0.06849705328852494
+      },
+      "e2e_s": {
+        "mean": 13.319839324120778,
+        "p50": 3.9131650924682617,
+        "p90": 39.329551601409925,
+        "p99": 57.20906908988952
+      },
+      "makespan_s": 1492.86700797081,
+      "output_tokens_per_s": 567.150319137172
+    },
+    "preemptions": 0,
+    "steps": 119737,
+    "decode_steps": 114640,
+    "decode_measured_mean_ms": 9.872201897456128,
+    "decode_v3_on_actual_shapes_mean_ms": 22.95529823308491,
+    "decode_measured_total_s": 1131.7492255243706,
+    "decode_v3_on_actual_shapes_total_s": 2631.595389440854,
+    "max_waiting": 166,
+    "fraction_steps_with_waiters": 0.1575369351161295,
+    "first_turn_mean_ttft_s": 8.595507831176121,
+    "follow_up_mean_ttft_s": 10.371287752291984,
+    "first_decode": {
+      "step": "1",
+      "t_s": "0.2069849967956543",
+      "phase": "decode",
+      "num_prefill": "0",
+      "prefill_new_tokens": "0",
+      "prefill_cached_tokens": "0",
+      "num_decode": "5",
+      "decode_kv_tokens": "1781",
+      "model_ms": "",
+      "measured_ms": "16.906320000998676",
+      "cpu_ms": "16.906320000998676",
+      "policy_calls": "0",
+      "policy_events": "0",
+      "policy_cpu_ms": "0.0",
+      "evictions": "0",
+      "num_waiting": "0"
+    },
+    "batch_bins": {
+      "1-1": {
+        "n": 15615,
+        "median_ms": 6.838901026640087
+      },
+      "2-8": {
+        "n": 78133,
+        "median_ms": 7.400040980428457
+      },
+      "9-16": {
+        "n": 5307,
+        "median_ms": 9.71694802865386
+      },
+      "17-24": {
+        "n": 1234,
+        "median_ms": 18.517283984692767
+      },
+      "25-32": {
+        "n": 14351,
+        "median_ms": 24.78267200058326
+      }
+    },
+    "gpu_monitor": {
+      "samples": 160,
+      "mean_utilization_pct": 84.10625,
+      "min_used_mib": 15696.0,
+      "max_used_mib": 45114.0
+    }
+  },
+  "LFU": {
+    "hit_ratio": 0.24387838287759878,
+    "latency": {
+      "completed_requests": 5593,
+      "unfinished_requests": 0,
+      "ttft_s": {
+        "mean": 0.9008644574787884,
+        "p50": 0.0730903148651123,
+        "p90": 2.969149065017701,
+        "p99": 4.347650995254516
+      },
+      "itl_s": {
+        "mean": 0.017862307316230328,
+        "p50": 0.009105443954467773,
+        "p90": 0.03155922889709473,
+        "p99": 0.15859246253967285
+      },
+      "tpot_s": {
+        "mean": 0.01959108389420267,
+        "p50": 0.015866864811290394,
+        "p90": 0.03608458572830975,
+        "p99": 0.04989982274622699
+      },
+      "e2e_s": {
+        "mean": 3.5870354701171254,
+        "p50": 1.906548261642456,
+        "p90": 9.060375785827638,
+        "p99": 23.440146961212154
+      },
+      "makespan_s": 1492.8803894519806,
+      "output_tokens_per_s": 567.1452354671271
+    },
+    "preemptions": 0,
+    "steps": 149329,
+    "decode_steps": 144174,
+    "decode_measured_mean_ms": 8.2088064474169,
+    "decode_v3_on_actual_shapes_mean_ms": 22.48765607909523,
+    "decode_measured_total_s": 1183.4964607498841,
+    "decode_v3_on_actual_shapes_total_s": 3242.1353275474758,
+    "max_waiting": 32,
+    "fraction_steps_with_waiters": 0.0967059311988964,
+    "first_turn_mean_ttft_s": 0.602104081551234,
+    "follow_up_mean_ttft_s": 1.2465185754049988,
+    "first_decode": {
+      "step": "1",
+      "t_s": "0.15303969383239746",
+      "phase": "decode",
+      "num_prefill": "0",
+      "prefill_new_tokens": "0",
+      "prefill_cached_tokens": "0",
+      "num_decode": "5",
+      "decode_kv_tokens": "1781",
+      "model_ms": "",
+      "measured_ms": "8.970196999143809",
+      "cpu_ms": "8.970196999143809",
+      "policy_calls": "0",
+      "policy_events": "0",
+      "policy_cpu_ms": "0.0",
+      "evictions": "0",
+      "num_waiting": "0"
+    },
+    "batch_bins": {
+      "1-1": {
+        "n": 20083,
+        "median_ms": 6.830247002653778
+      },
+      "2-8": {
+        "n": 105423,
+        "median_ms": 7.411959988530725
+      },
+      "9-16": {
+        "n": 6793,
+        "median_ms": 9.330597007647157
+      },
+      "17-24": {
+        "n": 1985,
+        "median_ms": 12.103129003662616
+      },
+      "25-32": {
+        "n": 9890,
+        "median_ms": 15.902915969491005
+      }
+    },
+    "gpu_monitor": {
+      "samples": 153,
+      "mean_utilization_pct": 79.640522875817,
+      "min_used_mib": 3.0,
+      "max_used_mib": 16950.0
+    }
+  },
+  "matched_aggregate_decode_shapes": {
+    "unique_shapes": 21562,
+    "median_lru_over_lfu_ratio": 1.0011143370064095,
+    "caveat": "Same batch size and sum KV tokens; per-sequence contexts, CUDA scheduling and contention not controlled"
+  },
+  "findings": {
+    "sharing_change": {
+      "timestamp_local": "2026-11-30 18:00:40 America/Chicago",
+      "gpu0_memory_before_mib": 43388,
+      "gpu0_memory_after_mib": 15696,
+      "interpretation": "Consistent with the approximately 27.9 GiB co-tenant present at launch exiting during LRU; LFU interval lacked that allocation. Utilization is aggregate and cannot isolate co-tenant compute."
+    },
+    "causal_limit": "Single sequential replays cannot isolate policy effect from contention and closed-loop arrivals. Exact aggregate decode shapes have median ratio near 1 across entire runs; slowdown is concentrated in early load-heavy LRU segment.",
+    "calibration_mismatch": "v3 decoded actual GPU aggregate shapes at about 23ms mean, versus 8-10ms measured; on-shape pricing diagnoses step cost only and is not a counterfactual TTFT replay.",
+    "correctness": "Both baselines validated all 5593 requests and prompt/output lengths; zero preemptions."
+  }
+}

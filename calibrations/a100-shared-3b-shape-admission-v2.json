@@ -1,0 +1,419 @@
+{
+  "scale": {
+    "prefill": 2.6382633104083344,
+    "decode": 2.274923822334977
+  },
+  "overhead_ms": {
+    "prefill": 59.2892162629688,
+    "decode": 14.544533252593853
+  },
+  "cpu_scale": {
+    "prefill": 0.0,
+    "decode": 0.0
+  },
+  "policy_call_ms": 0.1037197911036034,
+  "policy_cpu_scale": 0.0,
+  "fit": {
+    "status": "fresh synthetic scored; end-to-end trace validation pending",
+    "source": "synthetic-only; previous load checks repurposed as development",
+    "development_runs": [
+      "grid-r0",
+      "grid-r1",
+      "load-rps2",
+      "load-rps8",
+      "load-rps32"
+    ],
+    "trace_data_used": false,
+    "baseline_sha256": "aa1dc6814162720ed66b2d8f7f52f0b7f8493514aa83c33acc53fa213c61e988",
+    "weighting": "nonnegative relative least squares, equal run influence",
+    "policy_cost": "direct reference-LRU runtime RPC mean; median across three runs; arbitrary policy compute uncalibrated",
+    "policy_call_ms_range": [
+      0.1028784586607538,
+      0.1055845725170563
+    ],
+    "notes": [
+      "No GPU exclusivity assumed.",
+      "Admission cost remains unmeasured until instrumented sweep completes.",
+      "Per-run residual ranges below describe observed spread, not confidence bounds."
+    ],
+    "checks": {
+      "grid-r0": {
+        "prefill": {
+          "rows": 32,
+          "median_ape": 0.14393085735246058,
+          "p90_ape": 0.31807656239570736,
+          "mean_bias_ms": -47.69960180331681,
+          "true_total_ms": 11144.074753043242,
+          "predicted_total_ms": 9617.687495337103
+        },
+        "decode": {
+          "rows": 608,
+          "median_ape": 0.1793305044700101,
+          "p90_ape": 0.341525226378326,
+          "mean_bias_ms": -4.999449659856761,
+          "true_total_ms": 17159.777818334987,
+          "predicted_total_ms": 14120.112425142077
+        }
+      },
+      "grid-r1": {
+        "prefill": {
+          "rows": 32,
+          "median_ape": 0.21750277350956346,
+          "p90_ape": 0.3418241686123089,
+          "mean_bias_ms": -80.96595917598452,
+          "true_total_ms": 12208.598188968608,
+          "predicted_total_ms": 9617.687495337103
+        },
+        "decode": {
+          "rows": 608,
+          "median_ape": 0.23335009029146012,
+          "p90_ape": 0.3666057137586338,
+          "mean_bias_ms": -7.128317642863354,
+          "true_total_ms": 18454.129552002996,
+          "predicted_total_ms": 14120.112425142077
+        }
+      },
+      "load-rps2": {
+        "prefill": {
+          "rows": 122,
+          "median_ape": 0.03838860299444555,
+          "p90_ape": 0.04905988050473004,
+          "mean_bias_ms": 2.461569004790182,
+          "true_total_ms": 6492.778446205193,
+          "predicted_total_ms": 6793.089864789594
+        },
+        "decode": {
+          "rows": 2798,
+          "median_ape": 0.04293546540182608,
+          "p90_ape": 0.0794032148432284,
+          "mean_bias_ms": 0.6886441759300543,
+          "true_total_ms": 59499.402150831884,
+          "predicted_total_ms": 61426.22855508418
+        }
+      },
+      "load-rps8": {
+        "prefill": {
+          "rows": 111,
+          "median_ape": 0.03886984873215483,
+          "p90_ape": 0.06325842480997039,
+          "mean_bias_ms": 2.8460014192401597,
+          "true_total_ms": 6236.096097098198,
+          "predicted_total_ms": 6552.002254633854
+        },
+        "decode": {
+          "rows": 493,
+          "median_ape": 0.041969485156210413,
+          "p90_ape": 0.06533406592368385,
+          "mean_bias_ms": -0.6418369447310787,
+          "true_total_ms": 11881.984028965235,
+          "predicted_total_ms": 11565.558415212814
+        }
+      },
+      "load-rps32": {
+        "prefill": {
+          "rows": 10,
+          "median_ape": 0.06687503110991427,
+          "p90_ape": 0.09966891967468285,
+          "mean_bias_ms": 34.44644772361437,
+          "true_total_ms": 3993.915175058646,
+          "predicted_total_ms": 4338.37965229479
+        },
+        "decode": {
+          "rows": 256,
+          "median_ape": 0.07718684314796768,
+          "p90_ape": 0.09027336003115621,
+          "mean_bias_ms": -0.9022523633070119,
+          "true_total_ms": 6673.4414079692215,
+          "predicted_total_ms": 6442.464802962626
+        }
+      },
+      "grid-r2": {
+        "prefill": {
+          "rows": 32,
+          "median_ape": 0.22503664642953272,
+          "p90_ape": 0.3504495580576624,
+          "mean_bias_ms": -76.50473514789329,
+          "true_total_ms": 12065.839020069689,
+          "predicted_total_ms": 9617.687495337103
+        },
+        "decode": {
+          "rows": 608,
+          "median_ape": 0.17690056003321353,
+          "p90_ape": 0.3093172777423986,
+          "mean_bias_ms": -5.596285094695268,
+          "true_total_ms": 17522.6537627168,
+          "predicted_total_ms": 14120.112425142077
+        }
+      },
+      "bridge-grid-r0-gpu6": {
+        "prefill": {
+          "rows": 32,
+          "median_ape": 0.07353765985227408,
+          "p90_ape": 0.2230595856992724,
+          "mean_bias_ms": -0.7743931119256544,
+          "true_total_ms": 9642.468074918725,
+          "predicted_total_ms": 9617.687495337103
+        },
+        "decode": {
+          "rows": 608,
+          "median_ape": 0.054650126759256616,
+          "p90_ape": 0.12479272218767752,
+          "mean_bias_ms": -0.7504697210593247,
+          "true_total_ms": 14576.398015546147,
+          "predicted_total_ms": 14120.112425142077
+        }
+      }
+    },
+    "observed_spread": {
+      "prefill": {
+        "per_run_median_ratios": [
+          1.1443386097955228,
+          1.2780019211921503,
+          0.9630306090013209,
+          0.9625844866134176,
+          0.9373192996246262,
+          1.2905819682299977,
+          0.993999934141165
+        ],
+        "min": 0.9373192996246262,
+        "max": 1.2905819682299977
+      },
+      "decode": {
+        "per_run_median_ratios": [
+          1.213109651016086,
+          1.303545466978731,
+          0.9616254951243581,
+          1.0416400553410297,
+          1.0823039669019248,
+          1.214568348916791,
+          1.016838223519745
+        ],
+        "min": 0.9616254951243581,
+        "max": 1.303545466978731
+      }
+    },
+    "fresh_validation": {
+      "frozen_sha256": "3525756e1fcd1989f9a081bf805c50b816f3d4ba3dc47ef56dcdcaa9a55f72d9",
+      "source_workdir": "result/a100-shared-validation-v2",
+      "step_checks": {
+        "probe-before": {
+          "prefill": {
+            "rows": 1,
+            "median_ape": 0.08333205573903368,
+            "p90_ape": 0.08333205573903368,
+            "mean_bias_ms": 80.8231349539069,
+            "true_total_ms": 969.8924889962655,
+            "predicted_total_ms": 1050.7156239501724
+          },
+          "decode": {
+            "rows": 256,
+            "median_ape": 0.007050959922829949,
+            "p90_ape": 0.014735322039792768,
+            "mean_bias_ms": -0.18732385698014514,
+            "true_total_ms": 6541.37294087559,
+            "predicted_total_ms": 6493.418033488673
+          }
+        },
+        "grid-r0": {
+          "prefill": {
+            "rows": 32,
+            "median_ape": 0.09077429825119018,
+            "p90_ape": 0.22540440794782238,
+            "mean_bias_ms": -3.3226707073771644,
+            "true_total_ms": 9724.012957973173,
+            "predicted_total_ms": 9617.687495337103
+          },
+          "decode": {
+            "rows": 608,
+            "median_ape": 0.05383255530929972,
+            "p90_ape": 0.12401821496622067,
+            "mean_bias_ms": -0.45663168755001887,
+            "true_total_ms": 14397.744491172489,
+            "predicted_total_ms": 14120.112425142077
+          }
+        },
+        "load-rps4": {
+          "prefill": {
+            "rows": 120,
+            "median_ape": 0.03753144893636783,
+            "p90_ape": 0.05373507780162887,
+            "mean_bias_ms": 2.758661316348733,
+            "true_total_ms": 6418.21639589034,
+            "predicted_total_ms": 6749.255753852187
+          },
+          "decode": {
+            "rows": 1032,
+            "median_ape": 0.06721904228883258,
+            "p90_ape": 0.07595537598388492,
+            "mean_bias_ms": -1.0716800384258733,
+            "true_total_ms": 24331.49934661924,
+            "predicted_total_ms": 23225.525546963738
+          }
+        },
+        "load-rps16": {
+          "prefill": {
+            "rows": 31,
+            "median_ape": 0.04226761082608293,
+            "p90_ape": 0.06957643405686814,
+            "mean_bias_ms": 9.825221259715287,
+            "true_total_ms": 4494.055958086392,
+            "predicted_total_ms": 4798.637817137565
+          },
+          "decode": {
+            "rows": 265,
+            "median_ape": 0.0783138301082801,
+            "p90_ape": 0.08785967611548043,
+            "mean_bias_ms": -1.8093840236500494,
+            "true_total_ms": 7114.056965801865,
+            "predicted_total_ms": 6634.570199534602
+          }
+        },
+        "probe-after": {
+          "prefill": {
+            "rows": 1,
+            "median_ape": 0.06431132844613636,
+            "p90_ape": 0.06431132844613636,
+            "mean_bias_ms": 63.489803959900655,
+            "true_total_ms": 987.2258199902717,
+            "predicted_total_ms": 1050.7156239501724
+          },
+          "decode": {
+            "rows": 256,
+            "median_ape": 0.008009745929974336,
+            "p90_ape": 0.014925113032756211,
+            "mean_bias_ms": -0.1990648719670553,
+            "true_total_ms": 6544.378640712239,
+            "predicted_total_ms": 6493.418033488673
+          }
+        }
+      },
+      "admission_checks": {
+        "grid-r0": {
+          "rows": 138,
+          "median_ape": 0.3351057378493068,
+          "p90_ape": 1.457928341080359,
+          "mean_bias_ms": 0.3753547578266263,
+          "true_total_ms": 308.5090831445996,
+          "predicted_total_ms": 360.3080397246741
+        },
+        "load-rps4": {
+          "rows": 128,
+          "median_ape": 0.12102261656038321,
+          "p90_ape": 0.23294252037825533,
+          "mean_bias_ms": 0.15710106893191567,
+          "true_total_ms": 179.7475281637162,
+          "predicted_total_ms": 199.85646498700137
+        },
+        "load-rps16": {
+          "rows": 128,
+          "median_ape": 0.2820321592976594,
+          "p90_ape": 0.45106235604685,
+          "mean_bias_ms": 0.3288831776687221,
+          "true_total_ms": 157.75941824540496,
+          "predicted_total_ms": 199.85646498700137
+        }
+      },
+      "direct_rpc": {
+        "ipc-r0-worker-lru": {
+          "calls": 2568,
+          "wall_ms": 271.14118222380057,
+          "max_ms": 13.770685996860266,
+          "events": 30959,
+          "mean_ms": 0.1055845725170563
+        },
+        "ipc-r1-worker-lru": {
+          "calls": 2568,
+          "wall_ms": 264.19188184081577,
+          "max_ms": 13.703144999453798,
+          "events": 30959,
+          "mean_ms": 0.1028784586607538
+        },
+        "ipc-r2-worker-lru": {
+          "calls": 2568,
+          "wall_ms": 266.35242355405353,
+          "max_ms": 13.520196982426569,
+          "events": 30959,
+          "mean_ms": 0.1037197911036034
+        }
+      },
+      "probes": {
+        "probe-before": {
+          "prefill": {
+            "rows": 1,
+            "median_ape": 0.08333205573903368,
+            "p90_ape": 0.08333205573903368,
+            "mean_bias_ms": 80.8231349539069,
+            "true_total_ms": 969.8924889962655,
+            "predicted_total_ms": 1050.7156239501724
+          },
+          "decode": {
+            "rows": 256,
+            "median_ape": 0.007050959922829949,
+            "p90_ape": 0.014735322039792768,
+            "mean_bias_ms": -0.18732385698014514,
+            "true_total_ms": 6541.37294087559,
+            "predicted_total_ms": 6493.418033488673
+          }
+        },
+        "probe-after": {
+          "prefill": {
+            "rows": 1,
+            "median_ape": 0.06431132844613636,
+            "p90_ape": 0.06431132844613636,
+            "mean_bias_ms": 63.489803959900655,
+            "true_total_ms": 987.2258199902717,
+            "predicted_total_ms": 1050.7156239501724
+          },
+          "decode": {
+            "rows": 256,
+            "median_ape": 0.008009745929974336,
+            "p90_ape": 0.014925113032756211,
+            "mean_bias_ms": -0.1990648719670553,
+            "true_total_ms": 6544.378640712239,
+            "predicted_total_ms": 6493.418033488673
+          }
+        }
+      },
+      "admission_fit": {
+        "129": {
+          "samples": 4,
+          "median_ms": 0.8413144969381392
+        },
+        "513": {
+          "samples": 4,
+          "median_ms": 1.647803990636021
+        },
+        "2049": {
+          "samples": 8,
+          "median_ms": 4.3223540124017745
+        },
+        "8193": {
+          "samples": 8,
+          "median_ms": 15.312983508920297
+        }
+      },
+      "rpc_ms_range": [
+        0.1028784586607538,
+        0.1055845725170563
+      ]
+    },
+    "admission_rule": "fit-admission only; no held-out grid/load costs fitted"
+  },
+  "linear": {
+    "prefill": {
+      "const": 21.917055468703616,
+      "per_prompt": 0.0,
+      "per_1k_new": 62.73162002935785,
+      "per_1k_cached": 38.964339480931145
+    },
+    "decode": {
+      "const": 21.630211278816766,
+      "per_seq": 0.0,
+      "per_1k_kv": 0.20218252224480304
+    }
+  },
+  "request_ms": {
+    "const": 0.6266238841373415,
+    "per_1k": 1.8221340128140489
+  }
+}

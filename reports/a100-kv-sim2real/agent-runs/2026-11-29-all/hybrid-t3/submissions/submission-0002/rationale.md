@@ -1,0 +1,1 @@
+Test whether retaining prefixes shared by more admitted requests reduces mean TTFT under FCFS. Eviction prioritizes the lowest pending-request count across queues, then uses the existing queue rules among blocks with equal demand. Demand changes refresh heap entries only for eligible blocks with the affected hash. Smoke and replay results are pending host verification.

@@ -1,0 +1,43 @@
+{
+  "provenance": "T1: downloaded validation summaries; T3: recorded validated GPU results transcribed during experiment.",
+  "trace_rates": "Original supplied configurations; no relative rate reduction",
+  "cache": {
+    "gpu_blocks": 4096,
+    "block_size": 16,
+    "cpu_blocks": 0
+  },
+  "t1": {
+    "requests": 13621,
+    "LRU": {
+      "ttft_mean_s": 63.096894908446714,
+      "itl_mean_s": 0.052832938882635835
+    },
+    "UniCache": {
+      "ttft_mean_s": 62.0114,
+      "itl_mean_s": 0.0522834
+    },
+    "Miguel_A1": {
+      "ttft_mean_s": 74.1907,
+      "itl_mean_s": 0.0626272
+    }
+  },
+  "t3": {
+    "requests": 3496,
+    "LRU": {
+      "ttft_mean_s": 241.5248,
+      "itl_mean_s": 0.03035945
+    },
+    "UniCache": {
+      "ttft_mean_s": 168.31674,
+      "itl_mean_s": 0.02779983
+    },
+    "Miguel_A1": {
+      "ttft_mean_s": 208.51156,
+      "itl_mean_s": 0.03403324
+    }
+  },
+  "limitations": [
+    "T3 transcribed values have lower precision than full remote JSON",
+    "Shared GPU; one sequential replay per policy"
+  ]
+}

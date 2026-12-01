@@ -1,0 +1,14 @@
+{
+  "relative_first_turn_arrival_rate": 0.5,
+  "rate_rule": "Divide frozen first-turn timestamps; preserve think times and sessions",
+  "configs": {
+    "tune": {
+      "path": "$REPO/result/policy-agent-offline-v3/2026-11-30-t1-rate05/hybrid-t1/internal-inputs/tune.local.yaml",
+      "sha256": "41d8956658d8d83b10d7e2b9f6dee93384746580258253f954fdee3b5a951ff3"
+    },
+    "eval": {
+      "path": "$REPO/result/policy-agent-offline-v3/2026-11-30-t1-rate05/hybrid-t1/internal-inputs/eval.local.yaml",
+      "sha256": "b59c058865937190a590519d680e031363f428eabe50652b513e104b992faea4"
+    }
+  }
+}

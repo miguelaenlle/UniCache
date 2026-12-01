@@ -1,0 +1,1 @@
+Unchanged starting heuristic; worker interface control

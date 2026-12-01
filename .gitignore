@@ -252,3 +252,12 @@ models/*
 *.xlsx
 # Materialized policy-agent trace splits
 TaskData/**/agent-splits/
+
+# Compact public experiment evidence; raw result/ and traces remain ignored.
+!/reports/a100-kv-sim2real/**/*.json
+!/reports/a100-kv-sim2real/**/*.jsonl
+!/reports/a100-kv-sim2real/**/*.csv
+!/calibrations/a100-shared-3b-synthetic-v1.json
+!/calibrations/a100-shared-3b-shape-v2.json
+!/calibrations/a100-shared-3b-shape-admission-v2.json
+!/calibrations/a100-shared-3b-offline-v3.json

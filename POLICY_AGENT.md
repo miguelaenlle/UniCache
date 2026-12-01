@@ -1,5 +1,7 @@
 # Policy agent
 
+For the shared-A100 KV-cache experiments, see [the experiment index](docs/a100-kv-sim2real.md) and [the Codex agent-loop guide](docs/offline-v3-agent-loop.md).
+
 The default interface is v1 for comparison with earlier experiments. Add
 `--policy-interface v2` for independent policy state and mandatory explicit eviction
 decisions. See [the v2 contract](policy_agent/v2_api.md),

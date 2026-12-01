@@ -50,6 +50,7 @@ UniCache on tune), with Bélády OPT as the upper bound.
 
 | Branch | Builds on | What it holds |
 |---|---|---|
+| `experiment/a100-kv-sim2real` | `experiment/paper-repro` | Shared-A100 KV-cache calibration, Codex eviction agent runs, arrival-rate diagnostics, and sim2real results. Native FCFS only. See `docs/a100-kv-sim2real.md`. |
 | `main` | upstream `main` | Local simulator setup, hit-ratio matrix, 1B cache-budget sweep and headroom reports, the policy agent (`./policy-agent`, `policy_agent/`) with the v1 and v2 policy interfaces and the offline sandbox. |
 | `experiment/agent-budget-v1` | `main` | The H1 agent × cache-budget sweep behind report Table 2 and Figure 1, plus the analysis scripts (`scripts/build_agent_master_table.py`, `plot_cache_results.py`, …). See `AGENT_CACHE_BUDGET_EXPERIMENT.md` on that branch. |
 | `experiment/sim2real-subset` | `main` | H2: subset replay, timing probe, sim-vs-GPU reports (`docs/sim2real-subset.md`). |

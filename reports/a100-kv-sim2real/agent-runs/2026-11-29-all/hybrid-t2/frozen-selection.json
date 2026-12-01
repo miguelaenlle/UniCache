@@ -1,0 +1,8 @@
+{
+  "submission": 27,
+  "policy_sha256": "9b77f76969187efe09a308af2ab25116435757896f84e6bf005915c9eb37e835",
+  "calibration_sha256": "e9a5835be76bccc36014ef9df049674ecb25db792862d43b2809f7ef64c5cd85",
+  "selected_by": "tune mean TTFT only",
+  "frozen_before_eval": true,
+  "best_heuristic_selected_on_tune": "LFU"
+}

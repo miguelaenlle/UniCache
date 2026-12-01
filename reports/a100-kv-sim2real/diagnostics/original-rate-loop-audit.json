@@ -1,0 +1,73 @@
+{
+  "captured_at": 1796063361.61805,
+  "checks": {
+    "frozen_calibration": true,
+    "engine_timing_hash": true,
+    "pristine_vllm/core/scheduler.py": true,
+    "pristine_vllm/core/block/prefix_caching_block.py": true,
+    "pristine_vllm/engine/llm_engine.py": true,
+    "pristine_run_simulation.py": true
+  },
+  "traces": {
+    "hybrid-t1": {
+      "completed_candidates": 29,
+      "valid_candidate_replays": 30,
+      "unique_policy_sources": 30,
+      "duplicate_source_count": 0,
+      "requests": 13428,
+      "prompt_tokens": 26264058,
+      "best_submission": 25,
+      "starting_policy_parity": {
+        "ok": true,
+        "policy": "LRU",
+        "source_sha256": "3eb83bf3711ba4b5ce9622f896b168198227f4c12584eed5b9463440b3799f6d",
+        "policy_cost_disabled_only_for_parity": true
+      },
+      "failed_attempts": [],
+      "errors": []
+    },
+    "hybrid-t2": {
+      "completed_candidates": 30,
+      "valid_candidate_replays": 31,
+      "unique_policy_sources": 31,
+      "duplicate_source_count": 0,
+      "requests": 5595,
+      "prompt_tokens": 7777235,
+      "best_submission": 27,
+      "starting_policy_parity": {
+        "ok": true,
+        "policy": "LFU",
+        "source_sha256": "9ba5f522e6d4dcd81740b058ffd90c4984161313c6275f4387272b5837de1196",
+        "policy_cost_disabled_only_for_parity": true
+      },
+      "failed_attempts": [],
+      "errors": []
+    },
+    "hybrid-t3": {
+      "completed_candidates": 25,
+      "valid_candidate_replays": 26,
+      "unique_policy_sources": 26,
+      "duplicate_source_count": 0,
+      "requests": 3469,
+      "prompt_tokens": 2222062,
+      "best_submission": 17,
+      "starting_policy_parity": {
+        "ok": true,
+        "policy": "UniCache",
+        "source_sha256": "4126b55356bbe43023dbbfa6bd9d700a11f93d8c3d73b591f7eb7c45568d4456",
+        "policy_cost_disabled_only_for_parity": true
+      },
+      "failed_attempts": [],
+      "errors": []
+    }
+  },
+  "findings": [
+    "Native baseline vs submitted policy differs by worker RPC cost; worker-start comparison is needed for algorithm-only interpretation.",
+    "Older commands do not include an execution-time candidate-env manifest. Source hashes, immutable snapshots and trusted host launch path establish provenance, but no independent worker digest was logged.",
+    "Candidate replay policy labels match each trace's recorded starting-policy parity; no configuration drift detected across resume.",
+    "No raw prompts/results are persisted from Codex calls; isolation verified by code/config and successful sandbox connectivity, not full per-turn prompt audit.",
+    "Modeled policy-call cost is constant; arbitrary candidate compute is not fully priced.",
+    "Current frozen loads may be far into queue saturation; rate sweep changes frozen first arrivals only, not mu/sigma/seed."
+  ],
+  "passed": true
+}

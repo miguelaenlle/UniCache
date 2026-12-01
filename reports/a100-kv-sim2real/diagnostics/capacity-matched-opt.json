@@ -1,0 +1,47 @@
+{
+  "hybrid-t3": {
+    "split": "tune",
+    "capacity_blocks": 4096,
+    "block_size": 16,
+    "calibration_sha256": "e9a5835be76bccc36014ef9df049674ecb25db792862d43b2809f7ef64c5cd85",
+    "converged_exact_future_map": true,
+    "lru_hit_ratio": 0.10455153816590176,
+    "opt_reference_hit_ratio": 0.25462475844508387,
+    "hit_headroom_pp": 15.00732202791821,
+    "provisional_hit_gap_pp": 15.00732202791821,
+    "lru_ttft_s": 286.69991505866574,
+    "opt_reference_ttft_s": 282.46356285974616,
+    "note": "OPT optimizes future-use eviction on the resulting stream; not a global TTFT oracle or fixed-trace upper bound under all closed-loop schedules",
+    "iterations": 3
+  },
+  "hybrid-t2": {
+    "split": "tune",
+    "capacity_blocks": 4096,
+    "block_size": 16,
+    "calibration_sha256": "e9a5835be76bccc36014ef9df049674ecb25db792862d43b2809f7ef64c5cd85",
+    "converged_exact_future_map": false,
+    "lru_hit_ratio": 0.2616456877026347,
+    "opt_reference_hit_ratio": 0.32078238602793924,
+    "hit_headroom_pp": null,
+    "provisional_hit_gap_pp": 5.913669832530455,
+    "lru_ttft_s": 181.69826729432654,
+    "opt_reference_ttft_s": 179.18237774367807,
+    "note": "OPT optimizes future-use eviction on the resulting stream; not a global TTFT oracle or fixed-trace upper bound under all closed-loop schedules",
+    "iterations": 8
+  },
+  "hybrid-t1": {
+    "split": "tune",
+    "capacity_blocks": 4096,
+    "block_size": 16,
+    "calibration_sha256": "e9a5835be76bccc36014ef9df049674ecb25db792862d43b2809f7ef64c5cd85",
+    "converged_exact_future_map": false,
+    "lru_hit_ratio": 0.04608884125979314,
+    "opt_reference_hit_ratio": 0.061450976082980016,
+    "hit_headroom_pp": null,
+    "provisional_hit_gap_pp": 1.536213482318688,
+    "lru_ttft_s": 104.03867804754258,
+    "opt_reference_ttft_s": 102.81704168680899,
+    "note": "OPT optimizes future-use eviction on the resulting stream; not a global TTFT oracle or fixed-trace upper bound under all closed-loop schedules",
+    "iterations": 8
+  }
+}

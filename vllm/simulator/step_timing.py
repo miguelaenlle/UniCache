@@ -153,6 +153,9 @@ class Calibration:
     #   prefill: const + per_prompt * prompts + per_1k_new * new/1000 + per_1k_cached * cached/1000
     #            + per_1m_new_sq * sum(new_i^2)/1e6   (attention grows with prompt length squared)
     #   decode:  const + per_seq * sequences + per_1k_kv * context_tokens/1000
+    # Optional cached-prefill terms: per_cached_prompt and per_1m_new_cached
+    # (sum of per-sequence new * cached tokens / 1e6). A prefill_high_cache
+    # model is selected only when every prompt meets its min_cache_fraction.
     linear: Dict[str, Dict[str, float]] = field(default_factory=dict)
     # Optional per-request arrival cost (prompt tokenization and input processing, done in the
     # engine's thread on a real server): const + per_1k * n/1000 + per_1m_sq * (n/1000)^2 ms,
@@ -197,13 +200,23 @@ class Calibration:
 
     def linear_ms(self, batch: "StepBatch") -> Optional[float]:
         m = self.linear.get(batch.phase)
+        high_cache = self.linear.get("prefill_high_cache")
+        if (batch.phase == "prefill" and high_cache
+                and len(batch.prefill_cached_tokens) == len(batch.prefill_new_tokens)
+                and batch.prefill_new_tokens
+                and all(k / max(n + k, 1) >= high_cache.get("min_cache_fraction", 0.9)
+                        for n, k in zip(batch.prefill_new_tokens, batch.prefill_cached_tokens))):
+            m = high_cache
         if not m:
             return None
         c = batch.summary()
         return (m.get("const", 0.0) + m.get("per_prompt", 0.0) * c["num_prefill"]
+                + m.get("per_cached_prompt", 0.0) * sum(n > 0 for n in batch.prefill_cached_tokens)
                 + m.get("per_1k_new", 0.0) * c["prefill_new_tokens"] / 1000.0
                 + m.get("per_1k_cached", 0.0) * c["prefill_cached_tokens"] / 1000.0
                 + m.get("per_1m_new_sq", 0.0) * sum(n * n for n in batch.prefill_new_tokens) / 1e6
+                + m.get("per_1m_new_cached", 0.0) * sum(n * k for n, k in zip(
+                    batch.prefill_new_tokens, batch.prefill_cached_tokens)) / 1e6
                 + m.get("per_seq", 0.0) * c["num_decode"]
                 + m.get("per_1k_kv", 0.0) * c["decode_kv_tokens"] / 1000.0)
 

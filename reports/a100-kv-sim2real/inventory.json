@@ -1,0 +1,52 @@
+[
+  {
+    "batch": "2026-11-29-all",
+    "trace": "hybrid-t1",
+    "candidate_submissions": 30,
+    "source_snapshots": 31,
+    "status": {
+      "stage": "complete",
+      "selected_submission": 30
+    }
+  },
+  {
+    "batch": "2026-11-29-all",
+    "trace": "hybrid-t2",
+    "candidate_submissions": 30,
+    "source_snapshots": 31,
+    "status": {
+      "stage": "complete",
+      "selected_submission": 27
+    }
+  },
+  {
+    "batch": "2026-11-29-all",
+    "trace": "hybrid-t3",
+    "candidate_submissions": 30,
+    "source_snapshots": 31,
+    "status": {
+      "stage": "complete",
+      "selected_submission": 30
+    }
+  },
+  {
+    "batch": "2026-11-30-t1-rate05",
+    "trace": "hybrid-t1",
+    "candidate_submissions": 30,
+    "source_snapshots": 31,
+    "status": {
+      "stage": "complete",
+      "selected_submission": 30
+    }
+  },
+  {
+    "batch": "2026-11-30-t2-rate025",
+    "trace": "hybrid-t2",
+    "candidate_submissions": 30,
+    "source_snapshots": 31,
+    "status": {
+      "stage": "complete",
+      "selected_submission": 30
+    }
+  }
+]

@@ -1,0 +1,77 @@
+{
+  "coding_client_version": "codex-cli 0.171.0-alpha.13.2",
+  "python": "3.12.12 (main, Feb 12 2026, 00:42:34) [Clang 21.1.4 ]",
+  "trace_inputs": {
+    "hybrid-t1": {
+      "tune": {
+        "local_yaml_sha256": "03427984d83a0b47393d978ffcb18bb318c7142b4991b23c480e4d596da9176f",
+        "original_yaml_sha256": "74eeb585d6b362605c4be8e9af926a0fc534dd3723415860124264ef995214be",
+        "data_sha256": {
+          "a348b51252150d47-hybrid-t1-AgentBank_apps-tune.jsonl": "a348b51252150d47dc6b2c06753a5a845fe06a2ad7cc9f2b582748926a67ea1e",
+          "1484bff852c4b79d-hybrid-t1-Codeparrot-tune.jsonl": "1484bff852c4b79da72ce1e4508fc217343035c8f03a947d3d521bf8a0a0b53a",
+          "ad73b520473c6d90-hybrid-t1-mashqa-tune.jsonl": "ad73b520473c6d9063414563188e4275afd8456e9c659d93c4c1828e65e63aa2",
+          "4dbfd2fb836bb53a-hybrid-t1-AgentBank_alfred-tune.jsonl": "4dbfd2fb836bb53aa4d8b4aec19f3631b967cbc53e05e5a811cee00ba5c2efd9",
+          "42541842f5504a41-hybrid-t1-ShareGPT-tune.jsonl": "42541842f5504a41db5217fdb7121ccde15148752024e76801965b42afebd37a"
+        }
+      },
+      "eval": {
+        "local_yaml_sha256": "3ebb4b89d728839cf84a2c784545102efd2a7d2d7fed7cb660baa86c06ce4cf1",
+        "original_yaml_sha256": "5e15b91ee346dcc7f2b47f9c92d3248a973726c99f39eb8ca4a6cceaa5326bc8",
+        "data_sha256": {
+          "f7b9fed1077097be-hybrid-t1-AgentBank_apps-eval.jsonl": "f7b9fed1077097bed05f88457ee0b83eb41087703a489050ddf2f6fd22be953a",
+          "1a191de1f558d071-hybrid-t1-Codeparrot-eval.jsonl": "1a191de1f558d0711dd8a8e794d393d60da80f9520ba4040700c1229eb224fd5",
+          "448b2b7e8078691a-hybrid-t1-mashqa-eval.jsonl": "448b2b7e8078691a87b18649e1f56ead616f6868892da9c734020f09eed8c3f3",
+          "a801722fe7821d8a-hybrid-t1-AgentBank_alfred-eval.jsonl": "a801722fe7821d8a8cdc65715c983d25a4d4db49e89d634928734e58c48daaa8",
+          "8990adceb3a5d1a4-hybrid-t1-ShareGPT-eval.jsonl": "8990adceb3a5d1a4a798b51d6597e72d38d97a293436407b00ed15e2381bbc43"
+        }
+      }
+    },
+    "hybrid-t2": {
+      "tune": {
+        "local_yaml_sha256": "d6f9939717c2002d0a2a01887209a31f624390a16856c89bb433f75117068e1c",
+        "original_yaml_sha256": "305a77b0d1d3c2da25f6d7f758da70bbba38e0f2963a9bd414a4a14440f19591",
+        "data_sha256": {
+          "a348b51252150d47-hybrid-t1-AgentBank_apps-tune.jsonl": "a348b51252150d47dc6b2c06753a5a845fe06a2ad7cc9f2b582748926a67ea1e",
+          "1484bff852c4b79d-hybrid-t1-Codeparrot-tune.jsonl": "1484bff852c4b79da72ce1e4508fc217343035c8f03a947d3d521bf8a0a0b53a",
+          "ad73b520473c6d90-hybrid-t1-mashqa-tune.jsonl": "ad73b520473c6d9063414563188e4275afd8456e9c659d93c4c1828e65e63aa2",
+          "7ba7a1feb9e01f1a-hybrid-t2-AgentBank_alfred-tune.jsonl": "7ba7a1feb9e01f1a0fcbfe2e753df0f15ec5c2dac19d8933ca16026c3008ee1b",
+          "42541842f5504a41-hybrid-t1-ShareGPT-tune.jsonl": "42541842f5504a41db5217fdb7121ccde15148752024e76801965b42afebd37a"
+        }
+      },
+      "eval": {
+        "local_yaml_sha256": "39c1486b7f7a5406a22408a21b20601f1afedbd9cab2324d6819e4cd05c777ce",
+        "original_yaml_sha256": "e25811cfa31ff718950110491cf71fe8784d2798f5bf82718d04cace4bf3ff0a",
+        "data_sha256": {
+          "f7b9fed1077097be-hybrid-t1-AgentBank_apps-eval.jsonl": "f7b9fed1077097bed05f88457ee0b83eb41087703a489050ddf2f6fd22be953a",
+          "1a191de1f558d071-hybrid-t1-Codeparrot-eval.jsonl": "1a191de1f558d0711dd8a8e794d393d60da80f9520ba4040700c1229eb224fd5",
+          "448b2b7e8078691a-hybrid-t1-mashqa-eval.jsonl": "448b2b7e8078691a87b18649e1f56ead616f6868892da9c734020f09eed8c3f3",
+          "28f0231c145512b4-hybrid-t2-AgentBank_alfred-eval.jsonl": "28f0231c145512b43612e727e2ce82ed2fb03a52793a3b96451cbd9ad933d621",
+          "8990adceb3a5d1a4-hybrid-t1-ShareGPT-eval.jsonl": "8990adceb3a5d1a4a798b51d6597e72d38d97a293436407b00ed15e2381bbc43"
+        }
+      }
+    },
+    "hybrid-t3": {
+      "tune": {
+        "local_yaml_sha256": "19ea673477682a9e02e59b684c558e7ce892b81e96c1bcdefe37f9648890235a",
+        "original_yaml_sha256": "e1ebdfaa3da8b4ba388568252d4764c56f3a5d99ddb46bc048b2228fe6de8057",
+        "data_sha256": {
+          "a348b51252150d47-hybrid-t1-AgentBank_apps-tune.jsonl": "a348b51252150d47dc6b2c06753a5a845fe06a2ad7cc9f2b582748926a67ea1e",
+          "1484bff852c4b79d-hybrid-t1-Codeparrot-tune.jsonl": "1484bff852c4b79da72ce1e4508fc217343035c8f03a947d3d521bf8a0a0b53a",
+          "ad73b520473c6d90-hybrid-t1-mashqa-tune.jsonl": "ad73b520473c6d9063414563188e4275afd8456e9c659d93c4c1828e65e63aa2",
+          "c234f427c48b5ba7-hybrid-t3-ShareGPT-tune.jsonl": "c234f427c48b5ba7d0cb39ef02956d1f49e4cb4c63d4dbd649484303ca40f46c"
+        }
+      },
+      "eval": {
+        "local_yaml_sha256": "6873556693417f119ace3262e9845c7495e5693f0a519dd77f55ef1eaee1c63d",
+        "original_yaml_sha256": "06d40f9a7a0e58769e4f594ccc5efbd18b2798b34b95854043271b78ff51881f",
+        "data_sha256": {
+          "f7b9fed1077097be-hybrid-t1-AgentBank_apps-eval.jsonl": "f7b9fed1077097bed05f88457ee0b83eb41087703a489050ddf2f6fd22be953a",
+          "1a191de1f558d071-hybrid-t1-Codeparrot-eval.jsonl": "1a191de1f558d0711dd8a8e794d393d60da80f9520ba4040700c1229eb224fd5",
+          "448b2b7e8078691a-hybrid-t1-mashqa-eval.jsonl": "448b2b7e8078691a87b18649e1f56ead616f6868892da9c734020f09eed8c3f3",
+          "1abe9134e65c4e31-hybrid-t3-ShareGPT-eval.jsonl": "1abe9134e65c4e317c783e84d1fa798336ec9af5ccf803cd96a2900ac3cc9077"
+        }
+      }
+    }
+  },
+  "engine_base_commit": "9edbf9b62fd803d27688c9f6218ccc555c32d169"
+}

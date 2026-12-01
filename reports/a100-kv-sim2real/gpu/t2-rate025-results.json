@@ -1,0 +1,57 @@
+{
+  "trace": "hybrid-t2",
+  "split": "eval",
+  "requests": 5593,
+  "relative_first_turn_arrival_rate": 0.25,
+  "block_size": 16,
+  "gpu_blocks": 4096,
+  "cpu_blocks": 0,
+  "max_num_seqs": 32,
+  "policies": {
+    "LRU": {
+      "gpu_index": 0,
+      "ttft_mean_s": 9.418786453642317,
+      "ttft_p99_s": 39.43496040344238,
+      "itl_mean_s": 0.025940941548955137,
+      "itl_p99_s": 0.16745758056640625,
+      "e2e_mean_s": 13.319839324120778,
+      "hit_ratio": 0.31189936361085085
+    },
+    "LFU": {
+      "gpu_index": 0,
+      "ttft_mean_s": 0.9008644574787884,
+      "ttft_p99_s": 4.347650995254516,
+      "itl_mean_s": 0.017862307316230328,
+      "itl_p99_s": 0.15859246253967285,
+      "e2e_mean_s": 3.5870354701171254,
+      "hit_ratio": 0.24387838287759878
+    },
+    "UniCache": {
+      "gpu_index": 7,
+      "ttft_mean_s": 0.8867854295338754,
+      "ttft_p99_s": 4.685334243774414,
+      "itl_mean_s": 0.016947524913504482,
+      "itl_p99_s": 0.15918231010437012,
+      "e2e_mean_s": 3.435389557358789,
+      "hit_ratio": 0.31259745513158516
+    },
+    "Agent": {
+      "gpu_index": 0,
+      "ttft_mean_s": 3.0329650836789757,
+      "ttft_p99_s": 11.513724575042723,
+      "itl_mean_s": 0.02481638812780348,
+      "itl_p99_s": 0.186539888381958,
+      "e2e_mean_s": 6.764905266273263,
+      "hit_ratio": 0.33473598528282134
+    }
+  },
+  "provenance": "Values transcribed from validated remote summaries retrieved during the experiment; LRU/LFU downloaded diagnostics also retained locally.",
+  "raw_artifact_status": "Full remote results are not bundled. The SSH session expired before publication export.",
+  "validation": "All four runs passed 5593-request, prompt/output-length and latency-coverage checks.",
+  "limitations": [
+    "Single sequential run per policy",
+    "GPU sharing conditions changed; no controlled policy speedup established",
+    "UniCache initial GPU0 run failed during model load when a co-tenant filled memory; successful retry used GPU7",
+    "Dummy weights and recorded output lengths; no text-quality evaluation"
+  ]
+}
