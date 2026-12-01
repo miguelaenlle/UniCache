@@ -54,6 +54,7 @@ UniCache on tune), with Bélády OPT as the upper bound.
 | `experiment/agent-budget-v1` | `main` | The H1 agent × cache-budget sweep behind report Table 2 and Figure 1, plus the analysis scripts (`scripts/build_agent_master_table.py`, `plot_cache_results.py`, …). See `AGENT_CACHE_BUDGET_EXPERIMENT.md` on that branch. |
 | `experiment/sim2real-subset` | `main` | H2: subset replay, timing probe, sim-vs-GPU reports (`docs/sim2real-subset.md`). |
 | `experiment/aic-timing` | `sim2real-subset` | **Active branch.** GPU step timing from NVIDIA aiconfigurator, TTFT/ITL metrics, the UniCache-paper Table 5 reproduction, and the sim2real transfer test on GH200. Some commits may still be local and unpushed. Ask Miguel before you build on something you can't find on GitHub. |
+| `experiment/online-serving` | `experiment/paper-repro` | Item 4 groundwork: a long real trace (Chutes) cut into windows, time-limited agent runs, four re-tuning loops, and a time-switched policy that swaps the eviction policy without emptying the cache. See `docs/online-serving.md`. |
 
 ## Who owns what (post-midterm plan)
 
@@ -160,3 +161,8 @@ Things that already exist and are worth reusing:
 * The traces have no real timestamps, so "workload shift every few hours" has
   to be built, e.g. by concatenating windows from different workloads or
   changing the arrival rate or session mix. Write down how you built it.
+* On `experiment/online-serving` there is a long trace with real timestamps
+  (Chutes, 131 days), tooling to cut it into windows and to run an agent under
+  a hard time limit, and `scripts/online_serving/make_schedule_policy.py`,
+  which puts different policies on duty at different simulated times in one
+  replay. Start from `docs/online-serving.md` on that branch.
