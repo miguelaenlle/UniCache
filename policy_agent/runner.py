@@ -317,12 +317,22 @@ def claude_command(sandbox, coding_model):
     for key in ['ANTHROPIC_API_KEY','CLAUDE_CODE_OAUTH_TOKEN']:
         if os.environ.get(key):
             env[key] = os.environ[key]
+    # Note: --restricted / --safe-mode / --permission-prompts were removed from
+    # the Claude CLI and cause "unknown option" errors. Security is enforced by:
+    #   1. --allowedTools with exact script names (no wildcard python *)
+    #   2. --setting-sources '' and --strict-mcp-config (no external config)
+    #   3. Policy candidate code runs inside sandbox-exec (bridge.py / v2_bridge.py)
     cmd = [claude,'--print','--output-format','stream-json','--verbose','--model',coding_model.split(':',1)[1],
            '--no-session-persistence','--debug-file','/dev/null','--permission-mode','dontAsk','--setting-sources','','--strict-mcp-config','--mcp-config','{"mcpServers":{}}',
            '--tools','Read,Edit,Write,Bash','--allowedTools','Read,Edit,Write,Bash(python submit.py *),Bash(python smoke_test.py),Bash(python run_local.py *),Bash(python fast_submit.py *),Bash(python submit_batch.py *)',
            '--disallowedTools','Edit(./bin/**),Write(./bin/**),Edit(./bin),Write(./bin)',
            '--append-system-prompt',(sandbox/'prompt.md').read_text(),
            'Read policy_api.md, run_context.json and policy.py. Follow the task prompt.']
+    # Fail closed: refuse to launch if required sandboxing flags were accidentally removed.
+    _REQUIRED_FLAGS = {'--no-session-persistence', '--strict-mcp-config', '--allowedTools'}
+    missing = _REQUIRED_FLAGS - set(cmd)
+    if missing:
+        raise RuntimeError(f'Claude CLI command is missing required security flags: {missing}')
     return cmd, env
 
 
