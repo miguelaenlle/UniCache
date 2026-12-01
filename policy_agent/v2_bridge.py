@@ -30,8 +30,12 @@ class V2Remote(Remote):
         paths, packages, versions = numerical_runtime()
         runtime = Path(sys.executable).resolve()
         rules = profile([worker, sys.base_prefix, runtime, *packages])
+        script = worker.read_text()
+        cpu = os.environ.get('UNICACHE_POLICY_CPU_SECONDS')   # host-side override for long scoring replays
+        if cpu:
+            script = script.replace('RLIMIT_CPU, (600, 600)', f'RLIMIT_CPU, ({int(cpu)}, {int(cpu)})', 1)
         self.process = subprocess.Popen(
-            [*sandbox_command(rules), str(runtime), '-I', '-S', '-c', worker.read_text()],
+            [*sandbox_command(rules), str(runtime), '-I', '-S', '-c', script],
             stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
             text=True, bufsize=1,
             env={'PATH': '/usr/bin:/bin', 'OMP_NUM_THREADS': '1', 'OPENBLAS_NUM_THREADS': '1',
@@ -52,6 +56,33 @@ def serializable(value):
     if isinstance(value, (tuple, list)):
         return [serializable(v) for v in value]
     return value
+
+
+_OPAQUE_REQUEST_IDS = {}
+
+
+def hide_session(value):
+    """Label-free runs (UNICACHE_POLICY_HIDE_SESSION=1): drop what names a request's session or dataset.
+
+    Simulator request IDs are 'id_<session id>_turn_<n>' and workload_class is the session ID, whose
+    prefix is the source dataset. Here workload_class becomes '', the category becomes 'single' (what
+    the simulator gives an unrecognised session) and request IDs become 'r1', 'r2', ... in order of
+    first appearance, so the events of one request still pair up. Off by default."""
+    if isinstance(value, list):
+        return [hide_session(v) for v in value]
+    if not isinstance(value, dict):
+        return value
+    hidden = {}
+    for key, v in value.items():
+        if key == 'workload_class':
+            hidden[key] = ''
+        elif key in ('task_category', 'category'):
+            hidden[key] = 'single'
+        elif key == 'request_id':
+            hidden[key] = _OPAQUE_REQUEST_IDS.setdefault(v, f'r{len(_OPAQUE_REQUEST_IDS) + 1}')
+        else:
+            hidden[key] = hide_session(v)
+    return hidden
 
 
 class NativeDecisionAudit:
@@ -142,6 +173,8 @@ class IndependentEvictor:
 
     def emit(self, event):
         event = serializable(event)
+        if os.environ.get('UNICACHE_POLICY_HIDE_SESSION') == '1':
+            event = hide_session(event)
         if 'time' not in event:
             from vllm.simulator.timer_utils import engine_time
             event['time'] = engine_time()

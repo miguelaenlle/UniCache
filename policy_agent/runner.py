@@ -54,6 +54,19 @@ DETAILED_PROMPT = '''Detailed tune feedback: feedback/submission-NNNN-requests.c
 are anonymous. You may analyse these files with scripts run through run_local.py. The policy itself
 must not embed per-request or per-session data from them.
 '''
+# --prompt-variant guided: four lines appended to prompt.md once the baselines have run. {ref} is the
+# UniCache tune mean TTFT from this run's own baseline replay (tune only; no eval or OPT number).
+GUIDED_PROMPT = '''Your final policy is judged once on a held-out eval split of the same workload, which you never see. Prefer changes that should generalise over ones that only fit the tune split.
+For reference, the best existing heuristic scores {ref:.3f} s mean TTFT on this tune split. Aim to beat it.
+When parameter tweaks stop helping, try a structurally different idea before stopping.
+Do not assume a miss is unavoidable: different sessions can share prompt prefixes, so first-turn requests can hit too.
+'''
+
+
+def guided_prompt(unicache_tune_ttft):
+    return GUIDED_PROMPT.format(ref=unicache_tune_ttft)
+
+
 DETAIL_COLUMNS = ['session', 'turn', 'arrival_s', 'prompt_tokens', 'hit_tokens', 'output_tokens', 'ttft_s', 'e2e_s']
 
 
@@ -118,11 +131,17 @@ def digest(path):
     return h.hexdigest()
 
 
-def write(path, data):
+def write_text(path, text):
+    """Replace a file atomically. Shared split files are rewritten at every run's start while other
+    runs may be reading them; a reader sees the old or the new file, never a partial one."""
     path = Path(path)
-    tmp = path.with_suffix(path.suffix + '.tmp')
-    tmp.write_text(json.dumps(data, indent=2))
+    tmp = path.with_name(f'{path.name}.{os.getpid()}.tmp')
+    tmp.write_text(text)
     tmp.replace(path)
+
+
+def write(path, data):
+    write_text(path, json.dumps(data, indent=2))
 
 
 def prepare(args):
@@ -157,7 +176,7 @@ def prepare(args):
     store.mkdir(parents=True, exist_ok=True)
     for split, cfg_tasks in parts.items():
         configs[split] = store / f'{split}.yaml'
-        configs[split].write_text(yaml.safe_dump({'tasks': cfg_tasks}))
+        write_text(configs[split], yaml.safe_dump({'tasks': cfg_tasks}))
     manifest = {'trace': trace, 'source': str(config_path), 'source_sha256': digest(config_path),
                 'dropped_tasks': dropped, 'tasks': manifests,
                 'source_session_limit': sum(m['source_session_limit'] for m in manifests),
@@ -204,12 +223,12 @@ def prepare_task(trace, task, count):
     for split, lo, hi in [('tune', 0, count//2), ('eval', count//2, count)]:
         records = entries[lo:hi]
         datafile = store / f'{split}.jsonl'
-        datafile.write_text(''.join(json.dumps({sid: data})+'\n' for sid, data in records))
+        write_text(datafile, ''.join(json.dumps({sid: data})+'\n' for sid, data in records))
         write(store / f'{split}-session-ids.json', [sid for sid, _ in records])
         frozen = {sid: float(arrivals[i]-arrivals[lo]) for i, (sid, _) in enumerate(entries) if lo <= i < hi}
         cfg = dict(task, data_path=str(datafile), max_record=len(records), frozen_arrivals=frozen)
         configs[split] = store / f'{split}.yaml'
-        configs[split].write_text(yaml.safe_dump({'tasks': [cfg]}))
+        write_text(configs[split], yaml.safe_dump({'tasks': [cfg]}))
         expected[split] = {f'id_{sid}_turn_{t}': (len(data[f'turn_{t}']['input_ids']),
                                                         len(data[f'turn_{t}']['response_ids']))
                            for sid, data in records for t in range(1, data['num_turns']+1)}
@@ -342,9 +361,28 @@ class Evaluator:
             raise RuntimeError('TTFT objective but no latency summary was written')
         return score, parent
 
-    def artifacts(self):
+    def selected(self):
+        """The best ok submission by tune score, earliest on ties; None if there is none."""
         valid = [r for r in self.rows if r['status'] == 'ok']
-        best = max(valid, key=lambda r: (objective_value(self.args, r['tune']), -r['submission'])) if valid else None
+        return max(valid, key=lambda r: (objective_value(self.args, r['tune']), -r['submission'])) if valid else None
+
+    def eval_selected(self):
+        """--eval-timing end: after the loop, replay eval once, for the selected submission only.
+
+        Writes only to internal/ and the row; the workspace never sees the result.
+        """
+        best = self.selected()
+        if best is None or 'eval' in best or 'eval_error' in best:
+            return
+        folder = self.out/'internal'/f"submission-{best['submission']:04d}"
+        print(f"Selected submission {best['submission']}: evaluating eval", flush=True)
+        try:
+            best['eval'], _ = self.replay(self.args.start_policy, 'eval', folder/'eval', folder/'policy.py')
+        except Exception as error:
+            best['eval_error'] = str(error)
+
+    def artifacts(self):
+        best = self.selected()
         if best:
             shutil.copyfile(self.out/'internal'/f"submission-{best['submission']:04d}"/'policy.py', self.out/'policy.py')
         with (self.out/'comparison.csv').open('w', newline='') as f:
@@ -396,7 +434,10 @@ class Evaluator:
             row['status'] = 'ok'
         except Exception as error:
             row.update(status='validity_failed' if any(x in str(error) for x in ('PolicyTimeout', 'PermissionError')) else 'correctness_failed', error=str(error))
-        if row['status'] == 'ok':
+        # --eval-timing end: only submission 0 (needed by the parity check) replays eval here;
+        # the selected submission is scored by eval_selected() after the loop.
+        eval_now = number == 0 or getattr(self.args, 'eval_timing', 'each') == 'each'
+        if row['status'] == 'ok' and eval_now:
             try:
                 print(f'Submission {number}: tune hit ratio {row["tune"]["token_weighted_hit_ratio"]:.2%}; evaluating eval', flush=True)
                 row['eval'], _ = self.replay(self.args.start_policy, 'eval', folder/'eval', candidate)
@@ -477,6 +518,13 @@ def main():
     p.add_argument('--feedback', choices=['aggregate', 'detailed'], default='aggregate',
                    help='Tune feedback returned to the coding agent: aggregate scores only (default), or also '
                         'a per-request CSV of the tune replay, with no workload labels (needs --objective ttft)')
+    p.add_argument('--eval-timing', choices=['each', 'end'], default='each',
+                   help='each: replay eval after every submission (default); end: agent submissions replay tune '
+                        'only, and eval is replayed once for the selected submission after the loop')
+    p.add_argument('--prompt-variant', choices=['default', 'guided'], default='default',
+                   help='guided: append four lines to prompt.md (generalise; the UniCache tune mean TTFT from '
+                        "this run's baseline as a reference; try structural ideas; first turns can hit too). "
+                        'Needs --objective ttft and UniCache in --compare')
     p.add_argument('--max-num-seqs', type=int, default=32,
                    help="Engine batch cap (UniCache's scripts use 32; vLLM's default is 256)")
     p.add_argument('--load', type=float, default=1.0,
@@ -496,6 +544,8 @@ def main():
     if args.max_submissions < 1 or args.gpu_blocks < 1:
         p.error('Budget and cache capacity must be positive')
     comparisons = list(ALL_POLICIES) if args.compare == 'all' else (args.compare.split(',') if args.compare else [])
+    if args.prompt_variant == 'guided' and (args.objective != 'ttft' or 'UniCache' not in comparisons):
+        p.error('--prompt-variant guided needs --objective ttft and UniCache in --compare')
     if any(x not in ALL_POLICIES for x in comparisons):
         p.error('Unsupported comparison policy')
     if any(x not in comparisons and x != args.start_policy for x in args.require_baselines):
@@ -574,7 +624,8 @@ def main():
           'slice_sessions':args.slice_sessions,
           'split':'50/50 by simulated session start, whole sessions, cold caches',
           'tune_requests':len(expected['tune']), 'source_session_limit':manifest['source_session_limit'],
-          **({'feedback':'detailed'} if detailed else {})})   # absent in the default mode, as before
+          **({'feedback':'detailed'} if detailed else {}),   # absent in the default mode, as before
+          **({'prompt_variant':args.prompt_variant} if args.prompt_variant != 'default' else {})})
     write(out/'run.json', {'args':vars(args), 'trace':manifest,
           'git_commit':subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
           'python':sys.version, 'model_checksums':{str(x.relative_to(ROOT)):digest(x) for x in (ROOT/SERVING_MODELS[args.serving_model]).glob('*.json')},
@@ -638,6 +689,10 @@ def main():
     if any({k: (evaluator.rows[0].get(s) or {}).get(k) for k in parity_keys} !=
            {k: baseline[s].get(k) for k in parity_keys} for s in ['tune','eval']):
         raise RuntimeError('Starting-controller parity failed; refusing to launch Claude')
+    if args.prompt_variant == 'guided':
+        # Filled in only now, from this run's own UniCache tune replay, before Claude starts.
+        with (sandbox/'prompt.md').open('a') as f:
+            f.write(guided_prompt(dict(evaluator.comparisons)['UniCache']['tune']['ttft_mean_s']))
     stop = threading.Event()
     def serve():
         while not stop.is_set():
@@ -758,6 +813,8 @@ def main():
                 process.kill()
         stop.set()
         thread.join()
+        if args.eval_timing == 'end':
+            evaluator.eval_selected()
         evaluator.artifacts()
     print(f'Finished. Results: {out}')
 
