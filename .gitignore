@@ -1,0 +1,8 @@
+# The AISim checkout is rebuilt by setup.sh (clone at v0.14.0 + aisim-kv-evict-hook.patch).
+/aisim/
+# Replay outputs are large and reproducible; the tables in results/ are kept.
+/runs/
+*.log
+__pycache__/
+*.pyc
+.DS_Store

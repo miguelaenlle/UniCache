@@ -1,0 +1,561 @@
+From 973596f140466206f4453effbca1786e4360ad27 Mon Sep 17 00:00:00 2001
+From: Miguel Aenlle <maenlle2@illinois.edu>
+Date: Thu, 3 Dec 2026 17:03:37 -0600
+Subject: [PATCH] Add an external KV eviction hook to the vLLM block pool
+
+The pool buffers block events (cached, idle, hit, evicted) and, when a
+reservation needs evictions, asks an installed hook which evictable blocks to
+drop. A Python callable can be installed with aisim._runtime.set_kv_eviction_hook,
+or through the KVSIM_POLICY environment variable read by the replay runner.
+With no hook installed the engine's behaviour is unchanged.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+---
+ crates/core/src/engine/cache/evict_hook.rs    | 149 ++++++++++++++++++
+ crates/core/src/engine/cache/mod.rs           |   1 +
+ .../core/src/engine/cache/vllm_block_pool.rs  |  98 +++++++++++-
+ .../src/engine/kv_manager/vllm_backend.rs     |  12 ++
+ crates/core/src/engine/mod.rs                 |   3 +
+ crates/core/src/engine/scheduler/vllm/core.rs |   1 +
+ crates/core/src/python.rs                     |  75 +++++++++
+ python/aisim/src/aisim/runner.py              |  47 +++++-
+ 8 files changed, 383 insertions(+), 3 deletions(-)
+ create mode 100644 crates/core/src/engine/cache/evict_hook.rs
+
+diff --git a/crates/core/src/engine/cache/evict_hook.rs b/crates/core/src/engine/cache/evict_hook.rs
+new file mode 100644
+index 0000000..e8372d5
+--- /dev/null
++++ b/crates/core/src/engine/cache/evict_hook.rs
+@@ -0,0 +1,149 @@
++// kv-sim2real fork addition (not part of upstream AISim).
++// SPDX-License-Identifier: Apache-2.0
++
++//! External KV eviction hook for the vLLM block pool.
++//!
++//! The pool buffers what happens to cached blocks and, when a reservation
++//! needs evictions, hands the buffered events to the hook and asks it which
++//! evictable blocks to drop. Eligibility (references, pins) stays with the
++//! pool: the hook only ranks. With no hook installed nothing changes.
++
++use std::sync::atomic::{AtomicU64, Ordering};
++use std::sync::{Arc, Mutex};
++
++/// A block became reusable by other requests (still held by its request).
++pub const EVENT_CACHED: u8 = 0;
++/// No request holds the block any more: it is now evictable.
++pub const EVENT_IDLE: u8 = 1;
++/// A request took the block again (prefix hit): it is not evictable.
++pub const EVENT_BUSY: u8 = 2;
++/// The pool evicted the block without the hook choosing it (fallback).
++pub const EVENT_EVICTED: u8 = 3;
++/// A request reused the block while another request still held it.
++pub const EVENT_HIT: u8 = 4;
++
++/// One buffered change to a cached block.
++#[derive(Clone, Debug)]
++pub struct HookEvent {
++    pub kind: u8,
++    /// Opaque block handle; the hook returns these to evict.
++    pub id: u64,
++    /// Engine clock, milliseconds.
++    pub t_ms: f64,
++    /// Chained prefix hash (EVENT_CACHED only, else 0).
++    pub hash: u64,
++    /// Block index within its sequence (EVENT_CACHED only).
++    pub depth: u32,
++    /// Whether the block starts in generated tokens (EVENT_CACHED only).
++    pub is_output: bool,
++    /// Request that computed the block (EVENT_CACHED only).
++    pub request: u128,
++    /// Session attribution of that request (EVENT_CACHED only).
++    pub session: Option<Arc<str>>,
++}
++
++/// Ranks evictable blocks. `events` holds everything since the last call, in
++/// order; the hook drains it. Returns up to `n` block handles to evict.
++pub trait EvictionHook: Send {
++    fn select_victims(&mut self, events: &mut Vec<HookEvent>, n: usize, now_ms: f64) -> Vec<u64>;
++}
++
++type Factory = Arc<dyn Fn() -> Box<dyn EvictionHook> + Send + Sync>;
++
++static FACTORY: Mutex<Option<Factory>> = Mutex::new(None);
++static NOW_BITS: AtomicU64 = AtomicU64::new(0);
++static SELECT_CALLS: AtomicU64 = AtomicU64::new(0);
++static EVENTS: AtomicU64 = AtomicU64::new(0);
++static EVICTIONS: AtomicU64 = AtomicU64::new(0);
++static VIOLATIONS: AtomicU64 = AtomicU64::new(0);
++static FALLBACKS: AtomicU64 = AtomicU64::new(0);
++
++/// Install (or clear) the hook every block pool built afterwards will use.
++pub fn set_eviction_hook_factory(factory: Option<Factory>) {
++    *FACTORY.lock().expect("eviction hook factory lock") = factory;
++    for counter in [&SELECT_CALLS, &EVENTS, &EVICTIONS, &VIOLATIONS, &FALLBACKS] {
++        counter.store(0, Ordering::Relaxed);
++    }
++}
++
++/// `(select calls, events delivered, evictions, invalid victims, LRU fallbacks)`.
++pub fn eviction_hook_stats() -> [u64; 5] {
++    [
++        SELECT_CALLS.load(Ordering::Relaxed),
++        EVENTS.load(Ordering::Relaxed),
++        EVICTIONS.load(Ordering::Relaxed),
++        VIOLATIONS.load(Ordering::Relaxed),
++        FALLBACKS.load(Ordering::Relaxed),
++    ]
++}
++
++pub(crate) fn build() -> Option<Box<HookState>> {
++    let factory = FACTORY.lock().expect("eviction hook factory lock").clone()?;
++    Some(Box::new(HookState {
++        hook: factory(),
++        events: Vec::new(),
++        evicting: false,
++    }))
++}
++
++pub(crate) fn set_now(now_ms: f64) {
++    NOW_BITS.store(now_ms.to_bits(), Ordering::Relaxed);
++}
++
++pub(crate) fn now() -> f64 {
++    f64::from_bits(NOW_BITS.load(Ordering::Relaxed))
++}
++
++/// Events are flushed without an eviction once this many are buffered, so a
++/// cache that never fills does not grow the buffer without bound.
++const FLUSH_AT: usize = 1 << 20;
++
++pub(crate) struct HookState {
++    hook: Box<dyn EvictionHook>,
++    events: Vec<HookEvent>,
++    /// Set while the pool removes a victim, so its unlink is not reported as
++    /// a prefix hit.
++    pub(crate) evicting: bool,
++}
++
++impl HookState {
++    pub(crate) fn push(&mut self, event: HookEvent) {
++        self.events.push(event);
++        if self.events.len() >= FLUSH_AT {
++            let _ = self.select(0);
++        }
++    }
++
++    pub(crate) fn push_simple(&mut self, kind: u8, id: u64) {
++        self.push(HookEvent {
++            kind,
++            id,
++            t_ms: now(),
++            hash: 0,
++            depth: 0,
++            is_output: false,
++            request: 0,
++            session: None,
++        });
++    }
++
++    pub(crate) fn select(&mut self, n: usize) -> Vec<u64> {
++        SELECT_CALLS.fetch_add(1, Ordering::Relaxed);
++        EVENTS.fetch_add(self.events.len() as u64, Ordering::Relaxed);
++        let victims = self.hook.select_victims(&mut self.events, n, now());
++        self.events.clear();
++        victims
++    }
++
++    pub(crate) fn count_eviction(&self) {
++        EVICTIONS.fetch_add(1, Ordering::Relaxed);
++    }
++
++    pub(crate) fn count_violation(&self) {
++        VIOLATIONS.fetch_add(1, Ordering::Relaxed);
++    }
++
++    pub(crate) fn count_fallback(&self) {
++        FALLBACKS.fetch_add(1, Ordering::Relaxed);
++    }
++}
+diff --git a/crates/core/src/engine/cache/mod.rs b/crates/core/src/engine/cache/mod.rs
+index b8ba6c1..f97d156 100644
+--- a/crates/core/src/engine/cache/mod.rs
++++ b/crates/core/src/engine/cache/mod.rs
+@@ -3,5 +3,6 @@
+ 
+ //! Cache data structures for KV block management.
+ 
++pub mod evict_hook;
+ pub(crate) mod radix_cache;
+ pub(crate) mod vllm_block_pool;
+diff --git a/crates/core/src/engine/cache/vllm_block_pool.rs b/crates/core/src/engine/cache/vllm_block_pool.rs
+index 62e44de..c3d95a8 100644
+--- a/crates/core/src/engine/cache/vllm_block_pool.rs
++++ b/crates/core/src/engine/cache/vllm_block_pool.rs
+@@ -11,6 +11,11 @@ use crate::engine::belady::BeladyOracle;
+ use crate::engine::common::hashing::SequenceHash;
+ use rustc_hash::{FxHashMap, FxHashSet};
+ use slotmap::{SlotMap, new_key_type};
++
++use super::evict_hook::{
++    self, EVENT_BUSY, EVENT_CACHED, EVENT_EVICTED, EVENT_HIT, EVENT_IDLE, HookEvent, HookState,
++};
++use slotmap::{Key as _, KeyData};
+ use std::cmp::Reverse;
+ use std::collections::{BTreeSet, VecDeque, hash_map::Entry};
+ use std::hash::Hash;
+@@ -355,6 +360,8 @@ pub(crate) struct VllmBlockPool {
+     /// See [`Self::hold_pending_sources`].
+     hold_sources: bool,
+     belady: Option<Box<BeladyCandidates>>,
++    /// kv-sim2real: external eviction hook, absent unless one is installed.
++    hook: Option<Box<HookState>>,
+ }
+ 
+ impl VllmBlockPool {
+@@ -374,9 +381,40 @@ impl VllmBlockPool {
+             source_reuse: None,
+             hold_sources: false,
+             belady: None,
++            hook: evict_hook::build(),
+         }
+     }
+ 
++    /// kv-sim2real: whether an external eviction hook ranks this pool.
++    pub(crate) fn has_eviction_hook(&self) -> bool {
++        self.hook.is_some()
++    }
++
++    /// kv-sim2real: describe a block that just entered the prefix cache.
++    pub(crate) fn hook_note_cached(
++        &mut self,
++        id: BlockCopyId,
++        hash: SequenceHash,
++        depth: u32,
++        is_output: bool,
++        request: u128,
++        session: Option<std::sync::Arc<str>>,
++    ) {
++        let Some(hook) = self.hook.as_mut() else {
++            return;
++        };
++        hook.push(HookEvent {
++            kind: EVENT_CACHED,
++            id: id.data().as_ffi(),
++            t_ms: evict_hook::now(),
++            hash,
++            depth,
++            is_output,
++            request,
++            session,
++        });
++    }
++
+     /// Hold every copy a pending transfer reads until that transfer is
+     /// satisfied, as a store that takes its own block reference does.
+     ///
+@@ -1111,8 +1149,12 @@ impl VllmBlockPool {
+     ) -> FreshCapacity {
+         let from_free = fresh - needed_evictions;
+         let mut capacity = self.free.take_tail(from_free);
++        let mut chosen = self.hook_victims(needed_evictions).into_iter();
+         for _ in 0..needed_evictions {
+-            let evicted = self.evict_one();
++            let evicted = match chosen.next() {
++                Some(id) => self.evict_copy(id),
++                None => self.evict_one(),
++            };
+             if let Some(hash) = evicted.removed_hash {
+                 removed.push(hash);
+             }
+@@ -1226,6 +1268,8 @@ impl VllmBlockPool {
+         // refs and pins.
+         if self.is_inactive(id) {
+             self.unlink_inactive(id);
++        } else if let Some(hook) = self.hook.as_mut() {
++            hook.push_simple(EVENT_HIT, id.data().as_ffi());
+         }
+         let CopyState::Cached { pins, .. } = &mut self.copies[id].state else {
+             panic!("prefix hash points to a private copy")
+@@ -1314,6 +1358,9 @@ impl VllmBlockPool {
+             .checked_add(1)
+             .unwrap_or_else(|| panic!("inactive block count overflow"));
+         self.insert_belady_candidate(id);
++        if let Some(hook) = self.hook.as_mut() {
++            hook.push_simple(EVENT_IDLE, id.data().as_ffi());
++        }
+     }
+ 
+     fn insert_belady_candidate(&mut self, id: BlockCopyId) {
+@@ -1405,6 +1452,11 @@ impl VllmBlockPool {
+     }
+ 
+     fn unlink_inactive(&mut self, id: BlockCopyId) {
++        if let Some(hook) = self.hook.as_mut()
++            && !hook.evicting
++        {
++            hook.push_simple(EVENT_BUSY, id.data().as_ffi());
++        }
+         if let Some(belady) = self.belady.as_mut() {
+             let candidate = belady
+                 .by_copy
+@@ -1630,9 +1682,51 @@ impl VllmBlockPool {
+                 "inactive LRU head has a predecessor"
+             );
+         }
+-        // The oracle only selects an eligible resident copy. Removal, logical
++        if let Some(hook) = self.hook.as_mut() {
++            // The hook returned too few valid victims: native order fills in.
++            hook.count_fallback();
++            hook.push_simple(EVENT_EVICTED, id.data().as_ffi());
++        }
++        self.evict_copy(id)
++    }
++
++    /// kv-sim2real: ask the hook for up to `n` victims and keep the valid ones.
++    fn hook_victims(&mut self, n: usize) -> Vec<BlockCopyId> {
++        if n == 0 || self.hook.is_none() {
++            return Vec::new();
++        }
++        assert!(self.belady.is_none(), "an eviction hook and Belady cannot both rank a pool");
++        let mut hook = self.hook.take().expect("checked eviction hook");
++        let mut seen = FxHashSet::default();
++        let mut victims = Vec::with_capacity(n);
++        for raw in hook.select(n) {
++            let id = BlockCopyId::from(KeyData::from_ffi(raw));
++            if victims.len() < n
++                && self.copies.contains_key(id)
++                && self.is_inactive(id)
++                && seen.insert(id)
++            {
++                victims.push(id);
++            } else {
++                hook.count_violation();
++            }
++        }
++        self.hook = Some(hook);
++        victims
++    }
++
++    /// Remove one inactive cached copy. A hash is returned only on its final copy.
++    fn evict_copy(&mut self, id: BlockCopyId) -> EvictedCapacity {
++        // The oracle or hook only selects an eligible resident copy. Removal, logical
+         // visibility, and source-reuse fences stay on this native causal path.
++        if let Some(hook) = self.hook.as_mut() {
++            hook.evicting = true;
++            hook.count_eviction();
++        }
+         self.unlink_inactive(id);
++        if let Some(hook) = self.hook.as_mut() {
++            hook.evicting = false;
++        }
+         let Some(copy) = self.copies.remove(id) else {
+             panic!("inactive LRU points to a missing copy")
+         };
+diff --git a/crates/core/src/engine/kv_manager/vllm_backend.rs b/crates/core/src/engine/kv_manager/vllm_backend.rs
+index e7975b8..674373b 100644
+--- a/crates/core/src/engine/kv_manager/vllm_backend.rs
++++ b/crates/core/src/engine/kv_manager/vllm_backend.rs
+@@ -1020,6 +1020,18 @@ impl VllmKvManager {
+             } else {
+                 self.pool.cache_private(copy, hash)
+             };
++            if self.pool.has_eviction_hook() {
++                // kv-sim2real: tell the eviction hook what this block is.
++                let is_output = position * self.block_size >= sequence.num_input_tokens();
++                self.pool.hook_note_cached(
++                    copy,
++                    hash,
++                    position as u32,
++                    is_output,
++                    owner.as_u128(),
++                    lease.session_id.as_deref().map(std::sync::Arc::from),
++                );
++            }
+             if let Some(stores) = &mut stores {
+                 stores.push(became_visible.then(|| StoredBlock {
+                     hash,
+diff --git a/crates/core/src/engine/mod.rs b/crates/core/src/engine/mod.rs
+index 2942b68..60031c4 100644
+--- a/crates/core/src/engine/mod.rs
++++ b/crates/core/src/engine/mod.rs
+@@ -30,6 +30,9 @@ pub(crate) use host_offload::{
+ pub use launch::EngineLaunchConfig;
+ 
+ pub use belady::KvEvictionPolicy;
++pub use cache::evict_hook::{
++    EvictionHook, HookEvent, eviction_hook_stats, set_eviction_hook_factory,
++};
+ pub(crate) use common::hashing::{
+     XXH3_SEED, block_hashes, compute_block_hash_for_tokens, compute_next_sequence_hash,
+ };
+diff --git a/crates/core/src/engine/scheduler/vllm/core.rs b/crates/core/src/engine/scheduler/vllm/core.rs
+index 1606ffd..79f4693 100644
+--- a/crates/core/src/engine/scheduler/vllm/core.rs
++++ b/crates/core/src/engine/scheduler/vllm/core.rs
+@@ -1970,6 +1970,7 @@ impl VllmCore {
+             self.unpriced.is_none(),
+             "vLLM scheduler already has a scheduled pass awaiting its forward time"
+         );
++        crate::engine::cache::evict_hook::set_now(now_ms);
+         #[cfg(test)]
+         let requests_before = self.state.requests.len();
+         self.g1_prefix_cache_lookup = (self.args.engine_type == EngineType::Vllm
+diff --git a/crates/core/src/python.rs b/crates/core/src/python.rs
+index 95f2b2f..8f1ce07 100644
+--- a/crates/core/src/python.rs
++++ b/crates/core/src/python.rs
+@@ -4809,6 +4809,79 @@ fn engine_launch_from_replay_role_json(
+     convert().map_err(|error| pyo3::exceptions::PyValueError::new_err(format!("{error:#}")))
+ }
+ 
++
++// ---- kv-sim2real fork addition: Python KV eviction hook ---------------------
++
++static KV_HOOK_ERROR: std::sync::Mutex<Option<String>> = std::sync::Mutex::new(None);
++
++struct PyEvictionHook {
++    callable: Py<PyAny>,
++}
++
++impl crate::engine::EvictionHook for PyEvictionHook {
++    fn select_victims(
++        &mut self,
++        events: &mut Vec<crate::engine::HookEvent>,
++        n: usize,
++        now_ms: f64,
++    ) -> Vec<u64> {
++        Python::with_gil(|py| {
++            let mut call = || -> PyResult<Vec<u64>> {
++                let list = pyo3::types::PyList::empty(py);
++                for event in events.drain(..) {
++                    list.append((
++                        event.kind,
++                        event.id,
++                        event.t_ms,
++                        event.hash,
++                        event.depth,
++                        event.is_output,
++                        event.request,
++                        event.session.as_deref(),
++                    ))?;
++                }
++                self.callable.call1(py, (list, n, now_ms))?.extract(py)
++            };
++            match call() {
++                Ok(victims) => victims,
++                Err(error) => {
++                    let mut slot = KV_HOOK_ERROR.lock().expect("eviction hook error lock");
++                    if slot.is_none() {
++                        *slot = Some(error.to_string());
++                    }
++                    Vec::new()
++                }
++            }
++        })
++    }
++}
++
++/// Install a Python callable `hook(events, n, now_ms) -> list[int]` that ranks
++/// evictable KV blocks in every block pool built afterwards; `None` clears it.
++#[pyfunction]
++#[pyo3(signature = (callable=None))]
++fn set_kv_eviction_hook(callable: Option<Py<PyAny>>) {
++    *KV_HOOK_ERROR.lock().expect("eviction hook error lock") = None;
++    crate::engine::set_eviction_hook_factory(callable.map(|callable| {
++        let factory: std::sync::Arc<
++            dyn Fn() -> Box<dyn crate::engine::EvictionHook> + Send + Sync,
++        > = std::sync::Arc::new(move || {
++            Box::new(PyEvictionHook {
++                callable: Python::with_gil(|py| callable.clone_ref(py)),
++            })
++        });
++        factory
++    }));
++}
++
++/// `(select calls, events, evictions, invalid victims, LRU fallbacks, first error)`.
++#[pyfunction]
++fn kv_eviction_hook_stats() -> (u64, u64, u64, u64, u64, Option<String>) {
++    let [calls, events, evictions, violations, fallbacks] = crate::engine::eviction_hook_stats();
++    let error = KV_HOOK_ERROR.lock().expect("eviction hook error lock").clone();
++    (calls, events, evictions, violations, fallbacks, error)
++}
++
+ /// AISim native runtime module.
+ #[pymodule]
+ fn _runtime(module: &Bound<'_, PyModule>) -> PyResult<()> {
+@@ -4818,6 +4891,8 @@ fn _runtime(module: &Bound<'_, PyModule>) -> PyResult<()> {
+     )?)?;
+     module.add_function(wrap_pyfunction!(canonical_timing_config_json, module)?)?;
+     module.add_function(wrap_pyfunction!(run_replay_json, module)?)?;
++    module.add_function(wrap_pyfunction!(set_kv_eviction_hook, module)?)?;
++    module.add_function(wrap_pyfunction!(kv_eviction_hook_stats, module)?)?;
+     module.add_function(wrap_pyfunction!(run_replay_with_artifacts_json, module)?)?;
+     crate::perfmodel::register_python(module)?;
+     Ok(())
+diff --git a/python/aisim/src/aisim/runner.py b/python/aisim/src/aisim/runner.py
+index edcf1ad..fba551e 100644
+--- a/python/aisim/src/aisim/runner.py
++++ b/python/aisim/src/aisim/runner.py
+@@ -615,7 +615,7 @@ class EngineReplayRunner:
+             separators=(",", ":"),
+         )
+         try:
+-            report_json = self._resolve_runtime().run_replay_json(execution_spec_json)
++            report_json = _run_replay_with_kv_hook(self._resolve_runtime(), execution_spec_json)
+         except MemoryError as error:
+             # Resource-aware installations classify a report storage failure as host
+             # exhaustion, not a failed candidate. Older SDKs retain MemoryError.
+@@ -2355,3 +2355,48 @@ def _normalize_engine_replay_report(report: Mapping[str, JSONValue], *, include_
+     metrics.update(normalize_power_summary(metrics))
+     metadata["power"] = power_metadata(metrics)
+     return ReplayReport(metrics=metrics, metadata=metadata)
++
++
++# ---- kv-sim2real fork addition ------------------------------------------------
++def _run_replay_with_kv_hook(runtime, execution_spec_json: str) -> str:
++    """Run one replay, with an external KV eviction policy when KVSIM_POLICY is set.
++
++    KVSIM_POLICY        path of a Python file defining ``make_hook(args) -> hook``,
++                        where ``hook(events, n, now_ms) -> list[int]``
++    KVSIM_POLICY_ARGS   JSON object passed to ``make_hook`` (default ``{}``)
++    KVSIM_POLICY_STATS  file that receives the hook's counters as JSON
++    """
++    import importlib.util
++    import os
++
++    path = os.environ.get("KVSIM_POLICY")
++    if not path:
++        return runtime.run_replay_json(execution_spec_json)
++    module_spec = importlib.util.spec_from_file_location("kvsim_policy_entry", path)
++    module = importlib.util.module_from_spec(module_spec)
++    module_spec.loader.exec_module(module)
++    hook = module.make_hook(json.loads(os.environ.get("KVSIM_POLICY_ARGS", "{}")))
++    runtime.set_kv_eviction_hook(hook)
++    try:
++        report_json = runtime.run_replay_json(execution_spec_json)
++    finally:
++        calls, events, evictions, violations, fallbacks, error = runtime.kv_eviction_hook_stats()
++        runtime.set_kv_eviction_hook(None)
++        stats = {
++            "select_calls": calls,
++            "events": events,
++            "evictions": evictions,
++            "invalid_victims": violations,
++            "lru_fallbacks": fallbacks,
++            "error": error,
++        }
++        finish = getattr(hook, "finish", None)
++        if finish is not None:
++            stats["policy"] = finish()
++        out = os.environ.get("KVSIM_POLICY_STATS")
++        if out:
++            with open(out, "w") as handle:
++                json.dump(stats, handle, indent=1)
++    if error:
++        raise RuntimeError(f"KV eviction policy raised: {error}")
++    return report_json
+-- 
+2.55.0
+

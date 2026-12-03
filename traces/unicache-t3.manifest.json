@@ -1,0 +1,80 @@
+{
+ "name": "unicache-t3",
+ "block_size": 16,
+ "sources": [
+  "AgentBankData/agent-splits/hybrid-t3-AgentBank_apps/v1-1800",
+  "Codeparrot/agent-splits/hybrid-t3-Codeparrot/v1-1800",
+  "SharedGPT-multi-turn/agent-splits/hybrid-t3-ShareGPT/v1-500",
+  "mashqa_data/agent-splits/hybrid-t3-mashqa/v1-1800"
+ ],
+ "train": {
+  "file": "unicache-t3.train.jsonl",
+  "tasks": {
+   "AgentBank_apps": {
+    "sessions": 900,
+    "requests": 900,
+    "prompt_tokens": 347424,
+    "output_tokens": 393860
+   },
+   "Codeparrot": {
+    "sessions": 900,
+    "requests": 900,
+    "prompt_tokens": 462350,
+    "output_tokens": 174820
+   },
+   "ShareGPT": {
+    "sessions": 250,
+    "requests": 769,
+    "prompt_tokens": 511498,
+    "output_tokens": 222862
+   },
+   "mashqa": {
+    "sessions": 900,
+    "requests": 900,
+    "prompt_tokens": 900790,
+    "output_tokens": 80441
+   }
+  },
+  "total": {
+   "sessions": 2950,
+   "requests": 3469,
+   "prompt_tokens": 2222062,
+   "output_tokens": 871983
+  }
+ },
+ "heldout": {
+  "file": "unicache-t3.heldout.jsonl",
+  "tasks": {
+   "AgentBank_apps": {
+    "sessions": 900,
+    "requests": 900,
+    "prompt_tokens": 357912,
+    "output_tokens": 336962
+   },
+   "Codeparrot": {
+    "sessions": 900,
+    "requests": 900,
+    "prompt_tokens": 448793,
+    "output_tokens": 163304
+   },
+   "ShareGPT": {
+    "sessions": 250,
+    "requests": 796,
+    "prompt_tokens": 579789,
+    "output_tokens": 218563
+   },
+   "mashqa": {
+    "sessions": 900,
+    "requests": 900,
+    "prompt_tokens": 888502,
+    "output_tokens": 80487
+   }
+  },
+  "total": {
+   "sessions": 2950,
+   "requests": 3496,
+   "prompt_tokens": 2274996,
+   "output_tokens": 799316
+  }
+ }
+}

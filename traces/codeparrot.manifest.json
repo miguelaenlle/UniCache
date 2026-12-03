@@ -1,0 +1,41 @@
+{
+ "name": "codeparrot",
+ "block_size": 16,
+ "sources": [
+  "Codeparrot/agent-splits/codeparrot/v1-5000"
+ ],
+ "train": {
+  "file": "codeparrot.train.jsonl",
+  "tasks": {
+   "Codeparrot": {
+    "sessions": 2500,
+    "requests": 2500,
+    "prompt_tokens": 1257552,
+    "output_tokens": 501742
+   }
+  },
+  "total": {
+   "sessions": 2500,
+   "requests": 2500,
+   "prompt_tokens": 1257552,
+   "output_tokens": 501742
+  }
+ },
+ "heldout": {
+  "file": "codeparrot.heldout.jsonl",
+  "tasks": {
+   "Codeparrot": {
+    "sessions": 2500,
+    "requests": 2500,
+    "prompt_tokens": 1270187,
+    "output_tokens": 502043
+   }
+  },
+  "total": {
+   "sessions": 2500,
+   "requests": 2500,
+   "prompt_tokens": 1270187,
+   "output_tokens": 502043
+  }
+ }
+}

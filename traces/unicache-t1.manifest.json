@@ -1,0 +1,93 @@
+{
+ "name": "unicache-t1",
+ "block_size": 16,
+ "sources": [
+  "AgentBankData/agent-splits/hybrid-t1-AgentBank_alfred/v1-500",
+  "AgentBankData/agent-splits/hybrid-t1-AgentBank_apps/v1-1800",
+  "Codeparrot/agent-splits/hybrid-t1-Codeparrot/v1-1800",
+  "SharedGPT-multi-turn/agent-splits/hybrid-t1-ShareGPT/v1-500",
+  "mashqa_data/agent-splits/hybrid-t1-mashqa/v1-1800"
+ ],
+ "train": {
+  "file": "unicache-t1.train.jsonl",
+  "tasks": {
+   "AgentBank_alfred": {
+    "sessions": 250,
+    "requests": 9959,
+    "prompt_tokens": 24014330,
+    "output_tokens": 194623
+   },
+   "AgentBank_apps": {
+    "sessions": 900,
+    "requests": 900,
+    "prompt_tokens": 347424,
+    "output_tokens": 393860
+   },
+   "Codeparrot": {
+    "sessions": 900,
+    "requests": 900,
+    "prompt_tokens": 462350,
+    "output_tokens": 174820
+   },
+   "ShareGPT": {
+    "sessions": 250,
+    "requests": 769,
+    "prompt_tokens": 539164,
+    "output_tokens": 214057
+   },
+   "mashqa": {
+    "sessions": 900,
+    "requests": 900,
+    "prompt_tokens": 900790,
+    "output_tokens": 80441
+   }
+  },
+  "total": {
+   "sessions": 3200,
+   "requests": 13428,
+   "prompt_tokens": 26264058,
+   "output_tokens": 1057801
+  }
+ },
+ "heldout": {
+  "file": "unicache-t1.heldout.jsonl",
+  "tasks": {
+   "AgentBank_alfred": {
+    "sessions": 250,
+    "requests": 10125,
+    "prompt_tokens": 23961154,
+    "output_tokens": 196121
+   },
+   "AgentBank_apps": {
+    "sessions": 900,
+    "requests": 900,
+    "prompt_tokens": 357912,
+    "output_tokens": 336962
+   },
+   "Codeparrot": {
+    "sessions": 900,
+    "requests": 900,
+    "prompt_tokens": 448793,
+    "output_tokens": 163304
+   },
+   "ShareGPT": {
+    "sessions": 250,
+    "requests": 796,
+    "prompt_tokens": 552123,
+    "output_tokens": 227368
+   },
+   "mashqa": {
+    "sessions": 900,
+    "requests": 900,
+    "prompt_tokens": 888502,
+    "output_tokens": 80487
+   }
+  },
+  "total": {
+   "sessions": 3200,
+   "requests": 13621,
+   "prompt_tokens": 26208484,
+   "output_tokens": 1004242
+  }
+ }
+}
