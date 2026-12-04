@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Run a command on the DeltaAI login node through the open SSH connection
+# (the tmux session "delta" holds it; no password is stored anywhere).
+exec ssh -o ControlPath="$HOME/.ssh/cm/%r@%h:%p" -o BatchMode=yes maenlle2@gh-login01.delta.ncsa.illinois.edu "$@"

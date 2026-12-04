@@ -1,0 +1,44 @@
+{
+ "frozen_at": "2026-12-03 19:22:23",
+ "timing_model": "models/gh200-qwen3-32b-fp8-v4.json",
+ "timing_model_sha256": "e45a4bd152ab09bd1ed24147b2c47d5deffa71a2a3ba949b3fbc8be615cb89aa",
+ "note": "v4 = one-pass-at-a-time sweeps (jobs 3720817, 3720927) minus hidden host time 1.05 + 0.017*requests ms. The correction was chosen after seeing replay 3721000 (T#2 window), so that replay is not a blind test. Predictions below were written before the corresponding GPU replays ran.",
+ "predictions": {
+  "codeparrot.train.w420-x1": {
+   "requests": 402,
+   "hit_ratio_pct": 23.018,
+   "ttft_mean_ms": 74.9,
+   "ttft_p50_ms": 81.24,
+   "ttft_p90_ms": 90.23,
+   "itl_mean_ms": 13.496,
+   "goodput_pct": 100.0
+  },
+  "unicache-t2.train.w420-x0.8": {
+   "requests": 4162,
+   "hit_ratio_pct": 78.381,
+   "ttft_mean_ms": 223.4,
+   "ttft_p50_ms": 90.4,
+   "ttft_p90_ms": 263.36,
+   "itl_mean_ms": 20.581,
+   "goodput_pct": 97.261
+  },
+  "unicache-t2.train.w420-x1": {
+   "requests": 4162,
+   "hit_ratio_pct": 78.2,
+   "ttft_mean_ms": 1827.67,
+   "ttft_p50_ms": 158.07,
+   "ttft_p90_ms": 6672.68,
+   "itl_mean_ms": 22.628,
+   "goodput_pct": 71.192
+  },
+  "unicache-t3.train.w420-x1": {
+   "requests": 2036,
+   "hit_ratio_pct": 25.692,
+   "ttft_mean_ms": 278.48,
+   "ttft_p50_ms": 91.83,
+   "ttft_p90_ms": 418.41,
+   "itl_mean_ms": 18.247,
+   "goodput_pct": 94.99
+  }
+ }
+}

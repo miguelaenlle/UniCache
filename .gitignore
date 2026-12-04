@@ -6,3 +6,6 @@
 __pycache__/
 *.pyc
 .DS_Store
+# Only the frozen timing model is kept; scripts/fit_timing.sh rebuilds the others.
+/models/*
+!/models/gh200-qwen3-32b-fp8-v4.json

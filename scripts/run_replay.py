@@ -21,7 +21,14 @@ BLOCK = 16
 FULL_BLOCKS = 26434  # provisional GH200 block count; replace with the value vLLM logs at start-up
 
 
-def config_yaml(trace: Path, blocks: int, prefix_caching: bool, speedup: float, hardware: str, model: str) -> str:
+def config_yaml(trace: Path, blocks: int, prefix_caching: bool, speedup: float, hardware: str, model: str,
+                timing_model: Path | None = None) -> str:
+    # Untuned: AISim's own tables for `hardware`. Tuned: a model fitted to step times measured on the GH200.
+    timing = ""
+    if timing_model is not None:
+        timing = ("\n      timing: {type: default, estimation_mode: fpm_learned, fallback_policy: deny, "
+                  f"estimator_config: {{fpm_learned: {{artifact_path: {timing_model}, adaptation: frozen}}, "
+                  "correction: {enabled: false}}}")
     return f"""traffic:
   source: {{type: trace, format: mooncake, paths: [{trace}], block_size: {BLOCK}}}
   load: {{type: trace_timestamps, speedup: {speedup}}}
@@ -36,7 +43,7 @@ engine:
     aggregated:
       parallelism: {{replicas: 1, tensor: 1}}
       scheduler: {{max_batched_tokens: 8192, max_sequences: 32}}
-      kv_cache: {{block_size: {BLOCK}, prefix_caching: {str(prefix_caching).lower()}, capacity: {{type: fixed, blocks: {blocks}}}}}
+      kv_cache: {{block_size: {BLOCK}, prefix_caching: {str(prefix_caching).lower()}, capacity: {{type: fixed, blocks: {blocks}}}}}{timing}
 """
 
 
@@ -106,6 +113,7 @@ def main():
     ap.add_argument("--hardware", default="h200_sxm")
     ap.add_argument("--model", default="Qwen/Qwen3-32B-FP8")
     ap.add_argument("--params", default="{}")
+    ap.add_argument("--timing-model", type=Path, help="fitted timing artifact (omit for untuned tables)")
     ap.add_argument("--record", type=Path, help="record block uses here (reference for OPT)")
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--keep-requests", action="store_true")
@@ -115,7 +123,8 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     trace = args.trace.resolve()
     (out / "config.yaml").write_text(
-        config_yaml(trace, args.blocks, args.policy != "none", args.speedup, args.hardware, args.model)
+        config_yaml(trace, args.blocks, args.policy != "none", args.speedup, args.hardware, args.model,
+                    args.timing_model.resolve() if args.timing_model else None)
     )
     env = dict(os.environ)
     for key in ("KVSIM_POLICY", "KVSIM_POLICY_ARGS", "KVSIM_POLICY_STATS"):
@@ -143,7 +152,8 @@ def main():
         sys.stderr.write((out / "replay.log").read_text()[-3000:])
         sys.exit(proc.returncode)
     meta = {"trace": trace.name, "policy": Path(args.policy).stem, "blocks": args.blocks,
-            "speedup": args.speedup, "hardware": args.hardware, "model": args.model}
+            "speedup": args.speedup, "hardware": args.hardware, "model": args.model,
+            "timing": args.timing_model.name if args.timing_model else "untuned"}
     summary = summarize(out, wall, peak_gb, meta)
     if not args.keep_requests:
         for name in ("execution-events.jsonl", "prediction.json"):
