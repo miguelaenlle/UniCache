@@ -46,12 +46,19 @@ def main():
     ap.add_argument("--cases", type=Path)
     ap.add_argument("--out-dir", type=Path, required=True)
     ap.add_argument("--heldout-every", type=int, default=3, help="case ids divisible by this are held out")
+    ap.add_argument("--hidden-host-decode-only", action="store_true",
+                    help="apply --hidden-host-ms to decode-only passes only: a pass that carries prefill runs "
+                         "outside the CUDA graphs and its CPU launch cannot hide behind the previous pass")
     ap.add_argument("--naive-async", action="store_true",
                     help="read an async-mode log as if passes did not overlap (how timing model v1 was made; "
                          "kept to reproduce it, not recommended)")
     ap.add_argument("--hidden-host-ms", default="0,0",
                     help="a,b: subtract a + b * requests ms from each one-pass-at-a-time duration. In normal async "
                          "serving the engine does this CPU work while the previous pass is on the GPU.")
+    ap.add_argument("--prefill-extra-ms-per-ktok", type=float, default=0.0,
+                    help="add this many ms per 1,000 prefill tokens to every pass that carries prefill. Real replays "
+                         "spend more time around prefill than the calibration sweeps show (timing model v6; "
+                         "results/overnight-2026-12-04.md, section 19)")
     args = ap.parse_args()
 
     header, passes = None, []
@@ -106,9 +113,10 @@ def main():
             skipped += 1
             continue
         dur = ready - start
-        if not is_async:
+        if not is_async and not (args.hidden_host_decode_only and r["prefill"]):
             hidden = (hidden_a + hidden_b * (len(r["prefill"]) + len(r["decode"]))) / 1e3
             dur = max(dur - hidden, 0.25 * dur)
+        dur += args.prefill_extra_ms_per_ktok * sum(p[0] for p in r["prefill"]) / 1e6
         # which sweep case this pass belongs to (by the time its results were ready)
         while ci < len(cases) and cases[ci]["t_end"] < ready:
             ci += 1

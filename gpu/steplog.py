@@ -62,9 +62,18 @@ class StepLogScheduler(_Base):
         self._kv_hook = None
         policy_args = os.environ.get("KVSIM_POLICY_ARGS")
         if policy_args:
-            import kv_hook
+            import importlib
 
+            # kv_hook2 numbers blocks itself (ids never reused, as in the simulator); kv_hook is the first version.
+            kv_hook = importlib.import_module(os.environ.get("KVSIM_HOOK", "kv_hook"))
             self._kv_hook = kv_hook.install(self, json.loads(policy_args))
+        # Optional scheduling policy (same files as the simulator), see gpu/sched_hook.py.
+        self._sched_hook = None
+        sched_args = os.environ.get("KVSIM_SCHED_ARGS")
+        if sched_args:
+            import sched_hook
+
+            self._sched_hook = sched_hook.install(self, json.loads(sched_args), self._kv_hook)
         header = {
             "header": True,
             "wall_time": time.time(),
@@ -76,6 +85,7 @@ class StepLogScheduler(_Base):
             "scheduler": type(self).__mro__[1].__name__,
             "pid": os.getpid(),
             "policy": os.environ.get("KVSIM_POLICY_ARGS"),
+            "sched": os.environ.get("KVSIM_SCHED_ARGS"),
         }
         self._log.write(json.dumps(header) + "\n")
         self._log.flush()
@@ -83,7 +93,12 @@ class StepLogScheduler(_Base):
 
     def schedule(self, *args, **kwargs):
         t0 = time.perf_counter()
-        output = super().schedule(*args, **kwargs)
+        if self._sched_hook is not None:
+            held = self._sched_hook.before()
+            output = super().schedule(*args, **kwargs)
+            self._sched_hook.after(held)
+        else:
+            output = super().schedule(*args, **kwargs)
         t1 = time.perf_counter()
         prefill, decode = [], []
         requests = self.requests
@@ -97,6 +112,12 @@ class StepLogScheduler(_Base):
             else:
                 decode.append(before)
         self._seq += 1
+        if self._seq % 500 == 0:
+            # The job kills the server without a clean shutdown, so whatever sits in the write
+            # buffer is lost: flush often (before this, runs lost up to their last 1 MiB, 20 to 90 s of passes).
+            self._log.flush()
+            if self._kv_hook is not None or self._sched_hook is not None:
+                self._dump_hook_stats()
         record = {
             "seq": self._seq,
             "t_sched0": t0,
@@ -126,12 +147,19 @@ class StepLogScheduler(_Base):
             self._log.write(json.dumps(record) + "\n")
         return result
 
+    def _dump_hook_stats(self) -> None:
+        if self._kv_hook is not None:
+            with open(self._log.name + ".kvhook.json", "w") as f:
+                json.dump(self._kv_hook.stats(), f, indent=1)
+        if self._sched_hook is not None:
+            with open(self._log.name + ".schedhook.json", "w") as f:
+                json.dump(self._sched_hook.stats(self._sched_hook.joint), f, indent=1)
+
     def _close(self) -> None:
         try:
-            if self._kv_hook is not None:
-                with open(self._log.name + ".kvhook.json", "w") as f:
-                    json.dump(self._kv_hook.stats(), f, indent=1)
-                self._kv_hook = None
+            if self._kv_hook is not None or self._sched_hook is not None:
+                self._dump_hook_stats()
+                self._kv_hook = self._sched_hook = None
             self._log.flush()
             self._log.close()
         except Exception:

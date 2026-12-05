@@ -1,0 +1,170 @@
+"""Joint policy: session-aware eviction + cheapest-first admission with an age cutoff.
+
+Eviction: generated-token blocks first (never reused), then prompt blocks of
+sessions with no request waiting, then those of sessions with a request
+waiting; least recently idle first within each class.
+
+Admission: the server is overloaded, so mean latency is dominated by queueing.
+Requests are ordered by estimated prefill work (prompt tokens minus what the
+session has cached), except that requests waiting longer than AGE_MS go first
+in arrival order, which bounds the tail.
+"""
+from collections import deque
+
+from kvpolicy.api import Policy as Base
+
+AGE_MS = 1_320_000.0
+OUT_W = 0.5 # weight of a predicted decode token against an uncached prompt token
+PRIOR_OUT = 60.0  # output blocks assumed before any are measured
+RATE_WINDOW_MS = 120_000.0
+USE_SESSION = True
+
+
+class Policy(Base):
+    def __init__(self, capacity_blocks, block_size, **params):
+        super().__init__(capacity_blocks, block_size)
+        self.out = {}      # idle output blocks, insertion-ordered
+        self.cold = {}     # idle prompt blocks of sessions with nothing waiting
+        self.shared = {}   # same, but reused at least once
+        self.hot = {}      # idle prompt blocks of sessions with a request waiting
+        self.where = {}    # id -> dict it lives in
+        self.sess_of = {}  # id -> session
+        self.cached = {}   # session -> cached prompt blocks
+        self.waiting_sessions = set()
+        self.n_aged = 0
+        self.max_queue = 0
+        self.outn = {}     # request -> output blocks (stats)
+        self.plen = {}     # request -> prompt tokens (stats)
+        self.rinfo = {}    # request -> (prompt-size bucket, session)
+        self.bsum = [0] * 18  # output blocks per prompt-size bucket
+        self.bcnt = [0] * 18  # requests with output per bucket
+        self.ssum = {}     # session -> output blocks
+        self.scnt = {}     # session -> requests with output
+        self.samples = deque()  # (now, requests admitted so far)
+        self.dmax = 0.0
+        self.arrival_d = []     # drain time seen by each new arrival (stats)
+
+    # ---- cache ----
+    def on_cached(self, block, now):
+        if block.is_output:
+            r = block.request
+            first = r not in self.outn
+            self.outn[r] = self.outn.get(r, 0) + 1
+            info = self.rinfo.get(r)
+            if info is not None:
+                k, s = info
+                self.bsum[k] += 1
+                if first:
+                    self.bcnt[k] += 1
+                if s is not None:
+                    self.ssum[s] = self.ssum.get(s, 0) + 1
+                    if first:
+                        self.scnt[s] = self.scnt.get(s, 0) + 1
+        if not block.is_output and block.session is not None:
+            self.cached[block.session] = self.cached.get(block.session, 0) + 1
+            self.sess_of[block.id] = block.session
+
+    def on_idle(self, block, now):
+        if block.is_output:
+            d = self.out
+        elif block.session in self.waiting_sessions:
+            d = self.hot
+        elif block.hits > 0:
+            d = self.shared
+        else:
+            d = self.cold
+        d[block.id] = None
+        self.where[block.id] = d
+
+    def on_hit(self, block, now, was_idle):
+        d = self.where.pop(block.id, None)
+        if d is not None:
+            d.pop(block.id, None)
+
+    def on_evicted(self, block, now):
+        d = self.where.pop(block.id, None)
+        if d is not None:
+            d.pop(block.id, None)
+        s = self.sess_of.pop(block.id, None)
+        if s is not None:
+            c = self.cached.get(s, 0) - 1
+            if c > 0:
+                self.cached[s] = c
+            else:
+                self.cached.pop(s, None)
+
+    def select_victims(self, n, now):
+        victims = []
+        for d in (self.out, self.cold, self.shared, self.hot):
+            for bid in d:
+                if len(victims) >= n:
+                    return victims
+                victims.append(bid)
+        return victims
+
+    # ---- queue ----
+    def order(self, waiting, running, now):
+        if len(waiting) > self.max_queue:
+            self.max_queue = len(waiting)
+        self.waiting_sessions = {w.session for w in waiting if w.session is not None}
+        cached, bs = self.cached, self.block_size
+        aged, rest = [], []
+        plen, rinfo, bsum, bcnt, ssum, scnt = self.plen, self.rinfo, self.bsum, self.bcnt, self.ssum, self.scnt
+        # drain time: queue length / recent admission rate (a FCFS newcomer's wait)
+        admitted = len(plen) - len(waiting)
+        samples = self.samples
+        if not samples or now - samples[-1][0] >= 5_000.0:
+            samples.append((now, admitted))
+            while len(samples) > 2 and now - samples[0][0] > RATE_WINDOW_MS:
+                samples.popleft()
+        drain = None
+        t0, a0 = samples[0]
+        if now - t0 > 30_000.0 and admitted > a0:
+            drain = len(waiting) * (now - t0) / (admitted - a0)
+            if drain > self.dmax:
+                self.dmax = drain
+        for i, w in enumerate(waiting):
+            p = w.prompt_tokens
+            k = min(p.bit_length(), 17)
+            if w.request not in plen:
+                plen[w.request] = p
+                rinfo[w.request] = (k, w.session)
+                if drain is not None:
+                    self.arrival_d.append(drain)
+            # predicted output blocks: the session's history, else the prompt-size bucket's
+            n = scnt.get(w.session, 0)
+            if n and USE_SESSION:
+                o = ssum[w.session] / n
+            elif bcnt[k] >= 5:
+                o = bsum[k] / bcnt[k]
+            else:
+                o = PRIOR_OUT
+            # prefill tokens not cached, plus predicted decode tokens
+            eff = p - cached.get(w.session, 0) * bs if w.session is not None else p
+            cost = max(eff, 0) + OUT_W * bs * o
+            if now - w.first_seen > AGE_MS:
+                aged.append((w.first_seen, i))
+            else:
+                rest.append((cost, i))
+        if aged:
+            self.n_aged += 1
+            aged.sort()
+        rest.sort()
+        return [i for _, i in aged] + [i for _, i in rest]
+
+    def stats(self):
+        b = {}
+        for r, p in self.plen.items():
+            k = "<512" if p < 512 else "<2k" if p < 2048 else "<4k" if p < 4096 else "<8k" if p < 8192 else "8k+"
+            o = self.outn.get(r, 0)
+            e = b.setdefault(k, [0, 0, 0, 0])
+            e[0] += 1
+            e[1] += o
+            e[2] += o * o
+            e[3] += p
+        b = {k: {"n": n, "mean_out_blocks": s / n, "sd": max(q / n - (s / n) ** 2, 0) ** 0.5, "mean_prompt": t / n}
+             for k, (n, s, q, t) in b.items()}
+        ad = sorted(self.arrival_d)
+        q = {str(x): ad[min(int(x / 100 * len(ad)), len(ad) - 1)] for x in (50, 90, 95, 99)} if ad else {}
+        return {"max_queue": self.max_queue, "passes_with_aged": self.n_aged, "out_by_prompt": b,
+                "drain_max": self.dmax, "arrival_drain_q": q, "arrivals_measured": len(ad)}

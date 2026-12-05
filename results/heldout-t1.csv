@@ -1,0 +1,9 @@
+trace,speedup,blocks,policy,timing,requests,prompt_tokens,goodput_pct,hit_ratio_pct,recomputed_after_eviction_pct,ttft_mean_ms,ttft_p50_ms,ttft_p90_ms,wall_s,peak_rss_gb,lru_matches_native,native_wall_s
+unicache-t1.heldout.w240.jsonl,0.45,12999,lru,gh200-qwen3-32b-fp8-v4.json,11188,24048638,87.21,72.337,21.179,195.85,112.42,444.73,5.46,0.36,True,3.44
+unicache-t1.heldout.w240.jsonl,0.45,12999,none,gh200-qwen3-32b-fp8-v4.json,11188,24048638,34.948,0.0,,3161.87,3037.26,7337.17,2.97,0.28,,
+unicache-t1.heldout.w240.jsonl,0.45,12999,fifo,gh200-qwen3-32b-fp8-v4.json,11188,24048638,80.229,64.757,25.661,270.25,132.58,657.87,6.37,0.31,,
+unicache-t1.heldout.w240.jsonl,0.45,12999,lfu,gh200-qwen3-32b-fp8-v4.json,11188,24048638,67.706,42.486,51.031,386.71,201.72,994.19,6.65,0.32,,
+unicache-t1.heldout.w240.jsonl,0.45,12999,lecar,gh200-qwen3-32b-fp8-v4.json,11188,24048638,87.138,72.685,20.832,201.45,108.91,480.12,9.66,0.44,,
+unicache-t1.heldout.w240.jsonl,0.45,12999,output_first,gh200-qwen3-32b-fp8-v4.json,11188,24048638,87.522,73.136,20.381,195.31,107.6,459.49,7.54,0.31,,
+unicache-t1.heldout.w240.jsonl,0.45,12999,task_aware,gh200-qwen3-32b-fp8-v4.json,11188,24048638,88.756,73.201,20.278,188.09,105.0,422.99,6.37,0.31,,
+unicache-t1.heldout.w240.jsonl,0.45,12999,opt,gh200-qwen3-32b-fp8-v4.json,11188,24048638,99.026,87.593,5.923,107.76,84.89,173.88,7.07,0.57,,

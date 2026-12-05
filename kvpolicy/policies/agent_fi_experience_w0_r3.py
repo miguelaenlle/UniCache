@@ -1,0 +1,125 @@
+"""Joint policy: session-aware eviction plus cache-aware shortest-work-first admission.
+
+Eviction: generated-token blocks first (never reused), then prompt blocks of
+sessions seen only once, then LRU with a bonus for multi-turn sessions.
+Admission: order by estimated uncached prompt tokens, with aging so long
+prompts are not starved."""
+import heapq
+from collections import defaultdict
+
+from kvpolicy.api import Policy as Base
+
+SESSION_BONUS_MS = 1e12      # idle prompt blocks of multi-turn sessions look this much younger
+PROTECT_QUEUED = False       # skip evicting blocks of sessions with a queued request (hurt)
+FCFS = False                 # admit in arrival order
+TURN_BOOST_TOKENS = 400# queue credit per earlier turn of the session
+URGENT_MS = 1e18            # requests waiting longer than this go first, oldest first
+TTFT_MS = 2000.0             # goodput deadline for the first token
+WORK_CAP_TOKENS = 1 << 30      # long prompts all rank as this much work
+EARLY_AGING_TOKENS_PER_MS = 0.7  # aging while the deadline can still be met
+AGING_TOKENS_PER_MS = 0.7    # each ms waited counts as this many uncached tokens less
+
+
+class Policy(Base):
+    def __init__(self, capacity_blocks, block_size, **params):
+        super().__init__(capacity_blocks, block_size)
+        self.heap = []
+        self.idle = {}
+        self.seq = 0
+        self.sess_reqs = defaultdict(set)     # session -> requests seen computing blocks
+        self.sess_cached = defaultdict(int)   # session -> cached prompt blocks
+        self.bsess = {}                       # block id -> session (prompt blocks)
+        self.waiting_sessions = set()         # sessions with a request in the queue
+        self.last_idle = {}                   # session -> last time one of its blocks went idle
+        self.gaps = []
+
+    # ---- cache ----
+    def _key(self, b):
+        if b.is_output:
+            return -1e18
+        t = b.idle_since if b.idle_since is not None else 0.0
+        if b.hits > 0 or (b.session is not None and len(self.sess_reqs[b.session]) > 1):
+            t += SESSION_BONUS_MS
+        return t
+
+    def on_cached(self, block, now):
+        if block.session is not None:
+            self.sess_reqs[block.session].add(block.request)
+            if not block.is_output:
+                self.sess_cached[block.session] += 1
+                self.bsess[block.id] = block.session
+
+    def on_idle(self, block, now):
+        self.seq += 1
+        if block.session is not None:
+            self.last_idle[block.session] = now
+        self.idle[block.id] = block.stamp
+        heapq.heappush(self.heap, (self._key(block), self.seq, block.id, block.stamp))
+
+    def on_hit(self, block, now, was_idle):
+        self.idle.pop(block.id, None)
+
+    def on_evicted(self, block, now):
+        self.idle.pop(block.id, None)
+        s = self.bsess.pop(block.id, None)
+        if s is not None:
+            self.sess_cached[s] -= 1
+
+    def select_victims(self, n, now):
+        victims, heap, idle = [], self.heap, self.idle
+        protect, bsess, deferred = self.waiting_sessions, self.bsess, []
+        while heap and len(victims) < n:
+            entry = heapq.heappop(heap)
+            bid, stamp = entry[2], entry[3]
+            if idle.get(bid) != stamp:
+                continue
+            if bsess.get(bid) in protect:
+                deferred.append(entry)   # its session is queued: about to be reused
+                continue
+            del idle[bid]
+            victims.append(bid)
+        for entry in deferred:
+            if len(victims) < n:
+                del idle[entry[2]]
+                victims.append(entry[2])
+            else:
+                heapq.heappush(heap, entry)
+        return victims
+
+    # ---- queue ----
+    def order(self, waiting, running, now):
+        bs = self.block_size
+        keys = []
+        if PROTECT_QUEUED:
+            self.waiting_sessions = {w.session for w in waiting if w.session is not None}
+        for w in waiting:
+            if w.session in self.last_idle and w.request not in self.sess_reqs[w.session]:
+                self.gaps.append(w.first_seen - self.last_idle[w.session])
+        if FCFS:
+            for w in waiting:
+                if w.session is not None:
+                    self.sess_reqs[w.session].add(w.request)
+            return list(range(len(waiting)))
+        for i, w in enumerate(waiting):
+            if w.session is not None:
+                self.sess_reqs[w.session].add(w.request)
+            cached = 0
+            if w.session is not None:
+                cached = self.sess_cached.get(w.session, 0) * bs
+                cached += TURN_BOOST_TOKENS * min(len(self.sess_reqs[w.session]), 30)
+            work = min(max(w.prompt_tokens - w.computed_tokens - cached, 0), WORK_CAP_TOKENS)
+            waited = now - w.first_seen
+            if w.preempted or waited > URGENT_MS:
+                keys.append((0, w.first_seen, i))   # near the TTFT deadline: oldest first
+            else:
+                credit = (EARLY_AGING_TOKENS_PER_MS * min(waited, TTFT_MS)
+                          + AGING_TOKENS_PER_MS * max(waited - TTFT_MS, 0.0))
+                keys.append((1, work - credit, i))
+        keys.sort()
+        return [k[2] for k in keys]
+
+    def stats(self):
+        g = sorted(self.gaps)
+        q = [round(g[int(p * (len(g) - 1))]) for p in (0.1, 0.5, 0.9)] if g else []
+        return {"sessions": len(self.sess_reqs), "turn_gaps": len(g), "gap_p10_p50_p90_ms": q,
+                "multi_turn": sum(1 for v in self.sess_reqs.values() if len(v) > 1)}

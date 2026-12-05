@@ -74,13 +74,15 @@ grep -i -E "GPU KV cache size" "$OUT/vllm.log" | cut -c1-200 | tail -1
 python gpu/smoke_client.py --url http://127.0.0.1:$PORT/v1/completions --model qwen3-32b-fp8 > "$OUT/warmup.jsonl" 2>&1
 curl -s -X POST http://127.0.0.1:$PORT/reset_prefix_cache > /dev/null 2>&1
 NOW=$(date +%s)
-BUDGET=$((LIMIT_S - (NOW - JOB_T0) - 60))
+BUDGET=$((LIMIT_S - (NOW - JOB_T0) - 75))
 echo "[job] $(date +%T) replay budget ${BUDGET}s"
 python gpu/replay_client.py --url http://127.0.0.1:$PORT/v1/completions --trace "traces/$TRACE" --model qwen3-32b-fp8 --out "$OUT/requests.jsonl" \
   --speedup "$SPEEDUP" --window-s "$WINDOW_S" --max-s "$BUDGET" &
 CLIENT=$!
-( sleep "$BUDGET"; kill -INT $CLIENT 2>/dev/null ) &
+# Stop the client at the budget even if requests are still in flight, then give
+# the server a moment to write its logs before the job's time limit.
+( sleep "$BUDGET"; kill -INT $CLIENT 2>/dev/null; sleep 8; kill -9 $CLIENT 2>/dev/null ) &
 wait $CLIENT
-kill -INT $SERVER 2>/dev/null; sleep 6; kill -9 $SERVER 2>/dev/null
+kill -INT $SERVER 2>/dev/null; sleep 10; kill -9 $SERVER 2>/dev/null
 echo "[job] requests: $(wc -l < "$OUT/requests.jsonl" 2>/dev/null)  passes: $(wc -l < "$OUT/steplog.jsonl")"
 echo "[job] $(date +%T) done"

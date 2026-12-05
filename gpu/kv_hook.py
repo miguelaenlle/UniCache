@@ -19,6 +19,7 @@ is built (gpu/steplog.py does this when KVSIM_POLICY_ARGS is set).
 """
 from __future__ import annotations
 
+import os
 import time
 
 from kvpolicy.api import Block
@@ -32,7 +33,16 @@ class PoolHook:
         self.blocks: dict[int, Block] = {}
         self.t0 = time.perf_counter()
         self.select_calls = self.evictions = self.invalid = self.fallbacks = 0
+        self.seen_requests: dict[str, bool] = {}  # request id -> did it carry a session
         self.policy_seconds = 0.0
+        # Optional event log (env KVSIM_EVENT_LOG=path), same columns as the simulator's
+        # (kvpolicy/entry.py), to compare what a policy is told on the two sides:
+        #   kind  ms  block  hash  depth  is_output  request  session  extra
+        #   kind: C cached, H hit (extra: 1 if the block was idle), I idle, E evicted,
+        #         S select_victims (block = how many were asked for, extra = how many valid)
+        self.events = None
+        if os.environ.get("KVSIM_EVENT_LOG"):
+            self.events = open(os.environ["KVSIM_EVENT_LOG"], "w", buffering=1 << 20)
 
         self._cache_full_blocks = pool.cache_full_blocks
         self._touch = pool.touch
@@ -48,6 +58,10 @@ class PoolHook:
     def now(self) -> float:
         return (time.perf_counter() - self.t0) * 1000.0
 
+    def _log(self, kind, block, now, extra="") -> None:
+        self.events.write(f"{kind}\t{now:.1f}\t{block.id}\t{block.hash}\t{block.depth}\t{int(block.is_output)}"
+                          f"\t{block.request}\t{block.session}\t{extra}\n")
+
     # -- a block becomes reusable --------------------------------------------
     def cache_full_blocks(self, request, blocks, num_cached_blocks, num_full_blocks, block_size,
                           kv_cache_group_id, block_mask=None):
@@ -56,14 +70,19 @@ class PoolHook:
         t0 = time.perf_counter()
         now = self.now()
         prompt_tokens = request.num_prompt_tokens
+        session = session_of(request.request_id) or getattr(request, "session_id", None)
+        if request.request_id not in self.seen_requests:
+            self.seen_requests[request.request_id] = session is not None
         for depth in range(num_cached_blocks, num_full_blocks):
             raw = blocks[depth]
             key = raw.block_hash
             if raw.is_null or key is None or raw.block_id in self.blocks:
                 continue
             block = Block(raw.block_id, int.from_bytes(bytes(key)[:8], "little"), depth,
-                          depth * block_size >= prompt_tokens, request.request_id, None, now)
+                          depth * block_size >= prompt_tokens, request.request_id, session, now)
             self.blocks[raw.block_id] = block
+            if self.events:
+                self._log("C", block, now)
             self.policy.on_cached(block, now)
         self.policy_seconds += time.perf_counter() - t0
 
@@ -79,6 +98,8 @@ class PoolHook:
                 continue
             block.idle = False
             block.hits += 1
+            if self.events:
+                self._log("H", block, now, int(was_idle))
             self.policy.on_hit(block, now, was_idle)
         self.policy_seconds += time.perf_counter() - t0
 
@@ -97,6 +118,8 @@ class PoolHook:
             block.idle = True
             block.idle_since = now
             block.stamp += 1
+            if self.events:
+                self._log("I", block, now)
             self.policy.on_idle(block, now)
         self.policy_seconds += time.perf_counter() - t0
 
@@ -123,6 +146,8 @@ class PoolHook:
                 seen.add(bid)
                 chosen.append(raw)
             self.fallbacks += needed - len(chosen)
+            if self.events:
+                self.events.write(f"S\t{self.now():.1f}\t{needed}\t0\t0\t0\t\t\t{len(chosen)}\n")
             self.policy_seconds += time.perf_counter() - t0
             # Move the chosen blocks to the front so the allocation takes them.
             for raw in chosen:
@@ -137,13 +162,32 @@ class PoolHook:
             self.evictions += 1
             block = self.blocks.pop(raw.block_id, None)
             if block is not None:
+                if self.events:
+                    self._log("E", block, self.now())
                 self.policy.on_evicted(block, self.now())
         return evicted
 
     def stats(self) -> dict:
+        if self.events:
+            self.events.flush()
         return {"select_calls": self.select_calls, "evictions": self.evictions,
                 "invalid_victims": self.invalid, "lru_fallbacks": self.fallbacks,
-                "policy_seconds": round(self.policy_seconds, 4), "policy": self.policy.stats()}
+                "policy_seconds": round(self.policy_seconds, 4), "policy": self.policy.stats(),
+                "requests_seen": len(self.seen_requests),
+                "requests_with_session": sum(self.seen_requests.values()),
+                "sample_request_ids": list(self.seen_requests)[-3:]}
+
+
+def session_of(request_id: str):
+    """The replay client sends `X-Request-Id: <session>~<turn>~<nonce>` and vLLM wraps it
+    (for example `cmpl-<header>-0`); recover the session, or None for other requests."""
+    if "~" not in request_id:
+        return None
+    head = request_id.split("~", 1)[0]
+    for prefix in ("cmpl-", "chatcmpl-"):
+        if head.startswith(prefix):
+            head = head[len(prefix):]
+    return head or None
 
 
 def install(scheduler, args: dict) -> PoolHook:

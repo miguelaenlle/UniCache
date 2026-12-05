@@ -20,6 +20,7 @@ POLICIES = ["none", "lru", "fifo", "lfu", "lecar", "output_first", "task_aware",
 
 
 SPEEDUP = 1.0
+TIMING = None
 
 
 def run(trace, policy, blocks, out, extra=()):
@@ -27,6 +28,8 @@ def run(trace, policy, blocks, out, extra=()):
         return json.loads((out / "summary.json").read_text())
     cmd = [str(PY), str(ROOT / "scripts/run_replay.py"), "--trace", str(trace), "--policy", policy,
            "--blocks", str(blocks), "--speedup", str(SPEEDUP), "--out", str(out), *extra]
+    if TIMING:
+        cmd += ["--timing-model", str(TIMING)]
     proc = subprocess.run(cmd, capture_output=True, text=True)
     if proc.returncode != 0:
         raise RuntimeError(f"{trace.name} {policy} {blocks}: {proc.stderr[-1500:]}")
@@ -68,18 +71,22 @@ def main():
     ap.add_argument("--jobs", type=int, default=3)
     ap.add_argument("--speedup", type=float, default=1.0)
     ap.add_argument("--tag", default="stage1")
+    ap.add_argument("--timing-model", type=Path, help="fitted timing model; omit for untuned")
+    ap.add_argument("--blocks", nargs="+", type=int, help="cache sizes in blocks (overrides --fractions)")
     ap.add_argument("--runs", type=Path, default=None)
     ap.add_argument("--out", type=Path, default=ROOT / "results")
     args = ap.parse_args()
-    global SPEEDUP
+    global SPEEDUP, TIMING
     SPEEDUP = args.speedup
+    TIMING = args.timing_model.resolve() if args.timing_model else None
     args.runs = args.runs or ROOT / "runs" / args.tag
-    cells = [(t.resolve(), round(FULL * f)) for t in args.traces for f in args.fractions]
+    sizes = args.blocks or [round(FULL * f) for f in args.fractions]
+    cells = [(t.resolve(), b) for t in args.traces for b in sizes]
     with ThreadPoolExecutor(args.jobs) as pool:
         results = list(pool.map(lambda c: cell(c[0], c[1], args.runs), cells))
     rows = [r for group in results for r in group]
     args.out.mkdir(parents=True, exist_ok=True)
-    fields = ["trace", "speedup", "blocks", "policy", "requests", "prompt_tokens", "hit_ratio_pct",
+    fields = ["trace", "speedup", "blocks", "policy", "timing", "requests", "prompt_tokens", "goodput_pct", "hit_ratio_pct",
               "recomputed_after_eviction_pct", "ttft_mean_ms", "ttft_p50_ms", "ttft_p90_ms",
               "wall_s", "peak_rss_gb", "lru_matches_native", "native_wall_s"]
     with open(args.out / f"{args.tag}.csv", "w", newline="") as f:

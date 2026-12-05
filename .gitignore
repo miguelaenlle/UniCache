@@ -9,3 +9,15 @@ __pycache__/
 # Only the frozen timing model is kept; scripts/fit_timing.sh rebuilds the others.
 /models/*
 !/models/gh200-qwen3-32b-fp8-v4.json
+# Second simulator build with the scheduling hook: a copy of aisim/ plus aisim-sched-hook.patch.
+/aisim-sched/
+# Traces derived from third-party datasets (PrefixCache2026 FreeInference and Chutes, Qwen-Bailian, Mooncake) are
+# not kept here: download the sources and rebuild them with scripts/convert_prefixcache.py,
+# scripts/convert_text_window.py, scripts/convert_public_trace.py and scripts/make_online_windows.py.
+/traces/raw/
+/traces/online/
+/traces/fi*.jsonl
+/traces/ch*.jsonl
+/traces/bc.*.jsonl
+/traces/bt.*.jsonl
+/traces/mt.*.jsonl

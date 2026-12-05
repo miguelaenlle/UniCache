@@ -51,6 +51,9 @@ async def send(session, url, model, row, turn, t_zero, out):
     first = last = None
     chunks, cached, status = 0, None, "completed"
     try:
+        # vLLM names the request "cmpl-<request_id>-..."; gpu/kv_hook.py reads the session back
+        # from it. (The X-Request-Id header is ignored unless the server enables it.)
+        body["request_id"] = f"{row.get('session_id') or 'none'}~{turn}~{random.getrandbits(32):08x}"
         async with session.post(url, json=body) as resp:
             resp.raise_for_status()
             async for raw in resp.content:

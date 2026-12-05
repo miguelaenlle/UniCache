@@ -1,0 +1,563 @@
+{
+ "written_at": "2026-12-03 21:01:15",
+ "timing_model": "models/gh200-qwen3-32b-fp8-v4.json",
+ "timing_model_sha256": "e45a4bd152ab09bd1ed24147b2c47d5deffa71a2a3ba949b3fbc8be615cb89aa",
+ "load_rule": "arrival multiplier where LRU is closest to 50% goodput on the tune window (tuned simulator); the same multiplier is used on the held-out window",
+ "cells": {
+  "unicache-t1.heldout.w240.jsonl x0.45 b12999": {
+   "lru": {
+    "goodput_pct": 87.21,
+    "gain_over_lru_pp": 0.0,
+    "hit_ratio_pct": 72.337,
+    "ttft_mean_ms": 195.85
+   },
+   "fifo": {
+    "goodput_pct": 80.229,
+    "gain_over_lru_pp": -6.981,
+    "hit_ratio_pct": 64.757,
+    "ttft_mean_ms": 270.25
+   },
+   "lfu": {
+    "goodput_pct": 67.706,
+    "gain_over_lru_pp": -19.504,
+    "hit_ratio_pct": 42.486,
+    "ttft_mean_ms": 386.71
+   },
+   "lecar": {
+    "goodput_pct": 87.138,
+    "gain_over_lru_pp": -0.072,
+    "hit_ratio_pct": 72.685,
+    "ttft_mean_ms": 201.45
+   },
+   "output_first": {
+    "goodput_pct": 87.522,
+    "gain_over_lru_pp": 0.312,
+    "hit_ratio_pct": 73.136,
+    "ttft_mean_ms": 195.31
+   },
+   "task_aware": {
+    "goodput_pct": 88.756,
+    "gain_over_lru_pp": 1.546,
+    "hit_ratio_pct": 73.201,
+    "ttft_mean_ms": 188.09
+   },
+   "opt": {
+    "goodput_pct": 99.026,
+    "gain_over_lru_pp": 11.816,
+    "hit_ratio_pct": 87.593,
+    "ttft_mean_ms": 107.76
+   }
+  },
+  "unicache-t2.heldout.w420.jsonl x1.075 b12999": {
+   "lru": {
+    "goodput_pct": 59.532,
+    "gain_over_lru_pp": 0.0,
+    "hit_ratio_pct": 77.682,
+    "ttft_mean_ms": 2709.72
+   },
+   "fifo": {
+    "goodput_pct": 57.893,
+    "gain_over_lru_pp": -1.639,
+    "hit_ratio_pct": 70.42,
+    "ttft_mean_ms": 3823.07
+   },
+   "lfu": {
+    "goodput_pct": 62.087,
+    "gain_over_lru_pp": 2.555,
+    "hit_ratio_pct": 75.723,
+    "ttft_mean_ms": 2383.7
+   },
+   "lecar": {
+    "goodput_pct": 61.123,
+    "gain_over_lru_pp": 1.591,
+    "hit_ratio_pct": 78.297,
+    "ttft_mean_ms": 2496.74
+   },
+   "output_first": {
+    "goodput_pct": 61.581,
+    "gain_over_lru_pp": 2.049,
+    "hit_ratio_pct": 79.384,
+    "ttft_mean_ms": 2291.35
+   },
+   "task_aware": {
+    "goodput_pct": 61.798,
+    "gain_over_lru_pp": 2.266,
+    "hit_ratio_pct": 79.927,
+    "ttft_mean_ms": 2284.06
+   },
+   "opt": {
+    "goodput_pct": 70.427,
+    "gain_over_lru_pp": 10.895,
+    "hit_ratio_pct": 84.266,
+    "ttft_mean_ms": 1529.28
+   }
+  },
+  "unicache-t3.heldout.w420.jsonl x1.365 b12999": {
+   "lru": {
+    "goodput_pct": 33.918,
+    "gain_over_lru_pp": 0.0,
+    "hit_ratio_pct": 25.47,
+    "ttft_mean_ms": 5222.94
+   },
+   "fifo": {
+    "goodput_pct": 32.749,
+    "gain_over_lru_pp": -1.169,
+    "hit_ratio_pct": 22.874,
+    "ttft_mean_ms": 5479.96
+   },
+   "lfu": {
+    "goodput_pct": 34.503,
+    "gain_over_lru_pp": 0.585,
+    "hit_ratio_pct": 26.461,
+    "ttft_mean_ms": 5133.01
+   },
+   "lecar": {
+    "goodput_pct": 34.162,
+    "gain_over_lru_pp": 0.244,
+    "hit_ratio_pct": 25.558,
+    "ttft_mean_ms": 5201.68
+   },
+   "output_first": {
+    "goodput_pct": 36.988,
+    "gain_over_lru_pp": 3.07,
+    "hit_ratio_pct": 30.447,
+    "ttft_mean_ms": 4434.56
+   },
+   "task_aware": {
+    "goodput_pct": 37.232,
+    "gain_over_lru_pp": 3.314,
+    "hit_ratio_pct": 30.925,
+    "ttft_mean_ms": 4434.43
+   },
+   "opt": {
+    "goodput_pct": 49.025,
+    "gain_over_lru_pp": 15.107,
+    "hit_ratio_pct": 43.495,
+    "ttft_mean_ms": 3132.5
+   }
+  }
+ },
+ "knee_load_agent_runs": {
+  "written_at": "2026-12-03 21:31:31",
+  "note": "agent policies replayed at loads where a GPU LRU run already exists; timing v4",
+  "t3 tune x1.25": {
+   "lru_goodput_pct": 76.326,
+   "agent_goodput_pct": 78.045,
+   "gain_pp": 1.72,
+   "agent_hit_ratio_pct": 29.825,
+   "lru_hit_ratio_pct": 25.483
+  },
+  "t2 tune x1": {
+   "lru_goodput_pct": 71.192,
+   "agent_goodput_pct": 74.459,
+   "gain_pp": 3.27,
+   "agent_hit_ratio_pct": 81.658,
+   "lru_hit_ratio_pct": 78.2
+  }
+ },
+ "paired_jobs_tune_windows": {
+  "written": "2026-12-03 22:04, before any paired GPU job finished",
+  "timing_model": "v4",
+  "blocks": 12999,
+  "scope": "all requests in the window",
+  "t2_x1.075": {
+   "lru": {
+    "goodput": 54.9,
+    "hit": 78.3
+   },
+   "agent_t2_single_a": {
+    "goodput": 59.9,
+    "hit": 81.8
+   },
+   "lfu": {
+    "goodput": 59.5,
+    "hit": 76.2
+   }
+  },
+  "t3_x1.365": {
+   "lru": {
+    "goodput": 47.2,
+    "hit": 25.2
+   },
+   "agent_t3_single_a": {
+    "goodput": 54.6,
+    "hit": 29.9
+   }
+  },
+  "t1_x0.45": {
+   "lru": {
+    "goodput": 51.2,
+    "hit": 53.2
+   },
+   "agent_t1_single_a": {
+    "goodput": 62.5,
+    "hit": 60.6
+   }
+  }
+ },
+ "paired_job_t2_8000_blocks_x0.9": {
+  "written": "2026-12-03 22:30, before the GPU job was submitted",
+  "timing_model": "v4",
+  "blocks": 8000,
+  "scope": "all requests in the tune window",
+  "lru": {
+   "goodput": 74.5,
+   "hit": 68.5,
+   "ttft_mean_ms": 1828
+  },
+  "agent_t2_multi_a": {
+   "goodput": 91.8,
+   "hit": 76.7,
+   "ttft_mean_ms": 513
+  },
+  "lfu": {
+   "goodput": 89.1,
+   "hit": 63.9,
+   "ttft_mean_ms": 671
+  },
+  "task_aware": {
+   "goodput": 88.8,
+   "hit": 74.4,
+   "ttft_mean_ms": 785
+  },
+  "opt": {
+   "goodput": 95.4,
+   "hit": 81.9,
+   "ttft_mean_ms": 379
+  }
+ },
+ "after_reject_fix": {
+  "written_at": "2026-12-04 00:08",
+  "note": "Simulator now drops requests vLLM rejects (prompt + output > 32,768 tokens). All-request numbers from results/gain-sweep.csv; the stage-3 table recomputes them over common requests. Written while job 3722403 was running and before any of its results were pulled; the other three jobs had not been submitted.",
+  "job_3722403_t2_tune_x0.9_8000_blocks": {
+   "lru": {
+    "goodput_pct": 90.05,
+    "hit_ratio_pct": 72.89,
+    "e2e_mean_ms": 3519.4,
+    "goodput_gain_pp": 0.0,
+    "hit_gain_pp": 0.0,
+    "e2e_change_pct": 0.0
+   },
+   "agent_multi": {
+    "goodput_pct": 97.09,
+    "hit_ratio_pct": 79.63,
+    "e2e_mean_ms": 2908.6,
+    "goodput_gain_pp": 7.0,
+    "hit_gain_pp": 6.7,
+    "e2e_change_pct": -17.4
+   },
+   "lfu": {
+    "goodput_pct": 95.94,
+    "hit_ratio_pct": 64.31,
+    "e2e_mean_ms": 3125.6,
+    "goodput_gain_pp": 5.9,
+    "hit_gain_pp": -8.6,
+    "e2e_change_pct": -11.2
+   }
+  },
+  "t2_heldout_x1.0_8000_blocks": {
+   "lru": {
+    "goodput_pct": 61.7,
+    "hit_ratio_pct": 69.53,
+    "e2e_mean_ms": 5346.7,
+    "goodput_gain_pp": 0.0,
+    "hit_gain_pp": 0.0,
+    "e2e_change_pct": 0.0
+   },
+   "agent_multi": {
+    "goodput_pct": 79.34,
+    "hit_ratio_pct": 77.53,
+    "e2e_mean_ms": 3859.9,
+    "goodput_gain_pp": 17.6,
+    "hit_gain_pp": 8.0,
+    "e2e_change_pct": -27.8
+   },
+   "lfu": {
+    "goodput_pct": 73.2,
+    "hit_ratio_pct": 61.79,
+    "e2e_mean_ms": 4244.9,
+    "goodput_gain_pp": 11.5,
+    "hit_gain_pp": -7.7,
+    "e2e_change_pct": -20.6
+   }
+  },
+  "t3_tune_x1.365_13000_blocks": {
+   "lru": {
+    "goodput_pct": 63.69,
+    "hit_ratio_pct": 25.98,
+    "e2e_mean_ms": 7813.6,
+    "goodput_gain_pp": 0.0,
+    "hit_gain_pp": 0.0,
+    "e2e_change_pct": 0.0
+   },
+   "agent_single": {
+    "goodput_pct": 68.65,
+    "hit_ratio_pct": 30.57,
+    "e2e_mean_ms": 7334.3,
+    "goodput_gain_pp": 5.0,
+    "hit_gain_pp": 4.6,
+    "e2e_change_pct": -6.1
+   }
+  },
+  "t1_tune_x0.5_13000_blocks": {
+   "lru": {
+    "goodput_pct": 54.33,
+    "hit_ratio_pct": 61.88,
+    "e2e_mean_ms": 3391.0,
+    "goodput_gain_pp": 0.0,
+    "hit_gain_pp": 0.0,
+    "e2e_change_pct": 0.0
+   },
+   "agent_single": {
+    "goodput_pct": 64.7,
+    "hit_ratio_pct": 64.79,
+    "e2e_mean_ms": 2817.6,
+    "goodput_gain_pp": 10.4,
+    "hit_gain_pp": 2.9,
+    "e2e_change_pct": -16.9
+   }
+  }
+ },
+ "round_b_agents": {
+  "written_at": "2026-12-04 00:22",
+  "note": "Round-b single agents, written on the fixed simulator. Recorded before either GPU job was submitted. All-request numbers.",
+  "t2_heldout_x1.0_8000_blocks": {
+   "lru": {
+    "goodput_pct": 61.7,
+    "goodput_gain_pp": 0.0,
+    "hit_gain_pp": 0.0,
+    "e2e_change_pct": 0.0
+   },
+   "agent_multi": {
+    "goodput_pct": 79.34,
+    "goodput_gain_pp": 17.6,
+    "hit_gain_pp": 8.0,
+    "e2e_change_pct": -27.8
+   },
+   "agent_single_b": {
+    "goodput_pct": 77.78,
+    "goodput_gain_pp": 16.1,
+    "hit_gain_pp": 8.3,
+    "e2e_change_pct": -26.2
+   },
+   "lfu": {
+    "goodput_pct": 73.2,
+    "goodput_gain_pp": 11.5,
+    "hit_gain_pp": -7.7,
+    "e2e_change_pct": -20.6
+   }
+  },
+  "t1_tune_x0.5_13000_blocks": {
+   "lru": {
+    "goodput_pct": 54.33,
+    "goodput_gain_pp": 0.0,
+    "hit_gain_pp": 0.0,
+    "e2e_change_pct": 0.0
+   },
+   "agent_single_b": {
+    "goodput_pct": 68.24,
+    "goodput_gain_pp": 13.9,
+    "hit_gain_pp": 3.3,
+    "e2e_change_pct": -25.7
+   }
+  }
+ },
+ "t1_heldout_x0.6_13000_blocks": {
+  "written_at": "2026-12-04 02:28",
+  "note": "recorded when the job was queued; all-request numbers",
+  "lru": {
+   "goodput_pct": 55.13,
+   "goodput_gain_pp": 0.0,
+   "hit_gain_pp": 0.0,
+   "e2e_change_pct": 0.0
+  },
+  "agent_single_b": {
+   "goodput_pct": 65.19,
+   "goodput_gain_pp": 10.1,
+   "hit_gain_pp": 5.0,
+   "e2e_change_pct": -31.6
+  }
+ },
+ "t1_heldout_x0.6_13000_blocks_22min_job": {
+  "written": "2026-12-04 06:20, before job 3723909 ran",
+  "note": "A full T#1 replay at 0.6x lasts 77 min; the job replays about the first 500-600 s per run. Simulator gain of agent_t1_single_b over LRU, over requests finished by the cut in both runs.",
+  "cut_500s": {
+   "requests": 4780,
+   "lru_goodput": 66.9,
+   "lru_hit": 58.7,
+   "goodput_gain_pp": 13.4,
+   "hit_gain_pp": 7.1,
+   "mean_latency_change_pct": -22.8
+  },
+  "cut_600s": {
+   "requests": 5860,
+   "lru_goodput": 59.4,
+   "lru_hit": 57.3,
+   "goodput_gain_pp": 13.4,
+   "hit_gain_pp": 6.2,
+   "mean_latency_change_pct": -22.5
+  },
+  "full_replay": {
+   "requests": 11188,
+   "lru_goodput": 55.1,
+   "goodput_gain_pp": 10.1,
+   "hit_gain_pp": 5.0,
+   "mean_latency_change_pct": -31.6
+  },
+  "timing_v6p3_written_06:27_while_job_3723909_was_running": {
+   "note": "v6p3 = v4 plus 3 ms per 1,000 prefill tokens, tuned on the earlier GPU jobs; this job is its first out-of-sample test",
+   "cut_500s": {
+    "lru_goodput": 62.6,
+    "lru_ttft_ms": 1662,
+    "goodput_gain_pp": 12.8,
+    "hit_gain_pp": 7.4,
+    "mean_latency_change_pct": -25.1
+   },
+   "cut_550s": {
+    "lru_goodput": 58.7,
+    "lru_ttft_ms": 1573,
+    "goodput_gain_pp": 13.7,
+    "hit_gain_pp": 7.1,
+    "mean_latency_change_pct": -25.6
+   },
+   "cut_600s": {
+    "lru_goodput": 54.1,
+    "lru_ttft_ms": 1540,
+    "goodput_gain_pp": 14.0,
+    "hit_gain_pp": 7.1,
+    "mean_latency_change_pct": -25.8
+   }
+  },
+  "timing_v4_levels": {
+   "cut_500s": {
+    "lru_goodput": 66.9,
+    "lru_ttft_ms": 1390
+   },
+   "cut_550s": {
+    "lru_goodput": 64.0,
+    "lru_ttft_ms": 1296
+   },
+   "cut_600s": {
+    "lru_goodput": 59.4,
+    "lru_ttft_ms": 1267
+   }
+  }
+ },
+ "t1_heldout_x0.6_13000_blocks_task_aware_22min_job": {
+  "written": "2026-12-04 06:29, before the job was submitted",
+  "note": "best hand-written policy on the cut T#1 held-out replay; simulator gain over LRU over requests finished by the cut in both runs",
+  "v4": {
+   "cut_500s": {
+    "goodput_gain_pp": 6.4,
+    "hit_gain_pp": 4.7,
+    "mean_latency_change_pct": -13.7
+   },
+   "cut_600s": {
+    "goodput_gain_pp": 6.5,
+    "hit_gain_pp": 3.2,
+    "mean_latency_change_pct": -11.9
+   }
+  },
+  "v6p3": {
+   "cut_500s": {
+    "goodput_gain_pp": 7.9,
+    "hit_gain_pp": 4.2,
+    "mean_latency_change_pct": -14.7
+   },
+   "cut_600s": {
+    "goodput_gain_pp": 7.7,
+    "hit_gain_pp": 3.3,
+    "mean_latency_change_pct": -13.1
+   }
+  },
+  "other_hand_written_v4_cut_550s": {
+   "lfu": -1.6,
+   "output_first": 3.5
+  }
+ },
+ "t1_tune_x0.5_13000_blocks_22min_job": {
+  "written": "2026-12-04 06:30, before the job was submitted",
+  "note": "agent_t1_single_b against LRU on the cut T#1 tune replay; simulator gain over requests finished by the cut in both runs",
+  "v4": {
+   "cut_500s": {
+    "lru_goodput": 74.1,
+    "goodput_gain_pp": 21.5,
+    "hit_gain_pp": 9.1,
+    "mean_latency_change_pct": -35.2
+   },
+   "cut_550s": {
+    "lru_goodput": 69.0,
+    "goodput_gain_pp": 24.0,
+    "hit_gain_pp": 9.1,
+    "mean_latency_change_pct": -36.4
+   },
+   "cut_600s": {
+    "lru_goodput": 64.5,
+    "goodput_gain_pp": 23.5,
+    "hit_gain_pp": 8.5,
+    "mean_latency_change_pct": -35.5
+   }
+  },
+  "v6p3": {
+   "cut_500s": {
+    "lru_goodput": 73.2,
+    "goodput_gain_pp": 20.1,
+    "hit_gain_pp": 9.1,
+    "mean_latency_change_pct": -34.8
+   },
+   "cut_550s": {
+    "lru_goodput": 67.5,
+    "goodput_gain_pp": 20.2,
+    "hit_gain_pp": 9.4,
+    "mean_latency_change_pct": -35.9
+   },
+   "cut_600s": {
+    "lru_goodput": 63.3,
+    "goodput_gain_pp": 19.6,
+    "hit_gain_pp": 8.6,
+    "mean_latency_change_pct": -35.0
+   }
+  }
+ },
+ "t1_heldout_x0.6_13000_blocks_agent_vs_task_aware_one_job": {
+  "written": "2026-12-04 08:07, before the job",
+  "what": "agent_t1_single_b minus task_aware, same job, first ~550 s, simulator v4 by arrival rate",
+  "sim": {
+   "0.576": {
+    "n": 5579,
+    "goodput_pp": 5.2,
+    "hit_pp": 2.6,
+    "latency_pct": -9.5
+   },
+   "0.594": {
+    "n": 5579,
+    "goodput_pp": 8.4,
+    "hit_pp": 2.5,
+    "latency_pct": -13.0
+   },
+   "0.6": {
+    "n": 5579,
+    "goodput_pp": 7.0,
+    "hit_pp": 2.8,
+    "latency_pct": -11.8
+   }
+  },
+  "gpu_cross_job_estimate": "goodput +2.6 pp level against level, +5.5 pp each over its own LRU; hit ratio +2.1 to +2.2 pp",
+  "gpu_result_job_3724174": {
+   "n": 4827,
+   "goodput_pp": 3.7,
+   "hit_pp": 1.7,
+   "latency_pct": -5.1,
+   "sim_same_requests_nominal": {
+    "goodput_pp": 7.1,
+    "hit_pp": 2.5,
+    "latency_pct": -10.6
+   },
+   "sim_rate_matched_minus2pct": {
+    "goodput_pp": 4.7,
+    "hit_pp": 2.2,
+    "latency_pct": -8.8
+   }
+  }
+ }
+}

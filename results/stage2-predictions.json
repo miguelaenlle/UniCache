@@ -39,6 +39,26 @@
    "ttft_p90_ms": 418.41,
    "itl_mean_ms": 18.247,
    "goodput_pct": 94.99
+  },
+  "unicache-t3.train.w420-x1.25": {
+   "requests": 2036,
+   "hit_ratio_pct": 25.483,
+   "ttft_mean_ms": 1906.26,
+   "ttft_p50_ms": 151.87,
+   "ttft_p90_ms": 8757.76,
+   "itl_mean_ms": 19.623,
+   "goodput_pct": 76.326,
+   "written_at": "2026-12-03 20:56:25"
+  },
+  "unicache-t3.train.w420-x1.5": {
+   "requests": 2036,
+   "hit_ratio_pct": 25.342,
+   "ttft_mean_ms": 10046.31,
+   "ttft_p50_ms": 7020.24,
+   "ttft_p90_ms": 23458.63,
+   "itl_mean_ms": 20.372,
+   "goodput_pct": 24.607,
+   "written_at": "2026-12-03 20:56:25"
   }
  }
 }

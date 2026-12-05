@@ -1,0 +1,390 @@
+diff --git a/crates/core/src/engine/mod.rs b/crates/core/src/engine/mod.rs
+index 60031c4..ce62380 100644
+--- a/crates/core/src/engine/mod.rs
++++ b/crates/core/src/engine/mod.rs
+@@ -33,6 +33,9 @@ pub use belady::KvEvictionPolicy;
+ pub use cache::evict_hook::{
+     EvictionHook, HookEvent, eviction_hook_stats, set_eviction_hook_factory,
+ };
++pub use scheduler::vllm::sched_hook::{
++    SchedulingHook, WaitingRequest, scheduling_hook_stats, set_scheduling_hook_factory,
++};
+ pub(crate) use common::hashing::{
+     XXH3_SEED, block_hashes, compute_block_hash_for_tokens, compute_next_sequence_hash,
+ };
+diff --git a/crates/core/src/engine/scheduler/vllm/core.rs b/crates/core/src/engine/scheduler/vllm/core.rs
+index 79f4693..58fb5bf 100644
+--- a/crates/core/src/engine/scheduler/vllm/core.rs
++++ b/crates/core/src/engine/scheduler/vllm/core.rs
+@@ -653,6 +653,10 @@ impl SchedulerState {
+ }
+ 
+ pub(crate) struct VllmCore {
++    /// kv-sim2real: external hook that orders the waiting queue, if installed.
++    sched_hook: Option<Box<dyn super::sched_hook::SchedulingHook>>,
++    /// kv-sim2real: requests the hook held back for the pass being formed.
++    sched_held: FxHashSet<Uuid>,
+     pub(super) args: MockEngineArgs,
+     dp_rank: u32,
+     pub(super) state: SchedulerState,
+@@ -944,6 +948,8 @@ impl VllmCore {
+             ));
+         }
+         Ok(Self {
++            sched_hook: super::sched_hook::build(),
++            sched_held: FxHashSet::default(),
+             kv_manager,
+             belady_oracle: None,
+             args,
+@@ -1959,6 +1965,73 @@ impl VllmCore {
+         Ok(result)
+     }
+ 
++    /// kv-sim2real: let the external hook order the waiting requests this
++    /// pass may admit. Requests that arrived after the pass was committed
++    /// keep their place behind them, as vLLM has not queued them yet.
++    fn apply_scheduling_hook(&mut self, now_ms: f64) {
++        self.sched_held.clear();
++        if self.sched_hook.is_none()
++            || self.native_host_offload.is_some()
++            || self.state.waiting_members.is_empty()
++        {
++            return;
++        }
++        let mut seen = FxHashSet::default();
++        let mut eligible = Vec::new();
++        let mut later = Vec::new();
++        for uuid in self.state.waiting.iter().copied() {
++            if !self.state.waiting_members.contains(&uuid) || !seen.insert(uuid) {
++                continue;
++            }
++            let Some(request) = self.state.requests.get(&uuid) else {
++                continue;
++            };
++            if request.admissible_from_pass > self.passes_executed {
++                later.push(uuid);
++            } else {
++                eligible.push(uuid);
++            }
++        }
++        if eligible.is_empty() {
++            return;
++        }
++        let view: Vec<super::sched_hook::WaitingRequest> = eligible
++            .iter()
++            .map(|uuid| {
++                let request = &self.state.requests[uuid];
++                super::sched_hook::WaitingRequest {
++                    request: uuid.as_u128(),
++                    session: request
++                        .sequence
++                        .lease
++                        .session_id
++                        .as_deref()
++                        .map(std::sync::Arc::from),
++                    prompt_tokens: request.sequence.num_input_tokens() as u32,
++                    computed_tokens: request.num_computed_tokens as u32,
++                    preempted: request.status == RequestStatus::Preempted,
++                }
++            })
++            .collect();
++        let running = self.state.running.len();
++        let hook = self.sched_hook.as_mut().expect("checked above");
++        let Some(order) = super::sched_hook::ask(hook.as_mut(), &view, running, now_ms) else {
++            return;
++        };
++        let mut queue: VecDeque<Uuid> = order.iter().map(|&i| eligible[i]).collect();
++        // Requests the hook left out keep their order behind the chosen ones and
++        // are not admitted in this pass.
++        let chosen: FxHashSet<Uuid> = queue.iter().copied().collect();
++        for uuid in eligible {
++            if !chosen.contains(&uuid) {
++                queue.push_back(uuid);
++                self.sched_held.insert(uuid);
++            }
++        }
++        queue.extend(later);
++        self.state.waiting = queue;
++    }
++
+     /// Commit one pass's scheduling, token emission and KV effects, and
+     /// return its model work. The pass waits for [`Self::resolve_pass`].
+     pub(crate) fn schedule_pass(
+@@ -2090,6 +2163,7 @@ impl VllmCore {
+         } else {
+             0
+         };
++        self.apply_scheduling_hook(now_ms);
+         let mut admit_queued_arrivals = false;
+         let mut stopped_at_queued_arrival = false;
+         while !preempted_any
+@@ -2136,6 +2210,13 @@ impl VllmCore {
+             }) else {
+                 break;
+             };
++            // kv-sim2real: a request the scheduling hook held back waits, unless the
++            // engine would otherwise have nothing to run.
++            if self.sched_held.contains(&uuid)
++                && (!self.state.running.is_empty() || !scheduled.is_empty())
++            {
++                break;
++            }
+             let request_reservation_before = self
+                 .native_host_offload
+                 .as_ref()
+diff --git a/crates/core/src/engine/scheduler/vllm/mod.rs b/crates/core/src/engine/scheduler/vllm/mod.rs
+index f8ad1e0..e528c9a 100644
+--- a/crates/core/src/engine/scheduler/vllm/mod.rs
++++ b/crates/core/src/engine/scheduler/vllm/mod.rs
+@@ -12,6 +12,7 @@ mod host_offload;
+ mod kvcr;
+ mod policy;
+ mod request;
++pub(crate) mod sched_hook;
+ 
+ pub(crate) use core::VllmCore;
+ 
+diff --git a/crates/core/src/engine/scheduler/vllm/sched_hook.rs b/crates/core/src/engine/scheduler/vllm/sched_hook.rs
+new file mode 100644
+index 0000000..585ff4c
+--- /dev/null
++++ b/crates/core/src/engine/scheduler/vllm/sched_hook.rs
+@@ -0,0 +1,99 @@
++// kv-sim2real fork addition (not part of upstream AISim).
++// SPDX-License-Identifier: Apache-2.0
++
++//! External hook that orders the vLLM waiting queue.
++//!
++//! Once per scheduling pass, before the admission loop, the scheduler shows
++//! the hook the waiting requests this pass may admit, in queue order, and the
++//! hook returns the order to try them in. Admission itself (KV space, token
++//! budget, head-of-line blocking) stays with the scheduler: the hook only
++//! ranks. With no hook installed nothing changes.
++//!
++//! The hook may also hold requests back: positions it leaves out of its
++//! answer are not admitted in this pass, as long as the engine has other work.
++
++use std::sync::atomic::{AtomicU64, Ordering};
++use std::sync::{Arc, Mutex};
++
++/// One waiting request, as the hook sees it.
++#[derive(Clone, Debug)]
++pub struct WaitingRequest {
++    /// Request id (the same value the eviction hook reports for its blocks).
++    pub request: u128,
++    /// Session attribution, if the request carries one.
++    pub session: Option<Arc<str>>,
++    /// Prompt length in tokens.
++    pub prompt_tokens: u32,
++    /// Tokens already computed (non-zero only for a preempted request).
++    pub computed_tokens: u32,
++    /// Whether the request was running before and lost its place.
++    pub preempted: bool,
++}
++
++/// Ranks waiting requests. `waiting` is in current queue order; return the
++/// positions of `waiting` in the order to admit them. Positions left out are
++/// held back for this pass. A position out of range or given twice makes the
++/// answer invalid: it is ignored and counted.
++pub trait SchedulingHook: Send {
++    fn order(&mut self, waiting: &[WaitingRequest], running: usize, now_ms: f64) -> Vec<usize>;
++}
++
++type Factory = Arc<dyn Fn() -> Box<dyn SchedulingHook> + Send + Sync>;
++
++static FACTORY: Mutex<Option<Factory>> = Mutex::new(None);
++static CALLS: AtomicU64 = AtomicU64::new(0);
++static REORDERED: AtomicU64 = AtomicU64::new(0);
++static INVALID: AtomicU64 = AtomicU64::new(0);
++static HELD: AtomicU64 = AtomicU64::new(0);
++
++/// Install (or clear) the hook every scheduler built afterwards will use.
++pub fn set_scheduling_hook_factory(factory: Option<Factory>) {
++    *FACTORY.lock().expect("scheduling hook factory lock") = factory;
++    for counter in [&CALLS, &REORDERED, &INVALID, &HELD] {
++        counter.store(0, Ordering::Relaxed);
++    }
++}
++
++/// `(order calls, calls that changed the order, invalid answers, requests held back summed over calls)`.
++pub fn scheduling_hook_stats() -> [u64; 4] {
++    [
++        CALLS.load(Ordering::Relaxed),
++        REORDERED.load(Ordering::Relaxed),
++        INVALID.load(Ordering::Relaxed),
++        HELD.load(Ordering::Relaxed),
++    ]
++}
++
++pub(crate) fn build() -> Option<Box<dyn SchedulingHook>> {
++    let factory = FACTORY
++        .lock()
++        .expect("scheduling hook factory lock")
++        .clone()?;
++    Some(factory())
++}
++
++/// Ask the hook and check its answer. `None` means keep the queue as it is.
++pub(crate) fn ask(
++    hook: &mut dyn SchedulingHook,
++    waiting: &[WaitingRequest],
++    running: usize,
++    now_ms: f64,
++) -> Option<Vec<usize>> {
++    CALLS.fetch_add(1, Ordering::Relaxed);
++    let order = hook.order(waiting, running, now_ms);
++    let mut seen = vec![false; waiting.len()];
++    let valid = order.len() <= waiting.len()
++        && order
++            .iter()
++            .all(|&i| i < seen.len() && !std::mem::replace(&mut seen[i], true));
++    if !valid {
++        INVALID.fetch_add(1, Ordering::Relaxed);
++        return None;
++    }
++    if order.len() == waiting.len() && order.iter().enumerate().all(|(position, &i)| position == i) {
++        return None;
++    }
++    REORDERED.fetch_add(1, Ordering::Relaxed);
++    HELD.fetch_add((waiting.len() - order.len()) as u64, Ordering::Relaxed);
++    Some(order)
++}
+diff --git a/crates/core/src/python.rs b/crates/core/src/python.rs
+index 8f1ce07..b8052ef 100644
+--- a/crates/core/src/python.rs
++++ b/crates/core/src/python.rs
+@@ -4882,6 +4882,75 @@ fn kv_eviction_hook_stats() -> (u64, u64, u64, u64, u64, Option<String>) {
+     (calls, events, evictions, violations, fallbacks, error)
+ }
+ 
++// ---- kv-sim2real fork addition: Python scheduling hook ---------------------
++
++static KV_SCHED_ERROR: std::sync::Mutex<Option<String>> = std::sync::Mutex::new(None);
++
++struct PySchedulingHook {
++    callable: Py<PyAny>,
++}
++
++impl crate::engine::SchedulingHook for PySchedulingHook {
++    fn order(
++        &mut self,
++        waiting: &[crate::engine::WaitingRequest],
++        running: usize,
++        now_ms: f64,
++    ) -> Vec<usize> {
++        Python::with_gil(|py| {
++            let call = || -> PyResult<Vec<usize>> {
++                let list = pyo3::types::PyList::empty(py);
++                for request in waiting {
++                    list.append((
++                        request.request,
++                        request.session.as_deref(),
++                        request.prompt_tokens,
++                        request.computed_tokens,
++                        request.preempted,
++                    ))?;
++                }
++                self.callable.call1(py, (list, running, now_ms))?.extract(py)
++            };
++            match call() {
++                Ok(order) => order,
++                Err(error) => {
++                    let mut slot = KV_SCHED_ERROR.lock().expect("scheduling hook error lock");
++                    if slot.is_none() {
++                        *slot = Some(error.to_string());
++                    }
++                    Vec::new()
++                }
++            }
++        })
++    }
++}
++
++/// Install a Python callable `hook(waiting, running, now_ms) -> list[int]` that
++/// orders the waiting queue of every scheduler built afterwards; `None` clears it.
++#[pyfunction]
++#[pyo3(signature = (callable=None))]
++fn set_kv_scheduling_hook(callable: Option<Py<PyAny>>) {
++    *KV_SCHED_ERROR.lock().expect("scheduling hook error lock") = None;
++    crate::engine::set_scheduling_hook_factory(callable.map(|callable| {
++        let factory: std::sync::Arc<
++            dyn Fn() -> Box<dyn crate::engine::SchedulingHook> + Send + Sync,
++        > = std::sync::Arc::new(move || {
++            Box::new(PySchedulingHook {
++                callable: Python::with_gil(|py| callable.clone_ref(py)),
++            })
++        });
++        factory
++    }));
++}
++
++/// `(order calls, calls that changed the order, invalid answers, requests held, first error)`.
++#[pyfunction]
++fn kv_scheduling_hook_stats() -> (u64, u64, u64, u64, Option<String>) {
++    let [calls, reordered, invalid, held] = crate::engine::scheduling_hook_stats();
++    let error = KV_SCHED_ERROR.lock().expect("scheduling hook error lock").clone();
++    (calls, reordered, invalid, held, error)
++}
++
+ /// AISim native runtime module.
+ #[pymodule]
+ fn _runtime(module: &Bound<'_, PyModule>) -> PyResult<()> {
+@@ -4893,6 +4962,8 @@ fn _runtime(module: &Bound<'_, PyModule>) -> PyResult<()> {
+     module.add_function(wrap_pyfunction!(run_replay_json, module)?)?;
+     module.add_function(wrap_pyfunction!(set_kv_eviction_hook, module)?)?;
+     module.add_function(wrap_pyfunction!(kv_eviction_hook_stats, module)?)?;
++    module.add_function(wrap_pyfunction!(set_kv_scheduling_hook, module)?)?;
++    module.add_function(wrap_pyfunction!(kv_scheduling_hook_stats, module)?)?;
+     module.add_function(wrap_pyfunction!(run_replay_with_artifacts_json, module)?)?;
+     crate::perfmodel::register_python(module)?;
+     Ok(())
+diff --git a/python/aisim/src/aisim/runner.py b/python/aisim/src/aisim/runner.py
+index fba551e..61b17de 100644
+--- a/python/aisim/src/aisim/runner.py
++++ b/python/aisim/src/aisim/runner.py
+@@ -2359,6 +2359,45 @@ def _normalize_engine_replay_report(report: Mapping[str, JSONValue], *, include_
+ 
+ # ---- kv-sim2real fork addition ------------------------------------------------
+ def _run_replay_with_kv_hook(runtime, execution_spec_json: str) -> str:
++    """Run one replay, with an external scheduling policy when KVSIM_SCHED is set
++    (and an external KV eviction policy when KVSIM_POLICY is set).
++
++    KVSIM_SCHED         path of a Python file defining ``make_sched_hook(args) -> hook``,
++                        where ``hook(waiting, running, now_ms) -> list[int]`` returns the
++                        positions of ``waiting`` in the order to admit them
++    KVSIM_SCHED_ARGS    JSON object passed to ``make_sched_hook`` (default ``{}``)
++    KVSIM_SCHED_STATS   file that receives the hook's counters as JSON
++    """
++    import importlib.util
++    import os
++
++    path = os.environ.get("KVSIM_SCHED")
++    if not path:
++        return _run_replay_with_evict_hook(runtime, execution_spec_json)
++    module_spec = importlib.util.spec_from_file_location("kvsim_sched_entry", path)
++    module = importlib.util.module_from_spec(module_spec)
++    module_spec.loader.exec_module(module)
++    hook = module.make_sched_hook(json.loads(os.environ.get("KVSIM_SCHED_ARGS", "{}")))
++    runtime.set_kv_scheduling_hook(hook)
++    try:
++        report_json = _run_replay_with_evict_hook(runtime, execution_spec_json)
++    finally:
++        calls, reordered, invalid, held, error = runtime.kv_scheduling_hook_stats()
++        runtime.set_kv_scheduling_hook(None)
++        stats = {"order_calls": calls, "reordered": reordered, "invalid_orders": invalid, "held": held, "error": error}
++        finish = getattr(hook, "finish", None)
++        if finish is not None:
++            stats["policy"] = finish()
++        out = os.environ.get("KVSIM_SCHED_STATS")
++        if out:
++            with open(out, "w") as handle:
++                json.dump(stats, handle, indent=1)
++    if error:
++        raise RuntimeError(f"scheduling policy raised: {error}")
++    return report_json
++
++
++def _run_replay_with_evict_hook(runtime, execution_spec_json: str) -> str:
+     """Run one replay, with an external KV eviction policy when KVSIM_POLICY is set.
+ 
+     KVSIM_POLICY        path of a Python file defining ``make_hook(args) -> hook``,
