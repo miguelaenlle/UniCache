@@ -21,3 +21,5 @@ __pycache__/
 /traces/bc.*.jsonl
 /traces/bt.*.jsonl
 /traces/mt.*.jsonl
+
+/traces/online2/

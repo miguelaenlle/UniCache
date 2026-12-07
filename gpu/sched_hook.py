@@ -99,9 +99,12 @@ class QueueHook:
             self.s.waiting.extend(held)
 
     def stats(self, joint: bool) -> dict:
+        try:  # an error in the policy's own counters must never stop the server
+            own = {} if joint else self.policy.stats()
+        except Exception as e:
+            own = {"stats_error": repr(e)}
         return {"calls": self.calls, "reordered": self.reordered, "invalid": self.invalid, "held": self.held,
-                "longest_queue": self.longest_queue, "policy_seconds": round(self.seconds, 4),
-                "policy": {} if joint else self.policy.stats()}
+                "longest_queue": self.longest_queue, "policy_seconds": round(self.seconds, 4), "policy": own}
 
 
 def install(scheduler, args: dict, kv_hook=None) -> QueueHook:

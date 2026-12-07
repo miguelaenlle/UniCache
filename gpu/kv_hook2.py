@@ -203,12 +203,20 @@ class PoolHook:
                 self._forget(slot, now)
         return done
 
+    def _policy_stats(self) -> dict:
+        """The policy's own counters. An error in them must never stop the server (job 3734262, run 3: a policy
+        divided by a count that was still zero when the stats were first written, and the engine died)."""
+        try:
+            return self.policy.stats()
+        except Exception as e:
+            return {"stats_error": repr(e)}
+
     def stats(self) -> dict:
         if self.events:
             self.events.flush()
         return {"select_calls": self.select_calls, "evictions": self.evictions,
                 "invalid_victims": self.invalid, "lru_fallbacks": self.fallbacks,
-                "policy_seconds": round(self.policy_seconds, 4), "policy": self.policy.stats(),
+                "policy_seconds": round(self.policy_seconds, 4), "policy": self._policy_stats(),
                 "hook": "kv_hook2", "prefix_cache_resets": self.resets, "blocks_numbered": self.next_id - 1,
                 "requests_seen": len(self.seen_requests),
                 "requests_with_session": sum(self.seen_requests.values()),

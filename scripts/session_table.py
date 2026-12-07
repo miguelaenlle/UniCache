@@ -27,6 +27,7 @@ BASE = [("output_first", "Output first"), ("unicache", "UniCache port"), ("sjf",
         ("continuum-1.0", "Continuum-style, cost weight 1")]
 AGENTS = [("kv", "goodput", "Agent, eviction only, goodput-scored"), ("both", "goodput", "Agent, both, goodput-scored"),
           ("both", "latency", "Agent, both, latency-scored"), ("both", "latency_guard", "Agent, both, latency with p99 limit"),
+          ("both", "latency_guard2", "Agent, both, latency with p99 limit at two loads"),
           ("both", "session", "Agent, both, scored on multi-turn session time")]
 
 
@@ -65,7 +66,7 @@ def main():
     be, ae = ROOT / "runs/baselines-eval", ROOT / "runs/arms-eval"
     agents = defaultdict(list)
     for run in sorted((ROOT / "runs/arms").iterdir()):
-        m = re.fullmatch(r"([a-z0-9]+)-(kv|sched|both)-(goodput|latency_guard|latency|session)-r(\d+)", run.name)
+        m = re.fullmatch(r"([a-z0-9]+)-(kv|sched|both)-(goodput|latency_guard2|latency_guard|latency|session)-r(\d+)", run.name)
         if not m or m.group(1) not in at.EVAL:
             continue
         fam, arm, obj, _ = m.groups()

@@ -18,10 +18,10 @@ LRU with first come, first served: 1,556 sessions (221 with more than one reques
 | Least attained service (Autellix-style) | 1 | +28.9 pp | -18% | -25% | +39% | +0% | 0.8% | 24.5% | -4% | +5% |
 | Returning sessions first | 1 | +11.9 pp | +49% | -16% | -42% | -31% | 42.2% | 3.1% | +11% | -5% |
 | Continuum-style, cost weight 1 | 1 | +14.2 pp | +21% | -24% | -47% | -35% | 25.4% | 3.5% | +5% | -6% |
-| Agent, eviction only, goodput-scored | 3 | +16.3 ± 0.7 pp | -27 ± 1% | -21 ± 1% | -40 ± 1% | -28 ± 1% | 0.0 ± 0.0% | 11.0 ± 0.7% | -6 ± 0% | -5 ± 0% |
+| Agent, eviction only, goodput-scored | 6 | +16.0 ± 0.7 pp | -26 ± 1% | -21 ± 1% | -40 ± 1% | -28 ± 1% | 0.0 ± 0.0% | 10.3 ± 1.2% | -6 ± 0% | -5 ± 0% |
 | Agent, both, goodput-scored | 3 | +36.7 ± 0.4 pp | +11 ± 37% | -25 ± 5% | +169 ± 227% | -7 ± 38% | 3.3 ± 0.5% | 25.9 ± 4.8% | +2 ± 8% | +4 ± 15% |
 | Agent, both, latency-scored | 3 | +29.7 ± 3.9 pp | -22 ± 3% | -23 ± 4% | -7 ± 13% | -17 ± 5% | 1.5 ± 0.5% | 20.7 ± 5.5% | -5 ± 1% | -3 ± 0% |
-| Agent, both, latency with p99 limit | 3 | +22.2 ± 5.7 pp | -28 ± 4% | -22 ± 5% | -33 ± 10% | -26 ± 3% | 0.0 ± 0.0% | 18.6 ± 7.6% | -6 ± 1% | -4 ± 1% |
+| Agent, both, latency with p99 limit | 6 | +19.4 ± 4.9 pp | -25 ± 4% | -21 ± 4% | -38 ± 9% | -27 ± 3% | 0.4 ± 1.0% | 14.0 ± 7.0% | -6 ± 1% | -5 ± 0% |
 | Agent, both, scored on multi-turn session time | 3 | +23.6 ± 8.5 pp | +60 ± 73% | +69 ± 100% | +33 ± 93% | -45 ± 1% | 25.4 ± 23.7% | 11.0 ± 7.5% | +13 ± 16% | -6 ± 0% |
 
 ## T#1 held-out, 13,000 blocks, 0.6x
@@ -36,10 +36,10 @@ LRU with first come, first served: 1,200 sessions (401 with more than one reques
 | Least attained service (Autellix-style) | 1 | +1.1 pp | +2% | +3% | +77% | +5% | 2.4% | 6.8% | +0% | -0% |
 | Returning sessions first | 1 | +10.0 pp | -11% | -24% | +10% | -26% | 10.5% | 7.8% | -1% | -5% |
 | Continuum-style, cost weight 1 | 1 | +8.3 pp | -9% | -19% | +26% | -24% | 9.4% | 6.5% | -1% | -5% |
-| Agent, eviction only, goodput-scored | 3 | +10.4 ± 4.6 pp | -31 ± 8% | -38 ± 9% | -38 ± 10% | -35 ± 9% | 0.0 ± 0.0% | 4.1 ± 6.5% | -4 ± 1% | -4 ± 1% |
+| Agent, eviction only, goodput-scored | 6 | +8.5 ± 3.8 pp | -28 ± 7% | -34 ± 8% | -34 ± 8% | -31 ± 7% | 0.0 ± 0.0% | 2.2 ± 4.6% | -4 ± 1% | -3 ± 1% |
 | Agent, both, goodput-scored | 3 | +34.3 ± 6.5 pp | +122 ± 262% | +175 ± 349% | +185 ± 313% | +101 ± 227% | 7.4 ± 11.5% | 19.1 ± 5.5% | +16 ± 35% | +11 ± 24% |
 | Agent, both, latency-scored | 3 | +8.7 ± 1.4 pp | -32 ± 2% | -40 ± 2% | -38 ± 2% | -36 ± 2% | 0.2 ± 0.1% | 4.6 ± 1.6% | -4 ± 0% | -4 ± 0% |
-| Agent, both, latency with p99 limit | 3 | +8.2 ± 1.9 pp | -30 ± 2% | -38 ± 2% | -37 ± 3% | -34 ± 2% | 0.1 ± 0.1% | 2.1 ± 0.9% | -4 ± 0% | -4 ± 0% |
+| Agent, both, latency with p99 limit | 6 | +10.9 ± 5.5 pp | -34 ± 7% | -41 ± 6% | -40 ± 6% | -38 ± 7% | 0.1 ± 0.1% | 6.0 ± 8.1% | -5 ± 1% | -4 ± 1% |
 
 ## T#3 held-out, 13,000 blocks, 1.365x
 
@@ -53,10 +53,11 @@ LRU with first come, first served: 1,506 sessions (165 with more than one reques
 | Least attained service (Autellix-style) | 1 | +53.3 pp | -18% | +0% | +119% | +42% | 2.4% | 39.0% | -6% | +11% |
 | Returning sessions first | 1 | +10.8 pp | +9% | -24% | -22% | -29% | 2.5% | 1.9% | +3% | -8% |
 | Continuum-style, cost weight 1 | 1 | +11.5 pp | +2% | -28% | -23% | -31% | 0.1% | 1.9% | +1% | -8% |
-| Agent, eviction only, goodput-scored | 3 | +2.7 ± 0.2 pp | -8 ± 0% | -5 ± 0% | -8 ± 0% | -7 ± 0% | 0.0 ± 0.0% | 0.4 ± 0.1% | -3 ± 0% | -2 ± 0% |
+| Agent, eviction only, goodput-scored | 6 | +3.3 ± 0.7 pp | -9 ± 1% | -6 ± 1% | -8 ± 1% | -8 ± 1% | 0.0 ± 0.0% | 0.6 ± 0.3% | -3 ± 0% | -2 ± 0% |
 | Agent, both, goodput-scored | 3 | +62.1 ± 1.0 pp | +69 ± 72% | +101 ± 199% | +655 ± 429% | +82 ± 98% | 4.5 ± 0.6% | 40.8 ± 3.4% | +25 ± 26% | +63 ± 54% |
 | Agent, both, latency-scored | 3 | +47.5 ± 5.3 pp | -24 ± 1% | -2 ± 16% | +65 ± 23% | +17 ± 4% | 1.9 ± 0.3% | 38.5 ± 2.6% | -8 ± 0% | +7 ± 1% |
-| Agent, both, latency with p99 limit | 3 | +9.6 ± 4.8 pp | -11 ± 2% | -8 ± 2% | -2 ± 9% | -8 ± 2% | 0.0 ± 0.0% | 2.5 ± 2.8% | -4 ± 1% | -2 ± 0% |
+| Agent, both, latency with p99 limit | 6 | +15.3 ± 7.2 pp | -12 ± 2% | -7 ± 3% | +0 ± 7% | -7 ± 2% | 0.1 ± 0.1% | 8.6 ± 6.9% | -4 ± 1% | -2 ± 1% |
+| Agent, both, latency with p99 limit at two loads | 3 | +29.7 ± 12.8 pp | -24 ± 16% | -11 ± 20% | -4 ± 18% | -10 ± 20% | 0.0 ± 0.0% | 20.7 ± 17.4% | -9 ± 6% | -2 ± 5% |
 | Agent, both, scored on multi-turn session time | 3 | +50.6 ± 1.2 pp | +17 ± 15% | +75 ± 51% | +186 ± 51% | -44 ± 1% | 10.4 ± 2.2% | 36.3 ± 0.9% | +6 ± 5% | -5 ± 5% |
 
 ## T#7 held-out (ALFRED and ShareGPT only), 13,000 blocks, 0.6x
@@ -71,9 +72,10 @@ LRU with first come, first served: 475 sessions (401 with more than one request)
 | Least attained service (Autellix-style) | 1 | -3.0 pp | -3% | +2% | +9% | -3% | 0.2% | 0.0% | -0% | -0% |
 | Returning sessions first | 1 | +1.2 pp | -11% | -9% | -10% | -12% | 0.0% | 0.2% | -1% | -0% |
 | Continuum-style, cost weight 1 | 1 | -1.5 pp | -5% | +3% | +8% | -5% | 0.8% | 0.0% | -0% | +2% |
-| Agent, eviction only, goodput-scored | 3 | +0.6 ± 0.8 pp | -7 ± 2% | -6 ± 2% | -7 ± 3% | -7 ± 2% | 0.0 ± 0.0% | 0.0 ± 0.0% | -1 ± 0% | -0 ± 0% |
+| Agent, eviction only, goodput-scored | 6 | +1.2 ± 1.0 pp | -9 ± 3% | -9 ± 4% | -11 ± 5% | -9 ± 3% | 0.0 ± 0.0% | 0.0 ± 0.0% | -1 ± 0% | -1 ± 0% |
 | Agent, both, latency-scored | 3 | +7.4 ± 10.2 pp | -21 ± 11% | -22 ± 12% | -25 ± 15% | -21 ± 12% | 0.0 ± 0.0% | 1.7 ± 2.7% | -2 ± 1% | -2 ± 1% |
-| Agent, both, latency with p99 limit | 3 | +5.9 ± 8.7 pp | -24 ± 9% | -26 ± 8% | -27 ± 12% | -25 ± 9% | 0.0 ± 0.0% | 1.4 ± 1.6% | -2 ± 1% | -2 ± 1% |
+| Agent, both, latency with p99 limit | 6 | +4.8 ± 5.7 pp | -23 ± 6% | -25 ± 5% | -25 ± 8% | -23 ± 6% | 0.0 ± 0.0% | 0.8 ± 1.2% | -2 ± 0% | -2 ± 1% |
+| Agent, both, latency with p99 limit at two loads | 3 | +1.9 ± 2.1 pp | -20 ± 2% | -21 ± 2% | -23 ± 4% | -20 ± 2% | 0.0 ± 0.0% | 0.3 ± 0.2% | -2 ± 0% | -1 ± 0% |
 
 ## FreeInference held-out (coding agents, next hour), 13,000 blocks, 3.0x
 
@@ -87,9 +89,9 @@ LRU with first come, first served: 801 sessions (97 with more than one request),
 | Least attained service (Autellix-style) | 1 | +10.1 pp | -13% | -14% | +15% | +6% | 0.6% | 35.8% | -12% | -13% |
 | Returning sessions first | 1 | +6.5 pp | +52% | -26% | -29% | -22% | 32.5% | 1.2% | +49% | -24% |
 | Continuum-style, cost weight 1 | 1 | +6.8 pp | +36% | -31% | -33% | -26% | 30.5% | 3.0% | +34% | -29% |
-| Agent, eviction only, goodput-scored | 3 | +1.0 ± 0.7 pp | -2 ± 1% | -5 ± 2% | -3 ± 1% | -2 ± 1% | 0.4 ± 0.4% | 1.4 ± 0.6% | -2 ± 1% | -5 ± 3% |
+| Agent, eviction only, goodput-scored | 6 | +1.0 ± 0.8 pp | -2 ± 1% | -6 ± 4% | -4 ± 2% | -2 ± 1% | 0.5 ± 0.3% | 1.3 ± 0.5% | -2 ± 1% | -5 ± 3% |
 | Agent, both, latency-scored | 3 | +9.4 ± 4.4 pp | -19 ± 6% | -17 ± 5% | -9 ± 2% | -9 ± 1% | 0.2 ± 0.4% | 27.3 ± 14.4% | -18 ± 5% | -16 ± 4% |
-| Agent, both, latency with p99 limit | 3 | +4.5 ± 1.2 pp | -11 ± 3% | -14 ± 4% | -9 ± 2% | -8 ± 1% | 0.1 ± 0.2% | 14.1 ± 11.4% | -10 ± 3% | -14 ± 2% |
+| Agent, both, latency with p99 limit | 6 | +12.3 ± 13.4 pp | -23 ± 21% | -21 ± 21% | -18 ± 26% | -15 ± 21% | 0.1 ± 0.2% | 26.1 ± 15.4% | -22 ± 20% | -21 ± 19% |
 | Agent, both, scored on multi-turn session time | 3 | +28.3 ± 19.1 pp | +19 ± 141% | -27 ± 59% | -49 ± 35% | -47 ± 18% | 12.5 ± 17.7% | 29.8 ± 23.0% | +18 ± 132% | -27 ± 55% |
 
 ## Chutes held-out (chat, next 90 minutes), 13,000 blocks, 11.0x
@@ -104,9 +106,9 @@ LRU with first come, first served: 2,285 sessions (6 with more than one request)
 | Least attained service (Autellix-style) | 1 | +2.8 pp | -0% | -0% | +0% | +0% | 0.0% | 0.0% | -0% | -0% |
 | Returning sessions first | 1 | +2.1 pp | -1% | +3% | -2% | -0% | 0.0% | 0.0% | -1% | +3% |
 | Continuum-style, cost weight 1 | 1 | +1.2 pp | -0% | +0% | +0% | -0% | 0.0% | 0.0% | -0% | +0% |
-| Agent, eviction only, goodput-scored | 3 | +3.9 ± 0.6 pp | -5 ± 1% | -1 ± 1% | -8 ± 4% | -2 ± 1% | 0.0 ± 0.0% | 0.0 ± 0.0% | -4 ± 1% | -1 ± 1% |
+| Agent, eviction only, goodput-scored | 6 | +3.9 ± 0.8 pp | -5 ± 1% | -2 ± 1% | -8 ± 3% | -3 ± 0% | 0.0 ± 0.0% | 0.0 ± 0.0% | -5 ± 1% | -2 ± 1% |
 | Agent, both, latency-scored | 3 | +9.7 ± 4.6 pp | -8 ± 2% | -2 ± 2% | -4 ± 2% | -2 ± 1% | 0.1 ± 0.1% | 2.6 ± 1.1% | -7 ± 2% | -2 ± 2% |
-| Agent, both, latency with p99 limit | 3 | +7.1 ± 0.2 pp | -6 ± 1% | -1 ± 2% | -4 ± 1% | -1 ± 1% | 0.3 ± 0.3% | 2.4 ± 1.3% | -6 ± 1% | -1 ± 2% |
+| Agent, both, latency with p99 limit | 6 | +8.8 ± 3.8 pp | -8 ± 2% | -1 ± 1% | -6 ± 3% | -2 ± 1% | 0.3 ± 0.3% | 2.9 ± 1.1% | -7 ± 2% | -1 ± 1% |
 
 ## Bailian coder held-out (coding assistant, next 20 minutes), 13,000 blocks, 0.13x
 
@@ -120,8 +122,8 @@ LRU with first come, first served: 4,470 sessions (1,431 with more than one requ
 | Least attained service (Autellix-style) | 1 | +13.8 pp | +15% | +19% | +122% | +48% | 3.6% | 16.4% | +2% | +3% |
 | Returning sessions first | 1 | +8.7 pp | +1% | -12% | -2% | -14% | 3.5% | 2.8% | +0% | -0% |
 | Continuum-style, cost weight 1 | 1 | +10.4 pp | +1% | -12% | -5% | -16% | 3.7% | 2.7% | +0% | -0% |
-| Agent, eviction only, goodput-scored | 3 | +8.6 ± 1.2 pp | -10 ± 1% | -9 ± 1% | -6 ± 1% | -10 ± 1% | 0.1 ± 0.0% | 2.5 ± 0.3% | -1 ± 0% | -0 ± 0% |
-| Agent, both, latency with p99 limit | 3 | +18.0 ± 5.9 pp | -14 ± 4% | -11 ± 3% | -4 ± 3% | -13 ± 3% | 0.5 ± 0.4% | 9.0 ± 5.2% | -1 ± 0% | -0 ± 0% |
+| Agent, eviction only, goodput-scored | 6 | +8.6 ± 1.0 pp | -10 ± 1% | -9 ± 1% | -6 ± 1% | -10 ± 1% | 0.1 ± 0.0% | 2.6 ± 0.5% | -1 ± 0% | -0 ± 0% |
+| Agent, both, latency with p99 limit | 6 | +17.9 ± 4.1 pp | -13 ± 3% | -9 ± 3% | -2 ± 4% | -12 ± 3% | 0.5 ± 0.2% | 8.9 ± 3.7% | -1 ± 0% | -0 ± 0% |
 
 ## Bailian thinking held-out (reasoning chat, second hour), 13,000 blocks, 0.16x
 
@@ -135,8 +137,9 @@ LRU with first come, first served: 4,871 sessions (133 with more than one reques
 | Least attained service (Autellix-style) | 1 | +3.6 pp | +22% | +65% | +116% | +184% | 5.3% | 13.4% | +13% | +66% |
 | Returning sessions first | 1 | -0.3 pp | +2% | +1% | -1% | -20% | 0.0% | 0.1% | +1% | +2% |
 | Continuum-style, cost weight 1 | 1 | +0.5 pp | +1% | +1% | -1% | -21% | 0.1% | 0.2% | +1% | +2% |
-| Agent, eviction only, goodput-scored | 3 | +1.6 ± 0.5 pp | -3 ± 1% | -1 ± 1% | -2 ± 1% | -3 ± 1% | 0.1 ± 0.0% | 0.0 ± 0.0% | -2 ± 0% | -2 ± 1% |
-| Agent, both, latency with p99 limit | 3 | +12.6 ± 5.7 pp | -14 ± 6% | +6 ± 3% | +8 ± 5% | -8 ± 9% | 1.5 ± 0.6% | 12.8 ± 5.7% | -8 ± 4% | +8 ± 2% |
+| Agent, eviction only, goodput-scored | 6 | +1.8 ± 0.4 pp | -3 ± 1% | -1 ± 0% | -2 ± 1% | -4 ± 1% | 0.1 ± 0.0% | 0.1 ± 0.0% | -2 ± 0% | -2 ± 1% |
+| Agent, both, latency with p99 limit | 6 | +11.3 ± 5.2 pp | -14 ± 5% | +7 ± 6% | +9 ± 6% | -5 ± 8% | 1.5 ± 0.6% | 13.1 ± 3.8% | -9 ± 3% | +8 ± 3% |
+| Agent, both, latency with p99 limit at two loads | 3 | +3.4 ± 1.5 pp | -3 ± 5% | +28 ± 20% | +23 ± 13% | -1 ± 3% | 4.1 ± 1.7% | 11.1 ± 2.0% | -2 ± 3% | +26 ± 16% |
 
 ## Mooncake toolagent held-out (tool agents, next 20 minutes), 13,000 blocks, 0.22x
 
@@ -150,6 +153,6 @@ LRU with first come, first served: 7,093 sessions (635 with more than one reques
 | Least attained service (Autellix-style) | 1 | +1.5 pp | -3% | +2% | +10% | +9% | 3.2% | 9.8% | -0% | -0% |
 | Returning sessions first | 1 | +0.2 pp | +2% | +1% | -6% | -5% | 2.1% | 1.5% | +0% | +0% |
 | Continuum-style, cost weight 1 | 1 | +0.9 pp | +1% | +1% | -7% | -5% | 2.1% | 1.7% | +0% | +0% |
-| Agent, eviction only, goodput-scored | 3 | +1.1 ± 0.3 pp | -5 ± 1% | -4 ± 1% | -5 ± 1% | -4 ± 1% | 1.7 ± 0.1% | 2.6 ± 0.4% | -0 ± 0% | -1 ± 0% |
-| Agent, both, latency with p99 limit | 3 | +6.3 ± 0.7 pp | -14 ± 1% | -5 ± 0% | -9 ± 3% | -8 ± 0% | 1.6 ± 0.1% | 12.3 ± 0.6% | -1 ± 0% | -1 ± 1% |
+| Agent, eviction only, goodput-scored | 6 | +1.0 ± 0.4 pp | -5 ± 1% | -4 ± 0% | -6 ± 2% | -4 ± 0% | 1.7 ± 0.1% | 2.6 ± 0.4% | -0 ± 0% | -1 ± 0% |
+| Agent, both, latency with p99 limit | 6 | +5.5 ± 2.0 pp | -12 ± 4% | -5 ± 1% | -8 ± 2% | -7 ± 2% | 1.6 ± 0.1% | 10.6 ± 3.8% | -1 ± 0% | -1 ± 1% |
 

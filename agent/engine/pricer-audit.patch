@@ -1,0 +1,89 @@
+--- crates/core/src/engine/common/perf_model.rs
++++ crates/core/src/engine/common/perf_model.rs
+@@ -124,6 +124,7 @@
+             time.is_finite(),
+             "prefill timing provider returned non-finite duration {time}ms"
+         );
++        crate::kvsim_audit(format_args!("P,{batch_size},{new_tokens},{prefix_tokens},{}", time.max(0.0)));
+         Ok(time.max(0.0))
+     }
+ 
+@@ -167,6 +168,7 @@
+         );
+         // The polynomial applies its own historical floor. External measurements
+         // can legitimately be below one millisecond and must retain that value.
++        crate::kvsim_audit(format_args!("D,{batch_size},{active_kv_tokens},{time}"));
+         Ok(time)
+     }
+ 
+@@ -208,6 +210,10 @@
+                 .all(|ms| ms.is_finite() && *ms >= 0.0),
+             "mixed pass timing provider returned invalid durations {pass:?}"
+         );
++        crate::kvsim_audit(format_args!(
++            "M,{},{},{},{batch_size},{active_kv_tokens},{}",
++            prefill.batch_size, prefill.new_tokens, prefill.prefix_tokens, pass.prefill_ms + pass.decode_ms
++        ));
+         Ok(Some(pass))
+     }
+ }
+--- crates/core/src/lib.rs
++++ crates/core/src/lib.rs
+@@ -97,3 +97,23 @@
+     DirectFpmQueryEvidence, ForwardPassEstimate, FpmCoordinates, FpmEstimateEvidence,
+     FpmMeasurementSupport, FpmQueryResolution, FpmRankEstimate, SpeculativeForwardPassEstimate,
+ };
++
++/// kv-sim2real audit (agent/engine in the kv-sim2real repository): pricing calls and pass boundaries append one
++/// line each to the file named by the environment variable KVSIM_PRICER_AUDIT, so the harness can check that
++/// every pass lasted what the timing model priced it at. It changes no result.
++pub(crate) fn kvsim_audit(line: std::fmt::Arguments<'_>) {
++    use std::io::Write;
++    static LOG: std::sync::OnceLock<Option<std::sync::Mutex<std::io::BufWriter<std::fs::File>>>> =
++        std::sync::OnceLock::new();
++    let log = LOG.get_or_init(|| {
++        std::env::var_os("KVSIM_PRICER_AUDIT")
++            .and_then(|path| std::fs::OpenOptions::new().create(true).append(true).open(path).ok())
++            .map(|file| std::sync::Mutex::new(std::io::BufWriter::with_capacity(1 << 12, file)))
++    });
++    if let Some(log) = log
++        && let Ok(mut file) = log.lock()
++    {
++        let _ = file.write_all(format!("{line}\n").as_bytes());
++        let _ = file.flush();
++    }
++}
+--- crates/core/src/python.rs
++++ crates/core/src/python.rs
+@@ -2245,6 +2245,21 @@
+         if let Some(cache) = pricing.cache.as_ref().filter(|_| !hit) {
+             cache.insert(queries, priced);
+         }
++        {
++            let (mut pb, mut pn, mut pp, mut db, mut da) = (0usize, 0usize, 0usize, 0usize, 0usize);
++            for rank in ranks {
++                if let Some(prefill) = &rank.prefill {
++                    pb += prefill.totals.batch_size;
++                    pn += prefill.totals.new_tokens;
++                    pp += prefill.totals.prefix_tokens;
++                }
++                if let Some(decode) = &rank.decode {
++                    db += decode.batch_size;
++                    da += decode.active_kv_tokens;
++                }
++            }
++            crate::kvsim_audit(format_args!("I,{pb},{pn},{pp},{db},{da},{}", iteration.total_ms));
++        }
+         Ok(Some(iteration))
+     }
+ 
+--- crates/core/src/replay/components/engine.rs
++++ crates/core/src/replay/components/engine.rs
+@@ -934,6 +934,7 @@
+                 self.refresh_worker(worker_id);
+                 continue;
+             };
++            crate::kvsim_audit(format_args!("E,{now_ms},{}", started.end_ms));
+             if let Some(registry) = &self.factory.kvcr {
+                 registry
+                     .lock()

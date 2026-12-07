@@ -1254,3 +1254,438 @@ weighted by requests, mean ± sample SD of 3 repeats:
   95%) every arm is within about 1 pp of the default.
 - Limits: one trace, one multiplier; weeks replayed independently from an empty cache; totals dominated by
   weeks 1, 2 and 5; the p99 limit constrains nothing on the collapsed tuning slices (section 34, finding 3).
+
+## 36. Session-label noise, measured (simulator)
+
+Follow-up to review finding 1 (section 34). `scripts/label_noise.py`, table `results/label-noise.md`: every selected
+policy of the two headline cells (eviction only scored on goodput; both scored on latency with the p99 limit), on
+all nine traces, replayed on the held-out window with the original session ids and under three relabelings.
+
+- **All 54 policies give identical results under every labeling** (goodput range 0.00 pp, latency range 0.0%).
+  LRU likewise. The spread these cells report across repeats (0.2 to 8.7 pp) is not label noise.
+- The measurement does detect the effect where it exists: `fi-both-session-r2`, the policy the review flagged,
+  gives 77.0%, 70.2% and 78.9% goodput at 3.5x under the same three labelings.
+- So the label sensitivity is confined to a few policies outside the headline cells: 3 of 126 runs, two of them
+  in the multi-turn-session objective on FreeInference. The FreeInference row of that objective (section 33)
+  carries an extra few points of uncertainty; its spread across repeats is already ± 18 points.
+
+## 37. A p99 limit checked at two loads (simulator)
+
+Objective `latency_guard2` (`agent/submit.py`): every submission is replayed on the tune window as it is and with
+arrivals 1.3x faster; it counts only if p99 first-token time is within 1.10x the starting policy's in both. Score:
+mean latency of the first replay. Joint arm, 3 repeats, on the three traces where the one-load limit let a worse
+tail through on held-out. Held-out, against LRU with first come, first served (`results/arms.md`):
+
+| Trace, load (LRU p99) | Limit at one load: goodput, latency, p99 | Limit at two loads: goodput, latency, p99 |
+|---|---:|---:|
+| T#3, 1.365x (15.9 s) | +9.6 ± 4.8 pp, -11 ± 2%, 16.5 ± 4.0 s | +29.7 ± 12.8 pp, -24 ± 16%, 13.5 ± 0.5 s |
+| T#7, 0.6x (5.8 s) | +5.9 ± 8.7 pp, -24 ± 9%, 2.9 ± 0.7 s | +1.9 ± 2.1 pp, -20 ± 2%, 2.6 ± 0.6 s |
+| Bailian thinking, 0.16x (214.2 s) | +12.6 ± 5.7 pp, -14 ± 6%, 340.8 ± 37.2 s | +3.4 ± 1.5 pp, -3 ± 5%, 452.0 ± 119.0 s |
+
+- **T#3: it works.** All three policies are under LRU's p99 on held-out (one of three was 1.31x with the one-load
+  limit), and the goodput gain is larger, with a wide spread (+21, +24, +45 pp at the runs' own held-out replay).
+- **T#7: the tail was already fine at 0.6x; the two-load runs are more alike** (SD 2.1 against 8.7 pp) and gain less.
+- **Bailian thinking: it does not help.** The tail is worse than with the one-load limit, and 4.1% of sessions are
+  2x slower. Cause: on its tune hour LRU's own p99 is 1,052 s (a collapse episode) and 1,968 s at 1.3x, so a limit
+  "relative to the starting policy" allows almost anything, at either load. A relative limit needs a tune window on
+  which the default is not already collapsed; here an absolute limit, or a calmer tuning load, would be needed.
+
+## 38. Scheduling hook on real vLLM: parity (GPU, job 3727761, node gh037)
+
+`gpu/sched_hook.py` was read against the cluster's vLLM source before running: `scheduler.waiting` is
+`FCFSRequestQueue`, a deque consumed from the front, with preempted requests prepended; requests that hold KV
+blocks wait in a second queue that is drained first. Reordering `waiting` before each `schedule()` is therefore
+the same intervention as the simulator's hook.
+
+Parity job: T#2 held-out, 1.0x, 8,000 blocks, LRU eviction; run 1 without the hook, run 2 with the hook and a first
+come, first served order, same node, one after the other (`results/sched-transfer.md`, `scripts/sched_transfer.py`).
+
+- The hook was asked in 11,973 scheduling passes, changed the queue in 0, held back 0 requests, gave 0 invalid
+  answers, and cost 0.43 s of policy time in total. Longest queue seen: 68.
+- Over the 3,641 requests that completed in both runs: goodput 53.6% and 55.7% (+2.1 pp), mean latency -5%, p99
+  first-token time 10.8 and 9.7 s, hit ratio equal to 0.0 pp. With the queue never changed, that difference is
+  run-to-run noise on one node; it is the noise floor for the transfer jobs.
+- The simulator's LRU on the same requests: 56.4% goodput, 5,950 ms mean latency (GPU 6,442), p99 9.8 s (10.8),
+  hit ratio 57.8% (57.7).
+
+Mistake to record: the first attempt to queue the transfer jobs was typed through zsh with `$T2:lru`, which zsh
+reads as a variable modifier; four corrupted lines reached queue.txt and the driver submitted one (job 3727826).
+The lines were removed and the job cancelled while still pending (elapsed 00:00:00, no GPU time). Queue lines now
+go to the cluster from a file. A backup of the queue from before the fix is `queue.bak-2345.txt` on the cluster.
+
+## 39. A Glia-style team against one agent at an equal budget (simulator)
+
+Design (`agent/run_glia.sh`; after Glia, arXiv 2510.27176, which has a Researcher and a Supervisor that asks
+questions and adds no ideas): a **researcher** works in blocks of 6 submissions and must write a ledger entry before
+each (hypothesis, change, prediction, who could lose; `./bin/submit` refuses without it); a **supervisor** reviews
+after each block without reading code (who pays, is the evidence there, refuted predictions, dead mechanisms, fitted
+constants); an **ablator** gets the last 6 submissions, removes one mechanism at a time, keeps a removal when mean
+latency stays within 1% and the p99 limit holds, and writes `EXPLAIN.md`. One budget for the team: 30 submissions,
+60 minutes. Each role call starts from the shared files, not from a kept context (Glia keeps one context).
+Cell: joint arm, mean latency with the p99 limit; T#2, T#3, Bailian coder, Mooncake toolagent; 3 repeats.
+Table: `results/multi-agent.md` (`scripts/glia_table.py`). Held-out, against LRU with first come, first served:
+
+| Trace, load | Single agent: goodput gain, latency, p99 vs LRU's, lines of code | Team, final policy | Multi-context (3 x 10 submissions, n = 1) |
+|---|---:|---:|---:|
+| T#2, 1.0x | +22.2 ± 5.7 pp, -28 ± 4%, 0.81x, 155 lines | +18.9 ± 6.3 pp, -27 ± 3%, 0.75x, 48 ± 4 lines | +13.2 pp, -24%, 0.63x |
+| T#3, 1.365x | +9.6 ± 4.8 pp, -11 ± 2%, 1.04x, 123 lines | +14.2 ± 10.3 pp, -12 ± 3%, 1.00x, 57 ± 39 lines | +3.5 pp, -9%, 0.89x |
+| Bailian coder, 0.13x | +18.0 ± 5.9 pp, -14 ± 4%, 0.87x, 167 lines | +16.4 ± 3.8 pp, -12 ± 2%, 0.86x, 81 ± 36 lines | +17.7 pp, -12%, 0.90x |
+| Mooncake toolagent, 0.22x | +6.3 ± 0.7 pp, -14 ± 1%, 0.69x, 96 lines | +4.6 ± 0.2 pp, -11 ± 1%, 0.84x, 32 ± 5 lines | +5.9 pp, -14%, 0.67x |
+
+- **Score: no gain from the team.** On three traces team and single agent are inside each other's spread; on
+  Mooncake the team is 1.7 pp lower. This matches what the earlier planner/coder/reviewer loop showed.
+- **Size: the team's policies are less than half as long** (32 to 81 lines of code against 96 to 167), because the
+  ablator removed 2 to 4 mechanisms in every run (33 removed, 63 kept over the 12 runs) and the final policy
+  differs from the best submission in 11 of 12 runs. Held-out scores before and after ablation are the same within
+  the spread (for example T#2 +18.6 and +18.9 pp), so the removed mechanisms were not carrying the result.
+- **Legibility: every run leaves three files a reader can check.** `LEDGER.md` (28 to 30 entries per run: of 346
+  predictions 182 were confirmed, 137 refuted, 27 unclear, so two in five ideas did not do what the agent
+  expected), `SUPERVISOR.md` / `ANSWERS.md`, and `EXPLAIN.md` with each mechanism's measured contribution and the
+  final policy in plain sentences. Example (Mooncake r3): "evict idle blocks by last use plus 60 s per past reuse;
+  admit waiting requests by prompt length minus time waited", 30 lines, with output-first eviction and all
+  measurement code removed as contributing nothing.
+- **Multi-context with 10 submissions each is worse on two traces** (T#2, T#3): ten submissions are too few there.
+- The ablator sometimes overrules its rule for a stated reason (Mooncake r3 kept aging although removing it stayed
+  within 1%, because the worst first-token time tripled). That is the kind of judgment the supervisor asked for.
+- Limits: the supervisor's effect is not separated from the ablator's (no ablation of the roles); role calls start
+  from files, so the researcher re-reads its own notes each block; one cell; n = 3.
+
+## 40. Scheduling gains transfer to the GPU: first job (T#2 held-out, job 3727828, node gh126)
+
+1.0x, 8,000 blocks, three policies one after another on one node; 3,910 requests completed in all three runs and in
+their simulator twins (`results/sched-transfer.md`). Against LRU with first come, first served in the same job:
+
+| Policy | Goodput gain, GPU | simulator | Mean latency, GPU | simulator | p99 first-token time, GPU | simulator | Hit ratio gain, GPU | simulator |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| LRU eviction, shortest prompt first | +31.6 pp | +31.3 pp | -16% | -8% | 35.1 s | 40.5 s | +0.5 pp | +0.1 pp |
+| Joint agent (`agent_t2_both_latency_guard_r3`) | +30.1 pp | +30.2 pp | -34% | -32% | 10.3 s | 10.3 s | +8.9 pp | +9.1 pp |
+
+LRU itself: goodput 58.4% on the GPU and 59.4% in the simulator, p99 10.6 and 9.8 s, hit ratio 64.5 and 64.3%.
+
+- Both scheduling policies gain on the GPU what the simulator predicted, to within 0.3 pp of goodput; the noise
+  floor from the parity job is about 2 pp.
+- The simulator also predicts the character of each policy: shortest prompt first buys its goodput with a tail
+  three to four times LRU's (35 s measured, 40 s predicted), while the agent's joint policy keeps the tail at
+  LRU's level (10.3 s both) and cuts mean latency by a third.
+- Mean latency under shortest prompt first is the one visible miss (-16% measured, -8% predicted).
+- Hook: asked in 11,725 and 9,970 passes, changed the queue in 1,621 and 1,097, no invalid answers, no hold-back
+  used, 0.42 s of policy time per run.
+- Reach: one trace, one node, one run per policy. The T#1 job and the Continuum-style jobs are queued behind it.
+
+## 41. Which role of the team matters (simulator, 24 more runs)
+
+Same cell and budget as section 39, with one role taken out: the team without its supervisor (researcher with
+ledger, then ablator) and the team without its ablator (researcher with ledger and supervisor reviews, all 30
+submissions for research). 3 repeats on the four traces. Final policy on held-out, against LRU with first come,
+first served; lines of code of the final policy (`results/multi-agent.md`):
+
+| Trace | Single agent | Full team | No supervisor | No ablator |
+|---|---:|---:|---:|---:|
+| T#2 | +22.2 ± 5.7 pp, 155 lines | +18.9 ± 6.3 pp, 48 lines | +19.2 ± 5.0 pp, 51 lines | +18.9 ± 5.7 pp, 81 lines |
+| T#3 | +9.6 ± 4.8 pp, 123 lines | +14.2 ± 10.3 pp, 57 lines | +14.3 ± 11.0 pp, 46 lines | +20.0 ± 24.1 pp, 208 lines |
+| Bailian coder | +18.0 ± 5.9 pp, 167 lines | +16.4 ± 3.8 pp, 81 lines | +16.8 ± 1.8 pp, 77 lines | +22.3 ± 7.0 pp, 191 lines |
+| Mooncake toolagent | +6.3 ± 0.7 pp, 96 lines | +4.6 ± 0.2 pp, 32 lines | +6.2 ± 0.7 pp, 45 lines | +4.8 ± 0.2 pp, 74 lines |
+
+- **The ablator is what makes the policies short.** With it, policies are 32 to 81 lines whether or not there is
+  a supervisor; without it they are 74 to 208 lines, about the single agent's size.
+- **The supervisor has no measurable effect** on score, tail or size: the team with and without it are inside each
+  other's spread on every trace. Its reviews read sensibly (section 39) and the researchers answered them, but
+  the outcome does not move. This differs from Glia's own report that removing the supervisor made runs plateau
+  earlier; here each role call starts from files, and the single agent already uses most of its budget.
+- **No arm beats the single agent on score** beyond the spread. Spending the ablator's six submissions on research
+  instead gives the highest means on T#3 and Bailian coder, with the widest spreads (± 24 and ± 7 pp).
+- So the cheapest version that keeps the benefit is **one agent plus an ablation pass**: same score, a policy a
+  third to a half as long, and a table of what each mechanism contributes.
+- A bug, found and fixed: in the first version the no-ablator arm still called the ablator when one submission was
+  left unused (2 of 12 runs). Those two runs are scored on their best research submission; `agent/run_glia.sh` now
+  skips the ablator when it is switched off.
+
+## 42. Six repeats of the two headline cells (simulator, 54 more runs)
+
+Three more identical repeats (r4 to r6) of "eviction only, goodput-scored" and "eviction and scheduling, mean
+latency with the p99 limit" on all nine traces. All 54 finished with at least 5 submissions. Held-out, gain over
+LRU with first come, first served (`results/summary-tables.md`, which now prints n in every agent cell):
+
+| Trace, load | Eviction-only agent (n = 6) | Lead over best hand-written | Runs that beat it | Joint agent with p99 limit (n = 6) | Its p99 against LRU's |
+|---|---:|---:|---:|---:|---:|
+| T#2, 1.0x | +16.0 ± 0.7 pp | +0.9 ± 0.7 pp | 6 of 6 | +19.4 ± 4.9 pp, latency −25 ± 4% | 8.4 ± 3.6 s vs 9.8 s |
+| T#1, 0.6x | +8.5 ± 3.8 pp | −0.7 ± 3.8 pp | 2 of 6 | +10.9 ± 5.5 pp, −34 ± 7% | 5.2 ± 1.2 s vs 10.1 s |
+| T#3, 1.365x | +3.3 ± 0.7 pp | −0.0 ± 0.7 pp | 2 of 6 | +15.3 ± 7.2 pp, −12 ± 2% | 16.0 ± 2.8 s vs 15.9 s |
+| T#7, 0.6x | +1.2 ± 1.0 pp | −1.8 ± 1.0 pp | 0 of 6 | +4.8 ± 5.7 pp, −23 ± 6% | 2.7 ± 0.6 s vs 5.8 s |
+| FreeInference, 3.0x | +1.0 ± 0.8 pp | −0.7 ± 0.8 pp | 2 of 6 | +12.3 ± 13.4 pp, −23 ± 21% | 34.9 ± 12.9 s vs 42.7 s |
+| Chutes, 11.0x | +3.9 ± 0.8 pp | +1.3 ± 0.8 pp | 6 of 6 | +8.8 ± 3.8 pp, −8 ± 2% | 3.4 ± 0.1 s vs 5.0 s |
+| Bailian coder, 0.13x | +8.6 ± 1.0 pp | +4.2 ± 1.0 pp | 6 of 6 | +17.9 ± 4.1 pp, −13 ± 3% | 69.3 ± 2.9 s vs 77.0 s |
+| Bailian thinking, 0.16x | +1.8 ± 0.4 pp | +1.2 ± 0.4 pp | 6 of 6 | +11.3 ± 5.2 pp, −14 ± 5% | 348.8 ± 46.2 s vs 214.2 s |
+| Mooncake toolagent, 0.22x | +1.0 ± 0.4 pp | +0.1 ± 0.4 pp | 3 of 6 | +5.5 ± 2.0 pp, −12 ± 4% | 16.9 ± 4.8 s vs 22.9 s |
+
+- **Eviction only:** the agent beats the best hand-written policy in all six runs on four traces (T#2, Chutes,
+  Bailian coder, Bailian thinking), is level with it on four (T#1, T#3, FreeInference, Mooncake) and behind it on
+  T#7 (0 of 6). On the three UniCache traces the best hand-written policy uses task labels. The n = 3 picture
+  holds; the T#1 lead moved from +1.2 to −0.7 pp, inside its spread.
+- **Joint with the p99 limit:** positive on every trace, and above the eviction-only agent on every trace (T#1
+  inside the spread). Bailian thinking still breaks the tail (section 37). The spread is wide: see section 43.
+- The mixed-n table had mislabelled its section C header ("over 3 runs") once two cells had six runs;
+  `scripts/summary_table.py` now prints n per cell.
+- Cost: the 54 runs took the weekly all-model usage from 35% to 47%.
+
+## 43. Where the spread of the joint cell comes from: holding requests back (simulator)
+
+FreeInference r6 scored +38.9 pp (goodput 52.2% → 91.0%, mean latency −65%, p99 9.0 s against 42.7 s, hit ratio
+52.5% → 84.6%); the other five runs scored +3.4 to +12.0 pp. Checked before believing it:
+
+- All 1,902 measured requests complete in both replays; no invalid queue answers.
+- The policy admits a waiting request only when the blocks it needs fit into room that "costs nothing" (free
+  blocks, output blocks, prompt blocks idle for more than 6 s), and otherwise leaves it waiting for at most 8 s.
+  One switch removes that rule: without it the same policy scores **+5.7 pp** (hit ratio 55.2%). The hold-back is
+  the whole effect: fewer sessions run at once, so they stop evicting each other's prefixes.
+- A caveat on this trace: 10.1% of FreeInference requests are longer than Qwen3-32B's 40,960-token context
+  (largest 146,171 tokens; the cache holds 208,000). The simulator serves them; real vLLM would refuse them. So
+  this trace cannot be replayed on the GPU as it is, and its cache pressure is partly from requests this model
+  could not serve. Share over the context on the other traces: Mooncake 1.8%, Bailian thinking 0.6%, Chutes
+  0.2%, Bailian coder and the UniCache traces 0%.
+
+Across all 54 joint runs (`results/hold-back.md`, `scripts/cross_apply.py`):
+
+| Trace | Tuned agents, mean ± SD (n = 6) | Runs that hold back | Best run | FreeInference r6, unchanged | T#1 r4, unchanged |
+|---|---:|---:|---:|---:|---:|
+| T#2 | +19.4 ± 4.9 pp | 0 | r3: +28.5 pp | +8.1 pp | −3.2 pp |
+| T#1 | +10.9 ± 5.5 pp | 2 | r4, holds back: +20.9 pp | +4.5 pp | (tuned here) |
+| T#3 | +15.3 ± 7.2 pp | 0 | r5: +24.3 pp | +4.3 pp | −12.3 pp |
+| T#7 | +4.8 ± 5.7 pp | 2 | r2, holds back: +15.9 pp | −0.1 pp | +11.1 pp |
+| FreeInference | +12.3 ± 13.4 pp | 2 | r6, holds back: +38.9 pp | (tuned here) | +2.7 pp |
+| Chutes | +8.8 ± 3.8 pp | 1 | r4, holds back: +16.6 pp | +6.1 pp | +13.0 pp |
+| Bailian coder | +17.9 ± 4.1 pp | 3 | r3, holds back: +22.5 pp | −3.5 pp | −26.2 pp |
+| Bailian thinking | +11.3 ± 5.2 pp | 1 | r1: +16.7 pp (p99 1.71x LRU's) | +0.0 pp | −8.8 pp |
+| Mooncake toolagent | +5.5 ± 2.0 pp | 0 | r6: +7.4 pp | +1.7 pp | +0.2 pp |
+
+- **11 of 54 runs hold requests back, and the best run does so on five of the nine traces** (T#1, T#7,
+  FreeInference, Chutes, Bailian coder). On the three traces where no run tried it, the best run is a plain
+  reordering. Holding back does not guarantee a good run (T#1 r2 +7.4 pp, Bailian coder r2 +11.3 pp).
+- **The policies do not carry over unchanged.** FreeInference r6 on the other eight traces is below the tuned
+  agents' mean on all eight; T#1 r4 loses to LRU on four of eight (Bailian coder −26.2 pp). The mechanism is
+  shared, the thresholds are fitted to each trace's time scale. One discovered policy is not a new universal
+  baseline; tuning per workload is what pays.
+- For the talk: the wide spread of the joint cell is mostly whether a run finds cache-aware admission. A hint in
+  the task text, or a team that keeps a mechanism list across runs, is the obvious way to narrow it. Not run.
+- Reach: simulator only, one cell, six runs per trace; the two carried-over policies are the two largest
+  hold-back wins, not a sample.
+
+## 44. Scheduling transfer, more jobs (GPU; each job has its own LRU run on its node)
+
+Same method as section 40 (`scripts/sched_transfer.py`, `results/sched-transfer.md`): gains against the LRU, first
+come, first served run of the same job, over the requests that completed in every run of the job and in every
+simulator twin. One run per policy.
+
+**Job C, 3728375, node gh151: T#1 held-out, 0.6x, 13,000 blocks, 6,946 requests compared.** LRU: goodput 53.1%
+on the GPU and 50.6% simulated; p99 first-token time 8.4 and 10.3 s.
+
+| Policy | Goodput gain, GPU | simulator | Mean latency, GPU | simulator | p99 first-token time, GPU | simulator | Hit ratio gain, GPU | simulator |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| LRU eviction, shortest prompt first | +7.1 pp | +5.6 pp | −5% | −4% | 20.1 s | 35.0 s | +0.0 pp | +1.0 pp |
+| Joint agent (`agent_t1_both_latency_guard_r1`) | +11.4 pp | +12.0 pp | −27% | −30% | 4.1 s | 4.9 s | +7.5 pp | +9.3 pp |
+
+**Job B, 3728517, node gh113: T#2 held-out, 1.0x, 8,000 blocks, 3,913 requests compared.** LRU: goodput 56.3%
+on the GPU and 59.4% simulated; mean latency 6,283 and 5,602 ms; p99 11.5 and 9.8 s.
+
+| Policy | Goodput gain, GPU | simulator | Mean latency, GPU | simulator | p99 first-token time, GPU | simulator | Hit ratio gain, GPU | simulator |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Continuum-style (eviction and queue order) | +16.1 pp | +15.1 pp | +13% | +21% | 25.3 s | 22.7 s | +2.3 pp | +2.6 pp |
+| LFU eviction, first come first served | +3.2 pp | +12.2 pp | −17% | −21% | 7.0 s | 6.0 s | −7.5 pp | −5.8 pp |
+| Eviction-only agent (`agent_t2_kv_goodput_r2`) | +19.3 pp | +18.1 pp | −34% | −28% | 5.1 s | 5.3 s | +4.9 pp | +5.0 pp |
+
+- **Scheduling transfers on a second trace.** On T#1 the joint agent's goodput gain is +11.4 pp measured against
+  +12.0 pp predicted, latency −27% against −30%, and it halves the tail on both (4.1 s against LRU's 8.4 s).
+  Shortest prompt first gains goodput and pays in the tail on both, with the simulator overstating the tail
+  (35.0 s predicted, 20.1 s measured).
+- **The Continuum-style baseline transfers too,** including its cost: more goodput, higher mean latency and
+  more than twice LRU's tail, on the GPU as in the simulator.
+- **On T#2 hardware the ranking is the simulator's:** joint agent +30.1 pp with latency −34% and p99 10.3 s
+  (job A, its own LRU run); eviction-only agent +19.3 pp, −34%, p99 5.1 s; Continuum-style +16.1 pp, +13%,
+  p99 25.3 s. These are from two jobs on two nodes, each against its own LRU run, one run per policy; the
+  run-to-run noise measured in section 38 is about 2 pp of goodput.
+- **LFU's goodput does not reproduce.** +3.2 pp here against +12.2 pp simulated, and against +10.5 pp in the
+  earlier GPU job on node gh072 (section 14). Its latency gain does reproduce (−17% here, −21% there and in the
+  simulator), and its hit ratio falls further than predicted (−7.5 against −5.8 pp). This node's LRU run is 12%
+  slower than the simulator, so more requests sit near the 2 s goodput threshold. One run; not chased further.
+
+**Addendum to sections 39 and 41 (02:35 on 5 Dec).** `results/multi-agent.md` now uses all six single-agent runs
+of the cell. Single agent (n = 6) against the team's final policy (n = 3), goodput gain and lines of code:
+T#2 +19.4 ± 4.9 pp, 132 ± 37 lines against +18.9 ± 6.3 pp, 48 ± 4; T#3 +15.3 ± 7.2, 128 ± 12 against
++14.2 ± 10.3, 57 ± 39; Bailian coder +17.9 ± 4.1, 152 ± 35 against +16.4 ± 3.8, 81 ± 36; Mooncake +5.5 ± 2.0,
+93 ± 25 against +4.6 ± 0.2, 32 ± 5. The conclusion is unchanged: level on score, policies a third to a half as
+long.
+
+**Job D, 3728861, node gh141: T#1 held-out, 0.6x, 13,000 blocks, 7,148 requests compared.** LRU: goodput 54.6%
+on the GPU and 49.3% simulated; p99 8.1 and 10.4 s.
+
+| Policy | Goodput gain, GPU | simulator | Mean latency, GPU | simulator | p99 first-token time, GPU | simulator | Hit ratio gain, GPU | simulator |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Continuum-style (eviction and queue order) | +4.9 pp | +7.4 pp | −3% | −1% | 22.4 s | 30.4 s | +3.1 pp | +5.6 pp |
+
+- On T#1 hardware the joint agent (job C: +11.4 pp, latency −27%, p99 4.1 s against LRU's 8.4 s) is ahead of
+  the Continuum-style baseline (+4.9 pp, −3%, p99 22.4 s against LRU's 8.1 s), as the simulator predicted
+  (+12.0 against +7.4 pp). Two jobs, two nodes, one run each.
+- The simulator overstates the Continuum-style gain here by 2.5 pp and the tail by 8 s; direction and ranking
+  hold.
+
+**Job E, 3728965, node gh152: Bailian coder held-out, first 150 s of the window, 0.12x, 13,000 blocks, 947
+requests compared.** The first real (non-UniCache) trace with a scheduling policy on hardware. One run per policy.
+
+| | LRU goodput | LRU mean latency | LRU p99 first-token time | LRU median inter-token time | Agent: goodput gain | mean latency | p99 against LRU's | hit ratio gain |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| GPU, 0.12x | 38.2% | 47.7 s | 47.5 s | 44.2 ms | +20.3 pp | −19% | 1.22x (58.2 s) | +8.0 pp |
+| Simulator, 0.12x (the twin) | 74.8% | 26.7 s | 21.4 s | 27.0 ms | +10.3 pp | −11% | 1.49x (31.9 s) | +8.4 pp |
+| Simulator, 0.14x | 38.9% | 44.0 s | 49.1 s | 37.4 ms | +21.0 pp | −17% | 1.26x (61.7 s) | +7.5 pp |
+| Simulator, 0.16x | 18.8% | 80.2 s | 115.9 s | 39.1 ms | +11.6 pp | −16% | 1.09x (126.6 s) | +7.6 pp |
+
+Agent: `agent_bc_both_latency_guard_r3` (eviction and queue order; it holds requests back: the hook was asked
+15,265 times, changed the queue 14,791 times, 0 invalid answers).
+
+- **Direction transfers.** On hardware the joint agent raises goodput by 20.3 pp and cuts mean latency by 19%,
+  and it lengthens the tail (p99 1.22 times LRU's), as the simulator said it would.
+- **The level does not, at the same nominal load.** The GPU is slower than the simulator on this trace: LRU's
+  median inter-token time is 44 ms against 27 ms, and 58% of requests miss the 2 s first-token target against
+  22%. The timing model was fitted on the UniCache traces; these requests have long answers (820 output tokens
+  on average), so many decode at once.
+- **A load shift of about 15% reconciles them.** The simulator at 0.14x matches the GPU at 0.12x on every
+  column: LRU goodput 38.9 against 38.2%, latency 44.0 against 47.7 s, p99 49.1 against 47.5 s; agent gain
+  +21.0 against +20.3 pp, latency −17 against −19%, p99 1.26x against 1.22x. The 0.14x was picked after seeing
+  the GPU numbers, from a scan of five loads (0.14 to 0.24x; `runs/stage3-sim/bc-load-match/`), so this is a
+  fit with one free parameter, not a prediction. The trace also sits on a steep knee: LRU goodput falls from
+  75% to 39% to 19% between 0.12x, 0.14x and 0.16x in the simulator, so a small speed error moves the level a lot.
+- For the talk: on this trace the simulator predicts the sign and, after a 15% load correction, the size. The
+  simulator's Bailian coder numbers at a nominal load should be read as "a load about 15% lower on hardware".
+  Whether the same shift holds on the other long-answer traces (Bailian thinking, Mooncake) is untested.
+
+**Job F, 3729230, node gh058: T#2 held-out, 1.0x, 8,000 blocks, 4,000 requests compared.** The team's final T#2
+policy (`agent_t2_both_latency_guard_glia_r3`, 66 lines with comments: three eviction tiers and a 10 s head
+start for sessions with nothing cached). LRU: goodput 55.9% on the GPU and 60.3% simulated; p99 12.4 and 9.8 s.
+
+| Policy | Goodput gain, GPU | simulator | Mean latency, GPU | simulator | p99 first-token time, GPU | simulator | Hit ratio gain, GPU | simulator |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Team's policy (eviction and queue order) | +29.1 pp | +27.0 pp | −39% | −31% | 10.8 s | 10.1 s | +8.2 pp | +8.0 pp |
+
+- The short, explained policy transfers: +29.1 pp on hardware against +27.0 pp simulated, with a tail no longer
+  than LRU's on the same node (10.8 against 12.4 s). The hook was asked 10,710 times and changed the queue 742
+  times, with no invalid answer.
+- It is level on hardware with the single agent's policy of job A (+30.1 pp, 151 lines of code against 48; two
+  jobs on two nodes, one run each, noise about 2 pp).
+
+**All scheduling-transfer jobs of the night** (one run per policy; gain is against the LRU run of the same job):
+
+| Job | Trace | Policy | Goodput gain, GPU | simulator | Mean latency, GPU | simulator |
+|---|---|---|---:|---:|---:|---:|
+| A | T#2 | shortest prompt first | +31.6 pp | +31.3 pp | −16% | −8% |
+| A | T#2 | joint agent (single) | +30.1 pp | +30.2 pp | −34% | −32% |
+| F | T#2 | joint agent (team) | +29.1 pp | +27.0 pp | −39% | −31% |
+| B | T#2 | Continuum-style | +16.1 pp | +15.1 pp | +13% | +21% |
+| B | T#2 | eviction-only agent | +19.3 pp | +18.1 pp | −34% | −28% |
+| B | T#2 | LFU | +3.2 pp | +12.2 pp | −17% | −21% |
+| C | T#1 | shortest prompt first | +7.1 pp | +5.6 pp | −5% | −4% |
+| C | T#1 | joint agent (single) | +11.4 pp | +12.0 pp | −27% | −30% |
+| D | T#1 | Continuum-style | +4.9 pp | +7.4 pp | −3% | −1% |
+| E | Bailian coder slice | joint agent (single) | +20.3 pp | +10.3 pp (+21.0 pp at a 15% higher load) | −19% | −11% (−17%) |
+
+Eight of the nine goodput gains on the UniCache traces are within 2.5 pp of the simulator; LFU is the exception
+(9 pp). The Bailian coder slice needs a 15% load correction. Total GPU time for these jobs and the parity
+job: 4.6 node-hours on one GPU each.
+
+## 45. Bailian thinking: a calmer tuning load does not rescue the tail limit (simulator, 3 runs)
+
+Question left open by section 37: the joint agents break the held-out tail on Bailian thinking (p99 1.4 to 2.0
+times LRU's) although every selected policy is inside the limit (1.10 times LRU's p99) on the tune window.
+
+What the tune window looks like under LRU (`runs/bt-load-scan`):
+
+| Tune load | Goodput | Mean latency | p99 first-token time |
+|---|---:|---:|---:|
+| 0.05x | 93.0% | 70 s | 322 s |
+| 0.07x | 81.3% | 93 s | 437 s |
+| 0.08x | 70.6% | 131 s | 490 s |
+| 0.1x (used so far) | 63.6% | 239 s | 1,053 s |
+
+Held-out at 0.16x under LRU: 60.3%, 96 s, 214 s. So at 0.1x the tune hour is far deeper in overload than the
+held-out hour, and all submissions of the six runs sit within 0.98 to 1.08 times LRU's p99: the limit never
+binds. Free check before spending runs: the six selected policies replayed on the tune window at 0.07x are at
+1.04 to 1.28 times LRU's p99, and four of six would be rejected. That looked promising, so three new runs were
+tuned at 0.07x (`runs/bt-calm`, same cell, 26 to 30 submissions used).
+
+| Tuned at | n | Tune p99 against LRU's | Held-out 0.16x: goodput gain | Mean latency | p99 against LRU's | Held-out 0.14x: goodput gain | p99 against LRU's |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 0.1x | 6 | 1.03 to 1.08x | +11.3 ± 5.2 pp | −14 ± 5% | 1.63 ± 0.22x | +3.3 ± 2.0 pp | 1.13 ± 0.07x |
+| 0.07x | 3 | 1.00 to 1.05x | +9.5 ± 3.0 pp | −9 ± 1% | 1.88 ± 0.23x | +3.0 ± 1.0 pp | 1.14 ± 0.21x |
+
+- **Negative result.** The new runs respect the limit where it now binds (tune p99 1.00 to 1.05 times LRU's) and
+  still run the held-out tail to 1.64 to 2.09 times LRU's, no better than before. The worst first-token time on
+  held-out is about twice LRU's in all three runs, against 1.07 to 1.20 times on the tune window.
+- So on this trace the tail does not carry from one hour to the next: a p99 limit checked on the tune hour, at
+  either load, or at two loads (section 37), does not protect the next hour. None of the three policies holds
+  requests back; the reordering itself starves something in the second hour that the first hour does not have.
+- What this leaves for Bailian thinking: report the joint cell with its tail, or use the eviction-only agent
+  (+1.8 ± 0.4 pp, p99 0.96 times LRU's). A limit on the worst wait built into the policy (a hard age cap enforced
+  by the harness, not learned) is the untested alternative. Not run.
+- Reach: one trace, three runs, simulator.
+
+## 46. Bailian thinking: a waiting-time cap enforced outside the policy (simulator, no new agent runs)
+
+Question: sections 37 and 45 showed that a p99 limit checked on the tune hour does not protect the held-out hour
+on this trace. Does a hard cap on waiting time, enforced by the harness and not by the policy, protect it, and
+what does it cost?
+
+Setup: the six selected policies of the cell "eviction and scheduling, mean latency with the p99 limit" (tuned at
+0.1x), unchanged except for a wrapper around their queue order: a request that has waited longer than the cap is
+admitted first, oldest first, whatever the policy answered. Eviction is untouched. Held-out, 0.16x, 13,000
+blocks. LRU with first come, first served: goodput 60.3%, mean latency 96.1 s, p99 first-token time 214.2 s,
+longest 234.5 s. `scripts/age_cap.py`, `results/age-cap.md`, replays in `runs/age-cap/`.
+
+| Cap on waiting time | n | Goodput gain | Mean latency | p99 first-token time against LRU's | Longest first-token time against LRU's | Policies within 1.10x of LRU's p99 |
+|---|---:|---:|---:|---:|---:|---:|
+| none (as tuned) | 6 | +11.3 ± 5.2 pp | −14 ± 5% | 1.63 ± 0.22x | 3.43 ± 1.07x | 0 of 6 |
+| 30 s | 6 | +3.5 ± 1.6 pp | −3 ± 1% | 0.99 ± 0.02x | 1.01 ± 0.03x | 6 of 6 |
+| 60 s | 6 | +3.7 ± 2.1 pp | −1 ± 2% | 1.04 ± 0.02x | 1.09 ± 0.03x | 6 of 6 |
+| 120 s | 6 | +5.1 ± 2.7 pp | −1 ± 2% | 1.07 ± 0.05x | 1.19 ± 0.06x | 4 of 6 |
+| 240 s | 6 | +7.9 ± 5.1 pp | −8 ± 6% | 1.19 ± 0.04x | 1.27 ± 0.07x | 0 of 6 |
+
+- **The cap protects the tail.** With a cap of 30 or 60 s all six policies are inside 1.10 times LRU's p99, and
+  the longest wait falls from 3.4 times LRU's to 1.0 to 1.1 times.
+- **It costs about two thirds of the goodput gain and nearly all of the latency gain.** +3.5 to +3.7 pp instead
+  of +11.3 pp; mean latency −1 to −3% instead of −14%. On this overloaded hour most of the joint policies' gain
+  was bought by making long requests wait.
+- **What is left is still about twice the eviction-only agent** (+1.8 ± 0.4 pp at 0.96 times LRU's p99, section
+  42), at an equal tail.
+- **It is not clearly ahead of the hand-written aged queue order.** Shortest prompt first with aging (LRU
+  eviction) gives +2.2 pp at 1.05 times LRU's p99 on the same replay (mean latency +1%), inside the capped
+  agents' spread (SD 1.6 to 2.1 pp). Plain shortest prompt first gives +19.0 pp at 3.27 times LRU's p99: on this
+  hour goodput can be bought with the tail by any policy.
+- **Scope.** The caps were scanned on the held-out hour; none was chosen on the tune hour. Choosing the cap on
+  tune would fail for the reason of section 45 (at the tune load the limit never binds, so "no cap" would be
+  picked). A cap is therefore an operator setting, like a service target, not something the agent tunes. The
+  policies were not re-tuned with the cap in place; an agent that knows the cap might recover part of the loss.
+  One trace, one load, simulator only.
+
+## 47. Night of 5 to 6 December: levers, team as default, clairvoyant reference, whole-engine agent, drift loops
+
+Full record: `results/night-2026-12-06.md` (a hand-written summary, then every table; built by
+`scripts/build_night_report.py`). About 113 agent runs on the laptop and 5 GPU jobs (4.2 GPU-hours). "Part" below
+refers to that file. Gains are against LRU with first come first served on the same replay; simulator, held-out,
+unless the row says GPU.
+
+| # | Question | Answer | Part |
+|---:|---|---|---:|
+| 1 | Does adding scheduling to eviction help? | Yes on 7 of 9 traces (both better than eviction only); level on T#2 and Bailian thinking (faster there, but the tail goes over the limit) | 1 |
+| 2 | Does exposing both help over exposing scheduling alone? | On 4 of 9 traces (T#1, T#7, Chutes, Bailian coder); level on 5. Never worse | 1 |
+| 3 | Did the joint agents use both halves? | Single agents: 40 of 54 policies use both, 7 eviction only, 7 queue order only, 0 neither. On T#3 they under-use scheduling: +15.3 pp jointly against +29.7 pp for scheduling-only agents | 1, 2 |
+| 4 | Can the team be the default instead of a single agent? | On goodput yes: within one single-agent SD on all nine traces, with policies about half the size. On latency it is more than one SD behind on Chutes and Bailian thinking | 3 |
+| 5 | Does the team structure alone stop tail gaming? | No. With a raw goodput score the team gains +61.8 pp on T#3 with p99 first-token time 19x LRU's, like single agents (27x). The score stops it, not the roles | 4 |
+| 6 | Does the timing fit matter for tuning? | On T#2, less than expected: a team tuned in the untuned simulator gains +22.7 ± 7.0 pp in the fitted one (fitted team: +18.9 ± 6.3), but one of three policies breaks the tail (3.03x). Its best policy transfers to the GPU (+27.1 pp, p99 0.80x) | 4, 6 |
+| 7 | How far are agents from a clairvoyant policy? | Far on the UniCache traces and FreeInference (agents +5 to +19 pp against +29 to +56 pp); at or above it on Chutes, Bailian coder and Bailian thinking | 5 |
+| 8 | Do team policies hold on the real GPU? | T#2 yes (+32.1 pp GPU against +28.1 pp simulator). Bailian coder yes on goodput, but p99 1.39x. T#1 only partly (+5.7 against +14.2 pp, p99 1.82x). T#3 no on goodput (+2.3 against +16.8 pp), yes on latency (-13% against -14%) | 6 |
+| 9 | Does our small interface cost anything against an agent that edits the whole engine? | Not on the score: -11 ± 2% latency against the team's -12 ± 3% on T#3. On goodput the whole-engine agent is ahead, +25.2 ± 5.4 against +14.2 ± 10.3 pp (1.6 standard errors) | 7 |
+| 10 | Does a weekly drift check with a gate and memory pay? | It is safe and cheap but leaves gain behind: +1.4 ± 1.0 pp with 6.7 team runs, against +3.0 ± 0.3 pp for re-tuning every week (18 runs) and +2.0 ± 1.5 pp for keeping the first accepted policy | 8 |
+| 11 | Hourly drift check: which settings, and does a one-hour team re-tune help? | Check hourly, confirm after 3 degraded checks, 6-hour lookback. A team re-tune was ready within the hour and passed the gate in 3 of 3 loops, but it did not beat a library switch on goodput (82.1% against 82.0%), and at the one drift point studied in depth none of 12 team policies beat the deployed one. Experience notes: no measured effect | 9 |
+
+- **Incidents:** the weekly drift loop was restarted at 00:41 after a review found two bugs (three week-0 runs lost,
+  kept in `runs/online-agents/aborted-0034-*`, in no table); one GPU run died on a policy's own `stats()` (hooks
+  now catch it; re-run in job 3735490); the hourly closed loop has one team re-tune per repeat instead of two.
+- **Not run:** scheduling only at n = 6 on the production traces, the tail-auditor side test, the hourly loop
+  without experience notes (usage budget).

@@ -1,0 +1,47 @@
+{
+  "chutes_112h_single_trace": {
+    "default_112h_gp": 81.26,
+    "default_surge_gp": 27.3,
+    "single_win_112h_gp": 81.25,
+    "single_win_surge_gp": 27.0,
+    "grid_112h_gp": 82.71,
+    "grid_surge_gp": 29.5,
+    "agent_112h_gp_mean": 84.65,
+    "agent_112h_gp_sd": 0.08,
+    "agent_surge_gp_mean": 40.6,
+    "agent_surge_gp_sd": 0.9
+  },
+  "combined_90h_3regime": {
+    "default_time_gp": 51.7,
+    "single_win_time_gp": 55.7,
+    "grid_time_gp": 58.0,
+    "agent_time_gp_mean": 62.2,
+    "agent_time_gp_sd": 6.49,
+    "phases": {
+      "P1_chat": {
+        "lru": 64.7,
+        "sw": 77.2,
+        "grid": 65.9,
+        "agent": 77.2
+      },
+      "P2_coding": {
+        "lru": 47.7,
+        "sw": 55.2,
+        "grid": 60.1,
+        "agent": 59.8
+      },
+      "P3_reasoning": {
+        "lru": 41.0,
+        "sw": 33.3,
+        "grid": 46.8,
+        "agent": 50.6
+      }
+    },
+    "viol_hrs": {
+      "lru": 0,
+      "sw": 4,
+      "grid": 21,
+      "agent_mean": 4
+    }
+  }
+}

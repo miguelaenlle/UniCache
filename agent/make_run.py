@@ -87,7 +87,9 @@ GOAL = {"goodput": "Your job is to edit `policy.py` so that the server meets its
         "latency": "Your job is to edit `policy.py` so that requests finish as soon as possible.",
         "latency_guard": "Your job is to edit `policy.py` so that requests finish as soon as possible, without\n"
                          "making the slowest requests slower.",
-        "session": "Your job is to edit `policy.py` so that multi-turn sessions finish as soon as possible."}
+        "session": "Your job is to edit `policy.py` so that multi-turn sessions finish as soon as possible.",
+        "latency_guard2": "Your job is to edit `policy.py` so that requests finish as soon as possible, without\n"
+                          "making the slowest requests slower, at this load and at a higher one."}
 SCORE = {"goodput": "**Goodput**: the share of requests whose time to first token is at most 2 s and\n"
                     "whose mean time between tokens is at most 50 ms. Higher is better.",
          "latency": "**Mean latency**: the time from a request's arrival to its last token, averaged over\n"
@@ -104,7 +106,14 @@ SCORE = {"goodput": "**Goodput**: the share of requests whose time to first toke
                     "client sends each turn a fixed think time after the previous answer ends. The score is the\n"
                     "time a session with more than one request spends in the server (the sum, over its requests,\n"
                     "of arrival to last token), averaged over those sessions, in ms. Lower is better. Each report\n"
-                    "also gives the same figure for single-request sessions and the mean latency of all requests."}
+                    "also gives the same figure for single-request sessions and the mean latency of all requests.",
+         "latency_guard2": "**Mean latency, with a limit on the tail at two loads.** Mean latency is the time from a request's\n"
+                           "arrival to its last token, averaged over all requests, in ms; lower is better. Every submission is\n"
+                           "replayed twice: on the traffic as it is, and with arrivals 1.3 times faster. A submission counts only\n"
+                           "if its 99th-percentile time to first token is at most 10% above the starting policy's in BOTH replays.\n"
+                           "`./bin/submit` prints both limits and whether a submission is within them; reports carry the second\n"
+                           "replay's tail as `stress_ttft_p99_ms`. The score is the mean latency of the first replay. The policy\n"
+                           "will later serve traffic whose load differs from this window's, which is why the second replay exists."}
 
 # ---- arms: what the agent may change ------------------------------------------------
 # kv     eviction policy only (scheduling stays first come, first served); the text above
@@ -364,6 +373,7 @@ def main():
     ap.add_argument("--speedup", type=float, required=True)
     ap.add_argument("--blocks", type=int, default=12999)
     ap.add_argument("--timing-model", type=Path, default=ROOT / "models/gh200-qwen3-32b-fp8-v4.json")
+    ap.add_argument("--untuned-timing", action="store_true", help="replay with the simulator's untuned timing tables instead of a fitted model")
     ap.add_argument("--max-submissions", type=int, default=30)
     ap.add_argument("--minutes", type=int, default=60)
     ap.add_argument("--start-policy", type=Path, help="start policy.py from this file instead of the default (submission 0 is still the default)")
@@ -371,7 +381,7 @@ def main():
     ap.add_argument("--sweep-pack", type=Path, help="folder from scripts/make_sweep_pack.py: heuristic results and a traffic "
                                                     "profile of the tune window, copied into the workspace as sweep/")
     ap.add_argument("--arm", default="kv", choices=list(ARM), help="what the agent may change: eviction, scheduling order, or both")
-    ap.add_argument("--objective", default="goodput", choices=["goodput", "latency", "latency_guard", "session"],
+    ap.add_argument("--objective", default="goodput", choices=["goodput", "latency", "latency_guard", "session", "latency_guard2"],
                     help="what the agent is scored on and what selects its best submission")
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args()
@@ -384,7 +394,7 @@ def main():
     # The held-out window is written by agent/finalize.py after the agent has stopped.
     cfg = {"name": args.name, "tune_trace": str(private / "tune.jsonl"), "heldout_trace": str(private / "heldout.jsonl"),
            "tune_source": args.tune.name, "heldout_source": args.heldout.name, "speedup": args.speedup,
-           "blocks": args.blocks, "timing_model": str(args.timing_model.resolve()),
+           "blocks": args.blocks, "timing_model": None if args.untuned_timing else str(args.timing_model.resolve()),
            "max_submissions": args.max_submissions, "minutes": args.minutes, "deadline": 4e9, "replay_timeout_s": 300,
            "objective": args.objective, "arm": args.arm, "sweep_pack": str(args.sweep_pack.resolve()) if args.sweep_pack else None}
     (run / "run.json").write_text(json.dumps(cfg, indent=1))

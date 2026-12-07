@@ -25,10 +25,10 @@ SOCKET = "ssh -o ControlPath=" + str(Path.home() / ".ssh/cm/%r@%h:%p") + " -o Ba
 
 
 def replay(cfg, trace, policy, out):
-    from submit import policy_flags
+    from submit import policy_flags, timing_flags
     flags = ["--policy", "lru"] if policy == "lru" else policy_flags(cfg.get("arm", "kv"), Path(policy))
     cmd = [str(PY), str(ROOT / "scripts/run_replay.py"), "--trace", trace, *flags,
-           "--blocks", str(cfg["blocks"]), "--speedup", str(cfg["speedup"]), "--timing-model", cfg["timing_model"],
+           "--blocks", str(cfg["blocks"]), "--speedup", str(cfg["speedup"]), *timing_flags(cfg),
            "--out", str(out)]
     subprocess.run(cmd, check=True, capture_output=True)
     return json.loads((out / "summary.json").read_text())
@@ -74,6 +74,8 @@ def main():
     ok = [r for r in reports if r["status"] == "ok"]
     from submit import ranker
     best = max(ok, key=ranker(cfg.get("objective", "goodput"), reports[0]))
+    if cfg.get("final_submission") is not None:  # multi-agent runs name their policy themselves (agent/run_glia.sh)
+        best = next(r for r in ok if r["submission"] == cfg["final_submission"])
     lru_tune = reports[0]
     policy = run / "submissions" / f"{best['submission']:03d}" / "policy.py"
     from make_run import ARM
@@ -91,7 +93,8 @@ def main():
         "speedup": cfg["speedup"], "blocks": cfg["blocks"], "objective": cfg.get("objective", "goodput"), "arm": arm,
         "submissions": len(reports) - 1, "ok_submissions": len(ok) - 1,
         "rejected_or_failed": len(reports) - len(ok),
-        "selected_submission": best["submission"],
+        "selected_submission": best["submission"], "best_submission": cfg.get("best_submission"),
+        "research_submissions": cfg.get("research_submissions"), "variant": cfg.get("variant", "single"),
         "tune": {"lru_goodput_pct": lru_tune["goodput_pct"], "agent_goodput_pct": best["goodput_pct"],
                  "gain_pp": round(best["goodput_pct"] - lru_tune["goodput_pct"], 3),
                  "curve": [r.get("goodput_pct") for r in reports]},

@@ -1,0 +1,78 @@
+{
+ "submission": 19,
+ "status": "ok",
+ "goodput_pct": 75.444,
+ "hit_ratio_pct": 19.511,
+ "recomputed_after_eviction_pct": 38.828,
+ "ttft_mean_ms": 4383.74,
+ "ttft_p50_ms": 694.42,
+ "ttft_p90_ms": 14307.18,
+ "ttft_p99_ms": 52053.44,
+ "ttft_max_ms": 85421.29,
+ "itl_mean_ms": 33.808,
+ "latency_mean_ms": 30868.56,
+ "sched_hook": {
+  "order_calls": 106693,
+  "reordered": 2711,
+  "invalid_orders": 0,
+  "held": 0,
+  "error": null,
+  "policy": {
+   "calls": 106693,
+   "longest_queue": 48,
+   "policy_seconds": 0.3021,
+   "policy": {}
+  }
+ },
+ "evictions": 3477131,
+ "invalid_victims": 0,
+ "lru_fallbacks": 0,
+ "replay_seconds": 20.4,
+ "policy_stats": {},
+ "breakdown": {
+  "prompt 2k-4k": {
+   "requests": 1528,
+   "goodput_pct": 84.7,
+   "hit_ratio_pct": 3.1
+  },
+  "prompt 512-2k": {
+   "requests": 2037,
+   "goodput_pct": 88.8,
+   "hit_ratio_pct": 7.0
+  },
+  "prompt<512": {
+   "requests": 1258,
+   "goodput_pct": 90.9,
+   "hit_ratio_pct": 20.1
+  },
+  "prompt>=4k": {
+   "requests": 5317,
+   "goodput_pct": 64.0,
+   "hit_ratio_pct": 21.5
+  },
+  "turn 1": {
+   "requests": 6243,
+   "goodput_pct": 79.4,
+   "hit_ratio_pct": 11.6
+  },
+  "turns 2-5": {
+   "requests": 3350,
+   "goodput_pct": 70.7,
+   "hit_ratio_pct": 24.1
+  },
+  "turns 21+": {
+   "requests": 7,
+   "goodput_pct": 57.1,
+   "hit_ratio_pct": 56.0
+  },
+  "turns 6-20": {
+   "requests": 540,
+   "goodput_pct": 59.1,
+   "hit_ratio_pct": 41.0
+  }
+ },
+ "multi_sessions": 1845,
+ "multi_session_mean_ms": 82864.2,
+ "single_sessions": 4398,
+ "single_session_mean_ms": 36408.1
+}

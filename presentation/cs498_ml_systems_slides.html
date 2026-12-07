@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Towards Safe, Interpretable, Practical Online Autoresearch for LLM Resource Management</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --slide-bg: #ffffff;
+    --ink: #0f172a;
+    --body: #334155;
+    --muted: #64748b;
+    --border: #cbd5e1;
+    --soft: #f8fafc;
+    --blue: #1d4ed8;
+    --blue-soft: #eff6ff;
+    --green: #047857;
+    --green-soft: #ecfdf5;
+    --amber: #b45309;
+    --amber-soft: #fffbeb;
+    --red: #dc2626;
+    --red-soft: #fef2f2;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: Calibri, "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 16px 64px;
+    gap: 24px;
+  }
+  .controls {
+    position: fixed;
+    bottom: 14px;
+    right: 20px;
+    background: rgba(15, 23, 42, 0.9);
+    color: #fff;
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    z-index: 100;
+  }
+  .controls button {
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.3);
+    color: #fff;
+    padding: 3px 9px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12px;
+  }
+  .slide {
+    width: 960px;
+    height: 540px;
+    background: var(--slide-bg);
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    box-shadow: 0 8px 26px rgba(15, 23, 42, 0.07);
+    padding: 18px 34px 22px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+  }
+  .slide-header {
+    border-bottom: 2.2px solid var(--ink);
+    padding-bottom: 8px;
+    margin-bottom: 14px;
+  }
+  .slide-header h2 {
+    font-size: 29.3px; /* 22pt */
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .slide-num {
+    position: absolute;
+    right: 34px;
+    bottom: 12px;
+    font-size: 21.3px; /* 16pt */
+    color: var(--muted);
+  }
+  .lr-grid {
+    display: grid;
+    grid-template-columns: 39% 61%;
+    gap: 18px;
+    flex: 1;
+    align-items: start;
+  }
+  .lr-arch {
+    display: grid;
+    grid-template-columns: 33% 67%;
+    gap: 14px;
+    flex: 1;
+    align-items: start;
+  }
+  ul.interp {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding-top: 2px;
+  }
+  ul.interp li {
+    font-size: 21.3px; /* 16pt */
+    line-height: 1.2;
+    color: var(--body);
+  }
+  ul.interp li .dot { color: var(--blue); font-weight: 800; }
+  ul.interp li strong { color: var(--ink); font-weight: 700; }
+  .box {
+    border-radius: 8px;
+    padding: 8px 12px;
+    border: 1.8px solid var(--border);
+    background: var(--soft);
+    font-size: 21.3px; /* 16pt */
+    line-height: 1.2;
+  }
+  .box-green { background: var(--green-soft); border-color: var(--green); }
+  .box-blue { background: var(--blue-soft); border-color: var(--blue); }
+  .box-red { background: var(--red-soft); border-color: var(--red); }
+  table.clean-tbl {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 21.3px; /* 16pt */
+  }
+  table.clean-tbl th, table.clean-tbl td {
+    padding: 6px 5px;
+    border: 1px solid var(--border);
+    text-align: center;
+    line-height: 1.12;
+  }
+  table.clean-tbl th:first-child, table.clean-tbl td:first-child { text-align: left; font-weight: 700; padding-left: 8px; }
+  table.clean-tbl th { background: var(--soft); color: var(--body); border-bottom: 2px solid var(--ink); }
+  table.clean-tbl tr.ours td { background: var(--green-soft); font-weight: 700; }
+  .c-green { color: var(--green); font-weight: 700; }
+  .c-red { color: var(--red); font-weight: 700; }
+  .c-amber { color: var(--amber); font-weight: 700; }
+  .c-blue { color: var(--blue); font-weight: 700; }
+  .c-muted { color: var(--muted); }
+  .ref-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-top: 2px;
+    font-size: 21.3px; /* 16pt */
+    line-height: 1.18;
+  }
+  @media print {
+    body { background: #fff; padding: 0; gap: 0; }
+    .controls { display: none; }
+    .slide { box-shadow: none; border: none; page-break-after: always; }
+  }
+</style>
+</head>
+<body>
+
+<div class="controls">
+  <button onclick="jump(-1)">◀ Prev</button>
+  <span id="counter">1 / 12</span>
+  <button onclick="jump(1)">Next ▶</button>
+</div>
+
+<!-- SLIDE 1 -->
+<section class="slide" style="justify-content:center; padding-left:52px;">
+  <div style="border-left: 9px solid var(--blue); padding-left: 26px;">
+    <h1 style="font-size:38.6px; line-height:1.15; font-weight:700; color:var(--ink); margin-bottom:20px;">
+      Towards Safe, Interpretable, Practical Online Autoresearch for LLM Resource Management
+    </h1>
+    <div style="font-size:25.3px; font-weight:700; color:var(--blue); margin-bottom:26px;">
+      Team 8: Coding Agents for Prefix-Cache Policy Optimization
+    </div>
+    <div style="font-size:22px; font-weight:700; color:var(--ink); margin-bottom:8px;">
+      Miguel Aenlle, Albert Bogdan, Josef Hiller, Danh Nguyen, Steven Piotrowski
+    </div>
+    <div style="font-size:21.3px; color:var(--muted);">
+      University of Illinois Urbana-Champaign &nbsp;·&nbsp; CS 498 Machine Learning Systems
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 2 -->
+<section class="slide">
+  <div class="slide-header"><h2>Problem: Static Serving Policies Flip Across Workloads</h2></div>
+  <div class="lr-grid">
+    <ul class="interp">
+      <li><span class="dot">•</span> <strong>Coupled serving bottlenecks:</strong> latency depends jointly on which prefix blocks stay cached and which queued requests enter the next batch [1, 2].</li>
+      <li><span class="dot">•</span> <strong>Static rules flip winners:</strong> hand-written heuristics encode fixed assumptions that excel on one workload and degrade when traffic shifts [3, 4, 5].</li>
+      <li><span class="dot">•</span> <strong>Goal:</strong> use coding agents (online autoresearch) to synthesize workload-adapted policies automatically [6, 7].</li>
+    </ul>
+    <img src="slide_figs/slide2_flipping.png" alt="Static Policies Flip Across Workloads" style="width:100%; height:auto;">
+  </div>
+  <div class="slide-num">2</div>
+</section>
+
+<!-- SLIDE 3 -->
+<section class="slide">
+  <div class="slide-header"><h2>Prior Work Taxonomy: Serving Heuristics &amp; Coding Agents</h2></div>
+  <div style="display:flex; flex-direction:column; gap:10px;">
+    <table class="clean-tbl">
+      <thead>
+        <tr>
+          <th>System / Work</th>
+          <th>Loop<br>Structure</th>
+          <th>Search<br>Validator</th>
+          <th>Held-Out<br>Eval</th>
+          <th>Output<br>Clarity</th>
+          <th>Objective<br>(Gameable?)</th>
+          <th>Online<br>Adapt.</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>LRU, LFU,<br>LeCaR [1, 3]</td>
+          <td class="c-muted">Manual</td>
+          <td class="c-muted">—</td>
+          <td>Sim / GPU</td>
+          <td class="c-green">Simple Rule</td>
+          <td class="c-muted">Fixed Rule</td>
+          <td class="c-muted"><strong>No</strong></td>
+        </tr>
+        <tr>
+          <td>UniCache [4],<br>Continuum [5]</td>
+          <td class="c-muted">Manual</td>
+          <td class="c-muted">—</td>
+          <td>Real GPU</td>
+          <td class="c-amber">Hand-Tuned</td>
+          <td class="c-muted">Fixed Rule</td>
+          <td class="c-muted"><strong>No</strong></td>
+        </tr>
+        <tr>
+          <td>Glia [6]</td>
+          <td>Multi-Agent</td>
+          <td class="c-red">Uncalib. Sim</td>
+          <td class="c-red">Simulator</td>
+          <td class="c-amber">Unpruned</td>
+          <td class="c-red">Yes (Cliff)</td>
+          <td class="c-red">No</td>
+        </tr>
+        <tr>
+          <td>VibeServe [7]</td>
+          <td>Dual-Loop</td>
+          <td class="c-amber">Sim / GPU</td>
+          <td>Sim / GPU</td>
+          <td class="c-red">Engine Fork</td>
+          <td class="c-red">Yes (Tail)</td>
+          <td class="c-red">No</td>
+        </tr>
+        <tr class="ours">
+          <td>Ours</td>
+          <td class="c-green">3-Role Team</td>
+          <td class="c-green">Calib. Sim</td>
+          <td class="c-green">GH200 GPU</td>
+          <td class="c-green">Pruned Py</td>
+          <td class="c-green">No (Guarded)</td>
+          <td class="c-green">Yes (Gated)</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="box box-blue">
+      <span class="c-blue">Gap we close:</span> unify multi-agent search [6] with hardware-calibrated simulation, a guarded objective, clean vLLM Python hooks [1], and gated live swaps.
+    </div>
+  </div>
+  <div class="slide-num">3</div>
+</section>
+
+<!-- SLIDE 4 -->
+<section class="slide">
+  <div class="slide-header"><h2>System Overview: Safe, Interpretable Autoresearch</h2></div>
+  <div class="lr-arch">
+    <ul class="interp">
+      <li><span class="dot">•</span> <strong>Isolated evaluation split:</strong> agents iterate strictly on Tune while held-out traces [4, 8] and the oracle stay hidden.</li>
+      <li><span class="dot">•</span> <strong>Offline GPU calibration:</strong> trace-free sweeps fit simulator timing before search for fast, faithful replay.</li>
+      <li><span class="dot">•</span> <strong>Narrow joint interface:</strong> agents edit a single Python hook for eviction and queue order that runs in vLLM [1].</li>
+    </ul>
+    <img src="slide_figs/slide4_arch.png" alt="System Overview Architecture" style="width:100%; height:auto;">
+  </div>
+  <div class="slide-num">4</div>
+</section>
+
+<!-- SLIDE 5 -->
+<section class="slide">
+  <div class="slide-header"><h2>Result 1: Adapts Across Workloads vs. Baselines &amp; Oracle</h2></div>
+  <div class="lr-grid">
+    <ul class="interp">
+      <li><span class="dot">•</span> <strong>Beats Best Hand-Written:</strong> outperforms the strongest static heuristic [3, 4] on every trace [8] as well as session-aware Continuum [5].</li>
+      <li><span class="dot">•</span> <strong>Approaches Offline Oracle:</strong> closes most of the gap to an idealized clairvoyant policy that sees future arrivals and reuse.</li>
+      <li><span class="dot">•</span> <strong>Preserves tail fairness:</strong> improves goodput without starving non-session prompts, unlike static session-priority rules [5].</li>
+    </ul>
+    <img src="slide_figs/slide5_main_eval.png" alt="Cross-Workload Evaluation" style="width:100%; height:auto;">
+  </div>
+  <div class="slide-num">5</div>
+</section>
+
+<!-- SLIDE 6 -->
+<section class="slide">
+  <div class="slide-header"><h2>Result 2: Simulator Calibration &amp; Real GH200 Transfer</h2></div>
+  <div class="lr-grid">
+    <ul class="interp">
+      <li><span class="dot">•</span> <strong>Untuned sim misleads search:</strong> an overly optimistic simulator hides queue stalls during search, hurting GPU gains and breaking tail limits [6].</li>
+      <li><span class="dot">•</span> <strong>Offline fit restores fidelity:</strong> modeling mixed prefill-decode batches and async overhead aligns simulated rankings with real GPUs [1].</li>
+      <li><span class="dot">•</span> <strong>Zero-change hardware transfer:</strong> policies discovered in CPU simulation transfer directly to physical GH200 vLLM serving [1].</li>
+    </ul>
+    <img src="slide_figs/slide6_gh200.png" alt="GH200 Hardware Transfer" style="width:100%; height:auto;">
+  </div>
+  <div class="slide-num">6</div>
+</section>
+
+<!-- SLIDE 7 -->
+<section class="slide">
+  <div class="slide-header"><h2>Result 3 (Safety): Guarded Surrogate Objective vs. Glia</h2></div>
+  <div class="lr-grid">
+    <ul class="interp">
+      <li><span class="dot">•</span> <strong>End goal vs. search loss:</strong> we want high goodput, yet optimizing a binary deadline directly gives flat zero penalty past the cutoff.</li>
+      <li><span class="dot">•</span> <strong>Mean latency still starves:</strong> switching to unguarded mean latency in Glia [6] still sacrifices slow prompts to shave down the average.</li>
+      <li><span class="dot">•</span> <strong>Guarded surrogate objective:</strong> minimizing mean latency under a tail-TTFT gate lifts goodput safely without starving long requests.</li>
+    </ul>
+    <img src="slide_figs/slide7_safety.png" alt="Objective Safety Visual" style="width:100%; height:auto;">
+  </div>
+  <div class="slide-num">7</div>
+</section>
+
+<!-- SLIDE 8 -->
+<section class="slide">
+  <div class="slide-header"><h2>Result 4: Interpretability That Preserves Performance</h2></div>
+  <div class="lr-grid">
+    <ul class="interp">
+      <li><span class="dot">•</span> <strong>Matches full-engine speed:</strong> our narrow hook matches or beats full Rust engine rewrites [7] on latency across diverse workloads [4].</li>
+      <li><span class="dot">•</span> <strong>Avoids brittle engine forks:</strong> full-engine agents [7] scatter raw pointer and struct edits across core files, trapping policies in sim.</li>
+      <li><span class="dot">•</span> <strong>Clean, commented &amp; pruned:</strong> our team outputs one readable Python hook where causal ablation removes redundant logic [1].</li>
+    </ul>
+    <img src="slide_figs/slide8_interpretability.png" alt="Interpretability Comparison" style="width:100%; height:auto;">
+  </div>
+  <div class="slide-num">8</div>
+</section>
+
+<!-- SLIDE 9 -->
+<section class="slide">
+  <div class="slide-header"><h2>Policy Scope: Why Eviction &amp; Queue Order Need Each Other</h2></div>
+  <div class="lr-grid">
+    <ul class="interp">
+      <li><span class="dot">•</span> <strong>Eviction alone misses queue stalls:</strong> even with a warm cache [4], long jobs in a FIFO queue still block short requests behind them.</li>
+      <li><span class="dot">•</span> <strong>Scheduling alone misses thrashing:</strong> reordering the queue fails if shared multi-turn prefixes [2, 5] are evicted before the next turn arrives.</li>
+      <li><span class="dot">•</span> <strong>Joint scope handles either limit:</strong> exposing both hooks lets the agent coordinate what stays cached with who runs next [1, 5].</li>
+    </ul>
+    <img src="slide_figs/slide9_scope.png" alt="Policy Scope Ablation" style="width:100%; height:auto;">
+  </div>
+  <div class="slide-num">9</div>
+</section>
+
+<!-- SLIDE 10 -->
+<section class="slide">
+  <div class="slide-header"><h2>Online Practicality: Safe Multi-Day Adaptation Under Drift</h2></div>
+  <div class="lr-grid">
+    <ul class="interp">
+      <li><span class="dot">•</span> <strong>Beats heuristic grid-search:</strong> selecting from fixed eviction-scheduler heuristics [3, 4, 5] on lookback logs misses workload-specific joint rules.</li>
+      <li><span class="dot">•</span> <strong>Rolling-window drift trigger:</strong> hourly checks over rolling multi-hour goodput trigger multi-agent search [6] on sustained production shifts [8].</li>
+      <li><span class="dot">•</span> <strong>Gated hot-swap safety:</strong> validating candidates on unseen live traffic blocks risky swaps and recovers when static policies stale.</li>
+    </ul>
+    <img src="slide_figs/slide10_online.png" alt="Online Adaptation Trajectory" style="width:100%; height:auto;">
+  </div>
+  <div class="slide-num">10</div>
+</section>
+
+<!-- SLIDE 11 -->
+<section class="slide">
+  <div class="slide-header"><h2>Conclusions &amp; Progressive Design Ablation</h2></div>
+  <div class="lr-grid">
+    <ul class="interp">
+      <li><span class="dot">•</span> <strong>Safe by construction:</strong> offline GPU calibration and a tail-guarded latency objective stop reward hacking [6] and transfer to real hardware [1].</li>
+      <li><span class="dot">•</span> <strong>Interpretable without loss:</strong> a single commented Python hook with causal ablation matches full-engine rewrites [7] without custom forks.</li>
+      <li><span class="dot">•</span> <strong>Practical online:</strong> rolling multi-hour drift triggers and a shadow deployment gate adapt safely as production traffic shifts [4, 8].</li>
+    </ul>
+    <img src="slide_figs/slide11_progression.png" alt="Progressive Design Ablation" style="width:100%; height:auto;">
+  </div>
+  <div class="slide-num">11</div>
+</section>
+
+<!-- SLIDE 12: REFERENCES -->
+<section class="slide">
+  <div class="slide-header"><h2>References</h2></div>
+  <ul class="ref-list">
+    <li><span class="c-blue">[1] vLLM —</span> Kwon et al., PagedAttention for LLM Serving, SOSP 2023.</li>
+    <li><span class="c-blue">[2] SGLang —</span> Zheng et al., RadixAttention &amp; Structured LLM Programs, NeurIPS 2024.</li>
+    <li><span class="c-blue">[3] LeCaR —</span> Vietri et al., Learning Cache Replacement (LRU vs. LFU), HotStorage 2018.</li>
+    <li><span class="c-blue">[4] UniCache —</span> Ouyang, Qiao &amp; Xing, Workload-Aware Prefix Cache Eviction, SIGMETRICS 2026.</li>
+    <li><span class="c-blue">[5] Continuum —</span> Li et al., Multi-Turn Agent Scheduling with KV Cache TTL, arXiv:2511.02230.</li>
+    <li><span class="c-blue">[6] Glia —</span> Hamadanian et al., Multi-Agent AI for Systems Design, arXiv:2510.27176.</li>
+    <li><span class="c-blue">[7] VibeServe —</span> Kamahori, Li, Peter &amp; Kasikci, Agent-Built LLM Serving, arXiv:2605.06068.</li>
+    <li><span class="c-blue">[8] Traces —</span> Qin et al., Mooncake (FAST 2025), plus Bailian, Chutes &amp; FreeInference logs.</li>
+  </ul>
+  <div class="slide-num">12</div>
+</section>
+
+<!-- SLIDE 13: APPENDIX -->
+<section class="slide">
+  <div class="slide-header"><h2>Appendix: Single-Service Production Drift (Chutes 112h)</h2></div>
+  <div style="display:flex; justify-content:center; align-items:center; flex:1;">
+    <img src="figures/final_trace1_single_chutes.png" alt="Chutes 112h Single-Service Production Trace" style="max-width:78%; max-height:430px; height:auto;">
+  </div>
+  <div class="slide-num">13</div>
+</section>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  let idx = 0;
+  function updateCounter() {
+    document.getElementById('counter').textContent = `${idx + 1} / ${slides.length}`;
+  }
+  function jump(delta) {
+    idx = Math.max(0, Math.min(slides.length - 1, idx + delta));
+    slides[idx].scrollIntoView({ behavior: 'smooth', block: 'center' });
+    updateCounter();
+  }
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); jump(1); }
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); jump(-1); }
+  });
+  updateCounter();
+</script>
+</body>
+</html>

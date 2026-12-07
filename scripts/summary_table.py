@@ -40,7 +40,7 @@ def main():
     be, ae = ROOT / "runs/baselines-eval", ROOT / "runs/arms-eval"
     agents = defaultdict(list)  # (fam, x, arm, obj, data) -> [measure]
     for run in sorted((ROOT / "runs/arms").iterdir()):
-        m = re.fullmatch(r"(t\d|fi|ch|bc|bt|mt)-(kv|sched|both)-(goodput|latency_guard|latency)(-data)?-r(\d+)", run.name)
+        m = re.fullmatch(r"(t\d|fi|ch|bc|bt|mt)-(kv|sched|both)-(goodput|latency_guard2|latency_guard|latency|session)(-data)?-r(\d+)", run.name)
         if not m or not (run / "result.json").exists():
             continue
         fam, arm, obj, data, _ = m.groups()
@@ -52,7 +52,7 @@ def main():
          "| Trace, load | LRU goodput | OPT (hit-maximizing; a reference, not a bound) | Output first | Best hand-written, no labels | Best of the policies written for task labels | Agent, eviction only (mean ± SD, n) | Agent gain as a share of OPT's | Agent lead over best hand-written | Runs that beat it |",
          "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
     B = ["## B. Does exposing scheduling help? Agents by what they edit and how they are scored (held-out, simulator)", "",
-         "Each cell: goodput gain over LRU with first come first served, mean latency change, p99 first-token time. LRU's p99 is in the second column.", "",
+         "Each cell: goodput gain over LRU with first come first served, mean latency change, p99 first-token time, and the number of agent runs n. LRU's p99 is in the second column.", "",
          "| Trace, load | LRU p99 | Eviction only, goodput-scored | Scheduling only, goodput-scored | Both, goodput-scored | Both, latency-scored | Scheduling only, latency with p99 limit | Both, latency with p99 limit | Continuum-style baseline |",
          "|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
     for fam, x in MAIN:
@@ -72,16 +72,16 @@ def main():
                  f"{ms(gains)} ({len(gains)}) | {ms([100 * v / opt for v in gains], '%', False, 0) if opt and opt > 0 else '—'} | "
                  f"{ms([v - best[0] for v in gains])} | {sum(v > best[0] for v in gains)} of {len(gains)} |")
 
-        def cell(ms_):
+        def cell(ms_, n=True):
             if not ms_:
                 return "—"
             return (f"{ms([m['goodput'] - lru['goodput'] for m in ms_])}, {ms([100 * (m['e2e'] / lru['e2e'] - 1) for m in ms_], '%', True, 0)}, "
-                    f"p99 {ms([m['p99'] / 1000 for m in ms_], ' s', False)}")
+                    f"p99 {ms([m['p99'] / 1000 for m in ms_], ' s', False)}" + (f" (n = {len(ms_)})" if n else ""))
         cont = load(be / f"{fam}-x{x}-continuum-1.0")
         B.append(f"| {name} | {lru['p99'] / 1000:.1f} s | " + " | ".join(cell(agents.get((fam, x, arm, obj, False), [])) for arm, obj in
                  (("kv", "goodput"), ("sched", "goodput"), ("both", "goodput"), ("both", "latency"), ("sched", "latency_guard"), ("both", "latency_guard")))
-                 + f" | {cell([cont]) if cont else '—'} |")
-    C = ["## C. Does handing the agent heuristic sweep data help? (held-out, simulator, mean ± SD over 3 runs)", "",
+                 + f" | {cell([cont], False) if cont else '—'} |")
+    C = ["## C. Does handing the agent heuristic sweep data help? (held-out, simulator, mean ± SD over the n runs shown)", "",
          "| Trace, load | Cell | Without the data: goodput gain, latency, submissions | With the data |", "|---|---|---:|---:|"]
     subs = {}
     for run in sorted((ROOT / "runs/arms").iterdir()):
@@ -95,7 +95,7 @@ def main():
                 ms_ = agents.get((fam, x, arm, obj, data), [])
                 n = [v for k, v in subs.items() if re.fullmatch(rf"{fam}-{arm}-{obj}{'-data' if data else ''}-r\d+", k)]
                 cells.append(f"{ms([m['goodput'] - lru['goodput'] for m in ms_])}, {ms([100 * (m['e2e'] / lru['e2e'] - 1) for m in ms_], '%', True, 0)}, "
-                             f"{ms(n, '', False, 0)} submissions")
+                             f"{ms(n, '', False, 0)} submissions (n = {len(ms_)})")
             C.append(f"| {SHORT[fam]}, {x}x | {label} | {cells[0]} | {cells[1]} |")
     text = "\n".join(["# Summary tables (simulator, held-out windows)", "",
                       "Built from the cached replays behind `results/arms.md` and `results/baselines.md`. Agents: identical repeats of one", 

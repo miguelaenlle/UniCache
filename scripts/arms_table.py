@@ -126,7 +126,7 @@ def main():
                 jobs.append((ev / f"{fam}-x{x}-{name}", trace, blocks, x, flags))
                 meta[len(jobs) - 1] = key
     for run in sorted(args.runs.iterdir()):
-        m = re.fullmatch(r"(t\d|fi|ch|bc|bt|mt)-(kv|sched|both)-(goodput|latency_guard|latency|session)(-data)?-r(\d+)", run.name)
+        m = re.fullmatch(r"(t\d|fi|ch|bc|bt|mt)-(kv|sched|both)-(goodput|latency_guard2|latency_guard|latency|session)(-data)?-r(\d+)", run.name)
         if not m or not (run / "result.json").exists():
             continue
         fam, arm, obj, data, rep = m.groups()
@@ -166,7 +166,7 @@ def main():
                       "| Agent edits | Scored on | Data pack | n | Goodput gain | Mean latency | p99 first-token time | Worst first-token time | Worst class | Hit ratio gain | Submissions used |",
                       "|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
             for arm in ("kv", "sched", "both"):
-                for obj in ("goodput", "latency", "latency_guard", "session"):
+                for obj in ("goodput", "latency", "latency_guard", "latency_guard2", "session"):
                     for data in (False, True):
                         runs = sorted(cells.get((fam, x, arm, obj, data), []))
                         if not runs:

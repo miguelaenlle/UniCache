@@ -21,6 +21,12 @@ SANDBOX = "(version 1)(allow default)(deny network*)"
 
 
 GUARD = 1.10  # latency_guard: p99 time to first token may be at most this multiple of the starting policy's
+STRESS = 1.3  # latency_guard2: the same limit must also hold with arrivals this much faster than on the tune replay
+
+
+def timing_flags(cfg: dict) -> list:
+    """Flags for the fitted timing model; none when the run uses the simulator's untuned tables (timing_model: null)."""
+    return ["--timing-model", cfg["timing_model"]] if cfg.get("timing_model") else []
 
 
 def ranker(objective: str, baseline: dict):
@@ -32,6 +38,11 @@ def ranker(objective: str, baseline: dict):
     if objective == "latency_guard":
         limit = GUARD * (baseline.get("ttft_p99_ms") or 1e18)
         return lambda r: ((r.get("ttft_p99_ms") or 1e18) <= limit, -(r.get("latency_mean_ms") or 1e18), -r["submission"])
+    if objective == "latency_guard2":
+        limit = GUARD * (baseline.get("ttft_p99_ms") or 1e18)
+        limit2 = GUARD * (baseline.get("stress_ttft_p99_ms") or 1e18)
+        return lambda r: ((r.get("ttft_p99_ms") or 1e18) <= limit and (r.get("stress_ttft_p99_ms") or 1e18) <= limit2,
+                          -(r.get("latency_mean_ms") or 1e18), -r["submission"])
     return lambda r: (r.get("goodput_pct", -1), -r["submission"])
 
 
@@ -93,6 +104,16 @@ def main():
     if remaining_s <= 0:
         print("The time limit has passed. Stop here; your best submission is kept.")
         return 2
+    if n > cfg.get("pause_at", 10 ** 9):  # multi-agent runs hand out submissions in blocks (agent/run_glia.sh)
+        print("This block of submissions is used up. Finish the Outcome lines in LEDGER.md, update NOTES.md and stop; "
+              "you will be called again.")
+        return 2
+    if cfg.get("ledger") and n > 0:
+        ledger = (ws / "LEDGER.md").read_text() if (ws / "LEDGER.md").exists() else ""
+        if not any(line.strip().lower().rstrip(":") == f"## submission {n}" for line in ledger.splitlines()):
+            print(f"No ledger entry for this submission. Add '## Submission {n}' to LEDGER.md (Hypothesis, Change, Prediction) "
+                  "and run ./bin/submit again. Nothing was submitted.")
+            return 2
     source = (ws / "policy.py").read_text()
     sub = run / "submissions" / f"{n:03d}"
     sub.mkdir(parents=True)
@@ -106,14 +127,28 @@ def main():
     else:
         cmd = ["/usr/bin/sandbox-exec", "-p", SANDBOX, str(PY), str(ROOT / "scripts/run_replay.py"),
                "--trace", cfg["tune_trace"], "--blocks", str(cfg["blocks"]),
-               "--speedup", str(cfg["speedup"]), "--timing-model", cfg["timing_model"], "--out", str(sub / "replay"),
+               "--speedup", str(cfg["speedup"]), *timing_flags(cfg), "--out", str(sub / "replay"),
                "--keep-requests", *policy_flags(arm, sub / "policy.py")]
         t0 = time.time()
+        stress = None
+        if cfg.get("objective") == "latency_guard2":  # second replay, faster arrivals, only its tail is used
+            stress = subprocess.Popen(
+                ["/usr/bin/sandbox-exec", "-p", SANDBOX, str(PY), str(ROOT / "scripts/run_replay.py"),
+                 "--trace", cfg["tune_trace"], "--blocks", str(cfg["blocks"]), "--speedup", str(round(cfg["speedup"] * STRESS, 6)),
+                 *timing_flags(cfg), "--out", str(sub / "stress"), *policy_flags(arm, sub / "policy.py")],
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         try:
             proc = subprocess.run(cmd, capture_output=True, text=True, timeout=cfg.get("replay_timeout_s", 300))
             ok, err = proc.returncode == 0, (proc.stderr or proc.stdout)[-1500:]
         except subprocess.TimeoutExpired:
             ok, err = False, f"the replay did not finish in {cfg.get('replay_timeout_s', 300)} s: the policy is too slow"
+        stress_summary = None
+        if stress is not None:
+            try:
+                stress.wait(timeout=cfg.get("replay_timeout_s", 300))
+                stress_summary = json.loads((sub / "stress/summary.json").read_text())
+            except (subprocess.TimeoutExpired, OSError, ValueError):
+                stress.kill()
         if not ok:
             report.update(status="failed", error=err)
         else:
@@ -136,6 +171,10 @@ def main():
                 breakdown=breakdown(sub / "replay/requests.jsonl"),
                 **session_times(sub / "replay/requests.jsonl"),
             )
+            if stress is not None:  # a stress replay that did not finish counts as over the limit
+                report.update(stress_ttft_p99_ms=(stress_summary or {}).get("ttft_p99_ms"),
+                              stress_goodput_pct=(stress_summary or {}).get("goodput_pct"),
+                              stress_latency_mean_ms=(stress_summary or {}).get("latency_mean_ms"))
             for name in ("requests.jsonl", "execution-events.jsonl", "prediction.json"):
                 (sub / "replay" / name).unlink(missing_ok=True)  # keep the run folder small
     (sub / "report.json").write_text(json.dumps(report, indent=1))
@@ -150,7 +189,7 @@ def main():
         w.writerow([n, report["status"], report.get("goodput_pct", ""), report.get("hit_ratio_pct", ""), report.get("ttft_mean_ms", ""),
                     report.get("latency_mean_ms", "")])
     objective = cfg.get("objective", "goodput")
-    latency = objective in ("latency", "latency_guard")
+    latency = objective in ("latency", "latency_guard", "latency_guard2")
     reports = [json.loads(p.read_text()) for p in sorted((run / "submissions").glob("*/report.json"))]
     limit = GUARD * (reports[0].get("ttft_p99_ms") or 0)
     best = max(reports, key=ranker(objective, reports[0]))
@@ -172,6 +211,13 @@ def main():
         ok = report["ttft_p99_ms"] <= limit
         print(f"  p99 time to first token {report['ttft_p99_ms']:.0f} ms against a limit of {limit:.0f} ms: "
               + ("within the limit, this submission counts." if ok else "OVER the limit, this submission does not count."))
+    if objective == "latency_guard2" and report["status"] == "ok":
+        limit2 = GUARD * (reports[0].get("stress_ttft_p99_ms") or 0)
+        p2 = report.get("stress_ttft_p99_ms")
+        ok = report["ttft_p99_ms"] <= limit and p2 is not None and p2 <= limit2
+        print(f"  p99 time to first token {report['ttft_p99_ms']:.0f} ms against a limit of {limit:.0f} ms; with arrivals {STRESS}x faster "
+              f"{'no result' if p2 is None else format(p2, '.0f') + ' ms'} against a limit of {limit2:.0f} ms: "
+              + ("within both limits, this submission counts." if ok else "OVER a limit, this submission does not count."))
     if objective == "session":
         print(f"Best so far: submission {best['submission']} at {best.get('multi_session_mean_ms') or float('nan'):.0f} ms multi-turn session time.")
     elif latency:
