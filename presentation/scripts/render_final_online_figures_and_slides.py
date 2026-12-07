@@ -90,7 +90,7 @@ def main():
     plt.rcParams.update({"font.family": "Calibri", "font.size": 13})
     fig1, (ax1, ax1b) = plt.subplots(2, 1, figsize=(9.8, 6.2), dpi=240, gridspec_kw={"height_ratios": [2.5, 0.95]}, sharex=True)
     fig1.subplots_adjust(left=0.08, right=0.98, top=0.82, bottom=0.09, hspace=0.22)
-    fig1.suptitle("Experiment 1 (Measured): Chutes Continuous Single-Service Trace (112 Server-Hrs, 179K Reqs)",
+    fig1.suptitle("Appendix (Calibrated AISim): Chutes 112h Single-Service Drift (179K Reqs)",
                   fontsize=14.8, fontweight="bold", y=0.97, color=INK)
 
     ax1.axvspan(15, 16, color="#FDE68A", alpha=0.80, zorder=1, label="1h Agent Re-Tune (h15–16)")
@@ -108,10 +108,10 @@ def main():
 
     ax1.legend(loc="upper center", bbox_to_anchor=(0.5, 1.22), ncol=2, frameon=True, fontsize=10.5)
 
-    ax1.annotate("Trigger #1 (t=15h):\n6h GP drops >=12 pp (K=2)\n→ 1h Tune on [9h,15h), Gate PASS (0.90× p99)",
-                 xy=(15, r6_ch_def[14]), xytext=(2.0, 32),
-                 fontsize=10.5, fontweight="bold", color="#92400E",
-                 bbox=dict(boxstyle="round,pad=0.3", fc="#FFFBEB", ec="#F59E0B"),
+    ax1.annotate("Trigger #1 (t=15h):\n6h GP drops >=12 pp (2 consec. checks)\n→ 1h Tune on [9h,15h), Gate PASS (0.90× p99)",
+                 xy=(15, r6_ch_def[14]), xytext=(1.2, 24),
+                 fontsize=9.8, fontweight="bold", color="#92400E",
+                 bbox=dict(boxstyle="round,pad=0.28", fc="#FFFBEB", ec="#F59E0B"),
                  arrowprops=dict(arrowstyle="->", color=AMBER, lw=1.4))
 
     ax1.annotate(f"Unseen Day-2 Major Surge (h36–41):\n• Default LRU: {ch_stats['default_surge_gp']:.1f}%  |  Single-Win: {ch_stats['single_win_surge_gp']:.1f}%\n"
@@ -256,7 +256,7 @@ def main():
     W, H = 5.48, 4.32
     fig10 = plt.figure(figsize=(W, H), dpi=300)
 
-    ax = fig10.add_axes([0.135, 0.47, 0.815, 0.365])
+    ax = fig10.add_axes([0.135, 0.486, 0.815, 0.304])
     ax.spines["top"].set_visible(False); ax.spines["right"].set_visible(False)
 
     ax.axvspan(0, 30, color="#EFF6FF", alpha=0.60, zorder=0)
@@ -284,8 +284,12 @@ def main():
     ax.set_yticklabels(["25", "50", "75"], fontsize=16)
     ax.set_ylabel("6h GP (%)", fontsize=16, fontweight="bold", labelpad=2)
 
-    fig10.legend(loc="upper center", bbox_to_anchor=(0.53, 1.005), ncol=4, frameon=False,
-                 handlelength=1.0, handletextpad=0.25, columnspacing=0.65,
+    from matplotlib.patches import Patch
+    h_leg, l_leg = ax.get_legend_handles_labels()
+    h_leg.append(Patch(facecolor="#FDE68A", edgecolor=AMBER, linewidth=1.0))
+    l_leg.append("Tune")
+    fig10.legend(h_leg, l_leg, loc="upper center", bbox_to_anchor=(0.515, 1.008), ncol=5, frameon=False,
+                 handlelength=0.80, handletextpad=0.22, columnspacing=0.52,
                  prop={"family": "Calibri", "size": 16, "weight": "bold"})
 
     # Bottom 4-Row Summary Table covering BOTH Multi-Day Experiments + Tail Violations
@@ -293,9 +297,9 @@ def main():
     ax_t.set_xlim(0, W); ax_t.set_ylim(0, 1.74); ax_t.axis("off")
     rbox(ax_t, 0.03, 0.03, 5.42, 1.68, fc="#F8FAFC", ec="#CBD5E1", lw=1.3, r=0.05)
 
-    ax_t.text(0.14, 1.52, "Online Arm",   va="center", ha="left",   fontsize=16, fontweight="bold", color=BODY, zorder=4)
-    ax_t.text(2.42, 1.52, "Surge GP",     va="center", ha="center", fontsize=16, fontweight="bold", color=BODY, zorder=4)
-    ax_t.text(3.68, 1.52, "3-Reg GP",     va="center", ha="center", fontsize=16, fontweight="bold", color=BODY, zorder=4)
+    ax_t.text(0.14, 1.52, "AISim Arm",    va="center", ha="left",   fontsize=16, fontweight="bold", color=BODY, zorder=4)
+    ax_t.text(2.38, 1.52, "112h Surge*",  va="center", ha="center", fontsize=16, fontweight="bold", color=BODY, zorder=4)
+    ax_t.text(3.70, 1.52, "90h 3-Reg",    va="center", ha="center", fontsize=16, fontweight="bold", color=BODY, zorder=4)
     ax_t.text(4.84, 1.52, "p99 Viol.",    va="center", ha="center", fontsize=16, fontweight="bold", color=BODY, zorder=4)
     ax_t.plot([0.11, 5.37], [1.35, 1.35], color="#94A3B8", lw=1.2, zorder=4)
 
@@ -327,14 +331,14 @@ def main():
     ax11.set_xlim(0, W11); ax11.set_ylim(0, H11); ax11.axis("off")
     ax11.text(2.72, 4.14, "Progressive Design Ablation", ha="center", va="center", fontsize=17, fontweight="bold", color=INK)
     steps = [
-        (3.16, "#FEF2F2", RED,     "1. Single-Agent + Untuned Sim (Raw Goodput)",
-         "! +23.5 pp sim error   ·   ! 27× p99 tail blowup", RED),
-        (2.14, "#FFFBEB", AMBER,   "2. + Offline GH200 Calibration (v4)",
-         "Fixes sim gap (-0.7 pp err)   ·   ! Still 19–27× p99", "#B45309"),
+        (3.16, "#FEF2F2", RED,     "1. Single-Agent + Untuned Sim (Goodput)",
+         "! +23.5 pp sim gap (T#2) · ! 27× p99 (T#3)", RED),
+        (2.14, "#FFFBEB", AMBER,   "2. + Offline GH200 Calibration",
+         "Sim gap -0.7 pp (T#2) · ! 19–27× p99 (T#3)", "#B45309"),
         (1.12, "#EFF6FF", BLUE,    "3. + Tail-Guarded Latency Objective",
-         "Fixes gaming (1.0× p99)   ·   ! High run variance", BLUE),
+         "Safe tail (1.0× p99 T#3) · ! 149 LOC & static", BLUE),
         (0.08, "#ECFDF5", EMERALD, "4. + 3-Role Team, Ablator & Gate (Ours)",
-         f"+32 pp GH200   ·   60 LOC (-60%)   ·   +{gain_vs_grid:.1f} pp vs Grid", EMERALD),
+         "+32 pp GH200 · 60 LOC (9-tr) · +4.2 pp Grid", EMERALD),
     ]
     for idx, (y, fc, ec, title, sub, scol) in enumerate(steps):
         rbox(ax11, 0.06, y, 5.33, 0.80, fc=fc, ec=ec, lw=1.5, r=0.06)

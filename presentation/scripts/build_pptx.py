@@ -235,9 +235,9 @@ def build():
     set_slide_bg(s2)
     add_header(s2, "Problem: Static Serving Policies Flip Across Workloads", 2)
     add_left_bullets(s2, [
-        ("Coupled serving bottlenecks:", "latency depends jointly on which prefix blocks stay cached and which queued requests enter the next batch [1, 2]."),
-        ("Static rules flip winners:", "hand-written heuristics encode fixed assumptions that excel on one workload and degrade when traffic shifts [3, 4, 5]."),
-        ("Goal:", "use coding agents (online autoresearch) to synthesize workload-adapted policies automatically [6, 7]."),
+        ("Coupled serving bottlenecks:", "latency depends jointly on cached prefixes and batch admission order [1, 2]."),
+        ("Static rules flip winners:", "fixed heuristics excel on one trace [8] and miss Goodput (TTFT ≤ 2s, ITL ≤ 50ms) after shifts [3–5]."),
+        ("Goal:", "use coding agents to synthesize workload-adapted policies automatically [6, 7]."),
     ])
     s2.shapes.add_picture(str(FIGS / "slide2_flipping.png"), Inches(4.18), Inches(0.92), Inches(5.45), Inches(4.32))
 
@@ -319,10 +319,10 @@ def build():
     set_slide_bg(s4)
     add_header(s4, "System Overview: Safe, Interpretable Autoresearch", 4)
     add_left_bullets(s4, [
-        ("Isolated evaluation split:", "agents iterate strictly on Tune while held-out traces [4, 8] and the oracle stay hidden."),
-        ("Offline GPU calibration:", "trace-free sweeps fit simulator timing before search for fast, faithful replay."),
-        ("Narrow joint interface:", "agents edit a single Python hook for eviction and queue order that runs in vLLM [1]."),
-    ], width=3.08, space_after=10)
+        ("Setup:", "Qwen3-32B-FP8 on GH200 (vLLM 0.33, 13K blocks); Claude Opus team (≤30 sims, ≤1h, ~$6/run) [4, 8]."),
+        ("Offline GPU fit:", "trace-free GH200 sweeps fit AISim (140× faster); Held-Out stays hidden during tuning."),
+        ("Narrow joint hook:", "one Python eviction + queue policy runs unmodified in AISim and vLLM [1]."),
+    ], width=3.08, space_after=8)
     s4.shapes.add_picture(str(FIGS / "slide4_arch.png"), Inches(3.56), Inches(0.92), Inches(6.05), Inches(4.32))
 
     # ==========================================================================
@@ -332,9 +332,9 @@ def build():
     set_slide_bg(s5)
     add_header(s5, "Result 1: Adapts Across Workloads vs. Baselines & Oracle", 5)
     add_left_bullets(s5, [
-        ("Beats Best Hand-Written:", "outperforms the strongest static heuristic [3, 4] on every trace [8] as well as session-aware Continuum [5]."),
-        ("Approaches Offline Oracle:", "closes most of the gap to an idealized clairvoyant policy that sees future arrivals and reuse."),
-        ("Preserves tail fairness:", "improves goodput without starving non-session prompts, unlike static session-priority rules [5]."),
+        ("Beats static & Continuum:", "outperforms hand-written rules [3, 4] and Continuum [5] across Mooncake, Bailian, Chutes [8]."),
+        ("Approaches / beats OPT:", "beats Eviction OPT (+9.2 pp on Bailian) via joint scheduling while keeping n=3 tails safe."),
+        ("Preserves tail fairness:", "lifts Goodput (TTFT ≤ 2s, ITL ≤ 50ms) without starving non-session prompts [5]."),
     ])
     s5.shapes.add_picture(str(FIGS / "slide5_main_eval.png"), Inches(4.18), Inches(0.92), Inches(5.45), Inches(4.32))
 
@@ -345,10 +345,10 @@ def build():
     set_slide_bg(s6)
     add_header(s6, "Result 2: Simulator Calibration & Real GH200 Transfer", 6)
     add_left_bullets(s6, [
-        ("Untuned sim misleads search:", "an overly optimistic simulator hides queue stalls during search, hurting GPU gains and breaking tail limits [6]."),
-        ("Offline fit restores fidelity:", "modeling mixed prefill-decode batches and async overhead aligns simulated rankings with real GPUs [1]."),
-        ("Zero-change hardware transfer:", "policies discovered in CPU simulation transfer directly to physical GH200 vLLM serving [1]."),
-    ])
+        ("Untuned sim misleads search:", "too-fast sim averages 1.65× p99 (3.03× max) on T#2 (n=3) vs. 0.75× calibrated [6]."),
+        ("12-run Eviction MAE 1.8 pp:", "calibrated mixed-batch fit matches GH200 rankings within 1.8 pp Goodput & 0.5 pp hits [1]."),
+        ("Slice transfer & *T#3 cutoff:", "single policies match GH200 except T#3 (+17 sim vs +2 pp GP; -14/-13% lat past 2s TTFT)."),
+    ], space_after=8)
     s6.shapes.add_picture(str(FIGS / "slide6_gh200.png"), Inches(4.18), Inches(0.92), Inches(5.45), Inches(4.32))
 
     # ==========================================================================
@@ -358,9 +358,9 @@ def build():
     set_slide_bg(s7)
     add_header(s7, "Result 3 (Safety): Guarded Surrogate Objective vs. Glia", 7)
     add_left_bullets(s7, [
-        ("End goal vs. search loss:", "we want high goodput, yet optimizing a binary deadline directly gives flat zero penalty past the cutoff."),
+        ("End goal vs. search loss:", "we want high Goodput (TTFT ≤ 2s, ITL ≤ 50ms), yet binary deadlines give flat zero signal past the cutoff."),
         ("Mean latency still starves:", "switching to unguarded mean latency in Glia [6] still sacrifices slow prompts to shave down the average."),
-        ("Guarded surrogate objective:", "minimizing mean latency under a tail-TTFT gate lifts goodput safely without starving long requests."),
+        ("Guarded surrogate objective:", "minimizing mean latency under a tail-TTFT gate lifts Goodput safely without starving long requests."),
     ])
     s7.shapes.add_picture(str(FIGS / "slide7_safety.png"), Inches(4.18), Inches(0.92), Inches(5.45), Inches(4.32))
 
@@ -384,10 +384,10 @@ def build():
     set_slide_bg(s9)
     add_header(s9, "Policy Scope: Why Eviction & Queue Order Need Each Other", 9)
     add_left_bullets(s9, [
-        ("Eviction alone misses queue stalls:", "even with a warm cache [4], long jobs in a FIFO queue still block short requests behind them."),
-        ("Scheduling alone misses thrashing:", "reordering the queue fails if shared multi-turn prefixes [2, 5] are evicted before the next turn arrives."),
-        ("Joint scope handles either limit:", "exposing both hooks lets the agent coordinate what stays cached with who runs next [1, 5]."),
-    ])
+        ("Eviction alone misses stalls:", "even with a warm cache [4], long jobs in a FIFO queue block short requests behind them."),
+        ("Scheduling alone misses hits:", "queue reordering fails if multi-turn prefixes [2, 5] evict early; T#2 sched* breaks p99 (1.14×)."),
+        ("Joint scope & *T#3 note:", "Joint wins latency on 7/9 traces; extreme decode-bound T#3 favors sched GP (+29.7 vs +15.3 pp)."),
+    ], space_after=9)
     s9.shapes.add_picture(str(FIGS / "slide9_scope.png"), Inches(4.18), Inches(0.92), Inches(5.45), Inches(4.32))
 
     # ==========================================================================
@@ -397,9 +397,9 @@ def build():
     set_slide_bg(s10)
     add_header(s10, "Online Practicality: Safe Multi-Day Adaptation Under Drift", 10)
     add_left_bullets(s10, [
-        ("Beats heuristic grid-search:", "selecting from fixed eviction-scheduler heuristics [3, 4, 5] on lookback logs misses workload-specific joint rules."),
-        ("Rolling-window drift trigger:", "hourly checks over rolling multi-hour goodput trigger multi-agent search [6] on sustained production shifts [8]."),
-        ("Gated hot-swap safety:", "validating candidates on unseen live traffic blocks risky swaps and recovers when static policies stale."),
+        ("Beats heuristic grid-search:", "selecting fixed eviction-scheduler rules [3, 4, 5] misses workload-specific joint policies."),
+        ("Rolling-window drift trigger:", "hourly 6h goodput checks launch 1h team re-tunes on shifts [6, 8]; *112h Surge in Appendix."),
+        ("Shadow-log hot-swap gate:", "offline replay on unseen live logs blocks risky swaps with zero live latency impact."),
     ])
     s10.shapes.add_picture(str(FIGS / "slide10_online.png"), Inches(4.16), Inches(0.92), Inches(5.48), Inches(4.32))
 
@@ -410,10 +410,11 @@ def build():
     set_slide_bg(s11)
     add_header(s11, "Conclusions & Progressive Design Ablation", 11)
     add_left_bullets(s11, [
-        ("Safe by construction:", "offline GPU calibration and a tail-guarded latency objective stop reward hacking [6] and transfer to real hardware [1]."),
-        ("Interpretable without loss:", "a single commented Python hook with causal ablation matches full-engine rewrites [7] without custom forks."),
-        ("Practical online:", "rolling multi-hour drift triggers and a shadow deployment gate adapt safely as production traffic shifts [4, 8]."),
-    ])
+        ("Safe by construction:", "GH200 calibration and a guarded objective stop reward hacking [6] and transfer to hardware [1]."),
+        ("Interpretable without loss:", "one pruned Python hook matches full-engine rewrites [7] without custom forks."),
+        ("Practical online:", "rolling drift triggers and shadow-log gates adapt safely under production shifts [4, 8]."),
+        ("Limits & future work:", "6h window + 1h tune lags sub-hour spikes; extend to multi-node serving."),
+    ], space_after=8)
     s11.shapes.add_picture(str(FIGS / "slide11_progression.png"), Inches(4.18), Inches(0.92), Inches(5.45), Inches(4.32))
 
     # ==========================================================================
@@ -463,7 +464,7 @@ def build():
     # ==========================================================================
     s13 = prs.slides.add_slide(blank)
     set_slide_bg(s13)
-    add_header(s13, "Appendix: Single-Service Production Drift (Chutes 112h)", 13)
+    add_header(s13, "Appendix: Single-Service Drift — Chutes 112h (Calibrated AISim)", 13)
     s13.shapes.add_picture(
         str(OUT_PPTX.parent / "final_trace1_single_chutes.png"),
         Inches(1.52), Inches(0.88), Inches(6.96), Inches(4.40)

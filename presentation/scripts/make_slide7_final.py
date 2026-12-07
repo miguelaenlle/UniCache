@@ -58,11 +58,11 @@ def main():
     ax1.plot(t, pen, color=RED, linewidth=2.8, zorder=4)
     ax1.fill_between([2.0, 6.0], [0, 0], [1.0, 1.0], color="#FEF2F2", zorder=1)
     ax1.set_xlim(0, 6.0); ax1.set_ylim(-0.08, 1.22)
-    ax1.set_xticks([2.0]); ax1.set_xticklabels(["2s SLO"], fontsize=16, fontweight="bold", color=RED)
+    ax1.set_xticks([2.0]); ax1.set_xticklabels(["2s TTFT"], fontsize=16, fontweight="bold", color=RED)
     ax1.set_yticks([0, 1]); ax1.set_yticklabels(["0", "1"], fontsize=16)
     ax1.set_ylabel("Loss ↓", fontsize=16, fontweight="bold", labelpad=2)
     ax1.set_title("0/1 Goodput Cliff", fontsize=16, fontweight="bold", color=RED, pad=4)
-    ax1.text(4.05, 0.48, "0 grad > 2s", ha="center", va="center", fontsize=16, fontweight="bold", color=RED)
+    ax1.text(4.05, 0.48, "No signal > 2s", ha="center", va="center", fontsize=16, fontweight="bold", color=RED)
 
     # ==========================================================================
     # TOP-RIGHT: Surrogate Mean E2E (Loss ↓)
@@ -73,9 +73,8 @@ def main():
     t2 = np.linspace(0, 6.0, 50)
     ax2.plot(t2, t2 / 6.0, color=EMERALD, linewidth=2.8, zorder=4)
     ax2.fill_between(t2, 0, t2 / 6.0, color="#ECFDF5", zorder=1)
-    ax2.axvline(2.0, color="#64748B", linestyle=":", linewidth=1.4, zorder=3)
     ax2.set_xlim(0, 6.0); ax2.set_ylim(-0.08, 1.22)
-    ax2.set_xticks([2.0, 4.6]); ax2.set_xticklabels(["2s", "E2E (s)"], fontsize=16, fontweight="bold", color=INK)
+    ax2.set_xticks([3.2]); ax2.set_xticklabels(["E2E Latency (s)"], fontsize=16, fontweight="bold", color=INK)
     ax2.set_yticks([0, 1]); ax2.set_yticklabels(["0", "T"], fontsize=16)
     ax2.set_ylabel("Loss ↓", fontsize=16, fontweight="bold", labelpad=2)
     ax2.set_title("Surrogate: Mean E2E", fontsize=16, fontweight="bold", color=EMERALD, pad=4)
@@ -94,9 +93,9 @@ def main():
     # 2. Clean 2-Row Summary Table (y = 0.88 .. 2.22)
     rbox(ax_b, 0.02, 0.88, 5.41, 1.34, fc="#F8FAFC", ec="#CBD5E1", lw=1.3, r=0.06)
 
-    # 5 clean columns: Objective | Mean E2E | Avg p99 | Worst p99 | > 1.1×
+    # 5 clean columns: AISim (12 runs) | Mean E2E | Avg p99 | Worst p99 | > 1.1×
     xs = [0.12, 2.30, 3.24, 4.18, 5.02]
-    ax_b.text(xs[0], 1.98, "Objective (12 runs)", va="center", ha="left",   fontsize=16, fontweight="bold", color=BODY, zorder=4)
+    ax_b.text(xs[0], 1.98, "AISim (12 runs)", va="center", ha="left",   fontsize=16, fontweight="bold", color=BODY, zorder=4)
     ax_b.text(xs[1], 2.08, "Mean",  va="center", ha="center", fontsize=16, fontweight="bold", color=BODY, zorder=4)
     ax_b.text(xs[1], 1.84, "E2E",   va="center", ha="center", fontsize=16, fontweight="bold", color=BODY, zorder=4)
     ax_b.text(xs[2], 2.08, "Avg p99", va="center", ha="center", fontsize=16, fontweight="bold", color=BODY, zorder=4)
@@ -126,10 +125,10 @@ def main():
 
     # 3. Bottom Plain-English Takeaway Callout Box (y = 0.03 .. 0.79)
     rbox(ax_b, 0.02, 0.03, 5.41, 0.76, fc="#ECFDF5", ec=EMERALD, lw=1.4, r=0.05)
-    ax_b.text(0.14, 0.56, "Takeaway: slightly smaller E2E gain (-17% vs -21%),",
-              va="center", ha="left", fontsize=16, fontweight="bold", color=INK, zorder=4)
-    ax_b.text(0.14, 0.23, "while keeping tail p99 TTFT safe (0.90× vs 4.61×).",
-              va="center", ha="left", fontsize=16, fontweight="bold", color=EMERALD, zorder=4)
+    ax_b.text(2.725, 0.56, "Avg p99: 0.90× vs 1.71×  ·  Worst: 1.19× vs 4.61×",
+              va="center", ha="center", fontsize=16, fontweight="bold", color=EMERALD, zorder=4)
+    ax_b.text(2.725, 0.23, "Retains most E2E gain (-17% vs -21%) safely.",
+              va="center", ha="center", fontsize=16, fontweight="bold", color=INK, zorder=4)
 
     fig.savefig(OUT / "slide7_safety.png", dpi=300)
     plt.close(fig)

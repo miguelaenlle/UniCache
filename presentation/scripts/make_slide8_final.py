@@ -49,7 +49,7 @@ def main():
     # ==========================================================================
     rbox(ax, 0.03, 3.04, 5.44, 1.25, fc="#F8FAFC", ec="#CBD5E1", lw=1.3, r=0.05)
 
-    ax.text(0.15, 4.09, "Mean E2E vs. LRU", va="center", ha="left",   fontsize=16, fontweight="bold", color=BODY, zorder=4)
+    ax.text(0.15, 4.09, "AISim E2E vs. LRU", va="center", ha="left",   fontsize=16, fontweight="bold", color=BODY, zorder=4)
     ax.text(2.24, 4.09, "T#1",              va="center", ha="center", fontsize=16, fontweight="bold", color=BODY, zorder=4)
     ax.text(2.94, 4.09, "T#2",              va="center", ha="center", fontsize=16, fontweight="bold", color=BODY, zorder=4)
     ax.text(3.64, 4.09, "T#3",              va="center", ha="center", fontsize=16, fontweight="bold", color=BODY, zorder=4)
@@ -67,7 +67,7 @@ def main():
     ax.text(2.24, 3.29, "-34%",        va="center", ha="center", fontsize=16, fontweight="bold", color=EMERALD, zorder=4)
     ax.text(2.94, 3.29, "-27%",        va="center", ha="center", fontsize=16, fontweight="bold", color=EMERALD, zorder=4)
     ax.text(3.64, 3.29, "-12%",        va="center", ha="center", fontsize=16, fontweight="bold", color=EMERALD, zorder=4)
-    ax.text(4.70, 3.29, "60 LOC",      va="center", ha="center", fontsize=16, fontweight="bold", color=EMERALD, zorder=4)
+    ax.text(4.70, 3.29, "65 LOC",      va="center", ha="center", fontsize=16, fontweight="bold", color=EMERALD, zorder=4)
 
     # ==========================================================================
     # MIDDLE CARD: 4 Literal Rust File Tabs + Rust Internals (y = 1.54 .. 2.94)
@@ -100,8 +100,8 @@ def main():
     # ==========================================================================
     # BOTTOM CARD: 1 Single policy.py File Tab + Clean Hook (y = 0.03 .. 1.43)
     # ==========================================================================
-    rbox(ax, 0.05, 1.05, 2.52, 0.36, fc="#D1FAE5", ec=EMERALD, lw=1.4, r=0.04, z=3)
-    ax.text(1.31, 1.23, "policy.py  (60 lines)", va="center", ha="center",
+    rbox(ax, 0.05, 1.05, 2.86, 0.36, fc="#D1FAE5", ec=EMERALD, lw=1.4, r=0.04, z=3)
+    ax.text(1.48, 1.23, "policy.py (60 LOC, 9-tr)", va="center", ha="center",
             fontsize=16, fontweight="bold", color="#064E3B", zorder=5)
 
     rbox(ax, 0.03, 0.03, 5.44, 1.06, fc="#ECFDF5", ec=EMERALD, lw=1.6, r=0.05, z=4)

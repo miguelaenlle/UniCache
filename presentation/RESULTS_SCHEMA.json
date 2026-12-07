@@ -70,6 +70,19 @@
         "ours_p99_ttft_s": 7.4,
         "ours_loc": 48
       },
+      "Chutes": {
+        "load": "11.0x",
+        "lru_goodput": 59.6,
+        "best_hw_goodput": 62.3,
+        "best_hw_name": "LeCaR",
+        "continuum_goodput": 60.9,
+        "ours_goodput": 65.7,
+        "ours_gain_sd_pp": 0.9,
+        "opt_ceiling": 66.7,
+        "ours_mean_lat_delta_pct": -5,
+        "ours_p99_vs_lru_x": 0.7,
+        "ours_loc": 33
+      },
       "T#3": {
         "load": "1.365x",
         "lru_goodput": 33.9,
@@ -124,6 +137,18 @@
         "gpu_gain_pp": 32.1,
         "gpu_lat_delta_pct": -43,
         "gpu_p99_x": 0.81
+      },
+      "T#2_untuned_r3_gh030": {
+        "sim_gain_pp": 20.3,
+        "gpu_gain_pp": 27.1,
+        "gpu_lat_delta_pct": -39,
+        "gpu_p99_x": 0.8
+      },
+      "T#2_evict_goodput_r2": {
+        "sim_gain_pp": 18.1,
+        "gpu_gain_pp": 19.3,
+        "gpu_lat_delta_pct": -34,
+        "gpu_p99_x": 0.44
       },
       "T#1_single_r1": {
         "sim_gain_pp": 12.2,
@@ -232,7 +257,7 @@
       "ours_gp": 80.6,
       "ours_lat_delta_pct": -27.2,
       "ours_p99_x": 0.74,
-      "ours_loc": 49
+      "ours_loc": 48
     },
     "T#3": {
       "lru_gp": 33.9,
