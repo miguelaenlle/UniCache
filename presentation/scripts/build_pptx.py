@@ -235,9 +235,9 @@ def build():
     set_slide_bg(s2)
     add_header(s2, "Problem: Static Serving Policies Flip Across Workloads", 2)
     add_left_bullets(s2, [
-        ("Coupled serving bottlenecks:", "latency depends jointly on cached prefixes and batch admission order [1, 2]."),
-        ("Static rules flip winners:", "fixed heuristics excel on one trace [8] and miss Goodput (TTFT ≤ 2s, ITL ≤ 50ms) after shifts [3–5]."),
-        ("Goal:", "use coding agents to synthesize workload-adapted policies automatically [6, 7]."),
+        ("Coupled serving bottlenecks:", "latency depends jointly on cached prefixes and batch admission order."),
+        ("Static rules flip winners:", "fixed heuristics excel on one trace and miss Goodput (TTFT ≤ 2s, ITL ≤ 50ms) after shifts."),
+        ("Goal:", "use coding agents to synthesize workload-adapted policies automatically."),
     ])
     s2.shapes.add_picture(str(FIGS / "slide2_flipping.png"), Inches(4.18), Inches(0.92), Inches(5.45), Inches(4.32))
 
@@ -261,7 +261,7 @@ def build():
             "Online\nAdapt.",
         ],
         [
-            "LRU, LFU,\nLeCaR [1, 3]",
+            "LRU, LFU,\nLeCaR",
             ("Manual", C_MUTED, False),
             ("—", C_MUTED, False),
             "Sim / GPU",
@@ -270,7 +270,7 @@ def build():
             ("No", C_MUTED, True),
         ],
         [
-            "UniCache [4],\nContinuum [5]",
+            "UniCache,\nContinuum",
             ("Manual", C_MUTED, False),
             ("—", C_MUTED, False),
             "Real GPU",
@@ -279,7 +279,7 @@ def build():
             ("No", C_MUTED, True),
         ],
         [
-            "Glia [6]",
+            "Glia",
             "Multi-Agent",
             ("Uncalib. Sim", C_RED, True),
             ("Simulator", C_RED, True),
@@ -288,7 +288,7 @@ def build():
             ("No", C_RED, True),
         ],
         [
-            "VibeServe [7]",
+            "VibeServe",
             "Dual-Loop",
             ("Sim / GPU", C_AMBER, True),
             "Sim / GPU",
@@ -309,7 +309,7 @@ def build():
 
     add_box(s3, 0.26, 4.48, 9.48, 0.64, C_BLUE_SOFT, C_BLUE, [
         [("Gap we close: ", True, C_BLUE),
-         ("unify multi-agent search [6] with hardware-calibrated simulation, a guarded objective, clean vLLM Python hooks [1], and gated live swaps.", False, C_INK)]
+         ("unify multi-agent search with hardware-calibrated simulation, a guarded objective, clean vLLM Python hooks, and gated live swaps.", False, C_INK)]
     ], align=PP_ALIGN.LEFT, font_pt=16)
 
     # ==========================================================================
@@ -319,9 +319,9 @@ def build():
     set_slide_bg(s4)
     add_header(s4, "System Overview: Safe, Interpretable Autoresearch", 4)
     add_left_bullets(s4, [
-        ("Setup:", "Qwen3-32B-FP8 on GH200 (vLLM 0.33, 13K blocks); Claude Opus team (≤30 sims, ≤1h, ~$6/run) [4, 8]."),
+        ("Setup:", "Qwen3-32B-FP8 on GH200 (vLLM 0.33, 13K blocks); Claude Opus team (≤30 sims, ≤1h, ~$6/run)."),
         ("Offline GPU fit:", "trace-free GH200 sweeps fit AISim (140× faster); Held-Out stays hidden during tuning."),
-        ("Narrow joint hook:", "one Python eviction + queue policy runs unmodified in AISim and vLLM [1]."),
+        ("Narrow joint hook:", "one Python eviction + queue policy runs unmodified in AISim and vLLM."),
     ], width=3.08, space_after=8)
     s4.shapes.add_picture(str(FIGS / "slide4_arch.png"), Inches(3.56), Inches(0.92), Inches(6.05), Inches(4.32))
 
@@ -332,9 +332,9 @@ def build():
     set_slide_bg(s5)
     add_header(s5, "Result 1: Adapts Across Workloads vs. Baselines & Oracle", 5)
     add_left_bullets(s5, [
-        ("Beats static & Continuum:", "outperforms hand-written rules [3, 4] and Continuum [5] across Mooncake, Bailian, Chutes [8]."),
+        ("Beats static & Continuum:", "outperforms hand-written rules and Continuum across Mooncake, Bailian, Chutes."),
         ("Approaches / beats OPT:", "beats Eviction OPT (+9.2 pp on Bailian) via joint scheduling while keeping n=3 tails safe."),
-        ("Preserves tail fairness:", "lifts Goodput (TTFT ≤ 2s, ITL ≤ 50ms) without starving non-session prompts [5]."),
+        ("Preserves tail fairness:", "lifts Goodput (TTFT ≤ 2s, ITL ≤ 50ms) without starving non-session prompts."),
     ])
     s5.shapes.add_picture(str(FIGS / "slide5_main_eval.png"), Inches(4.18), Inches(0.92), Inches(5.45), Inches(4.32))
 
@@ -345,8 +345,8 @@ def build():
     set_slide_bg(s6)
     add_header(s6, "Result 2: Simulator Calibration & Real GH200 Transfer", 6)
     add_left_bullets(s6, [
-        ("Untuned sim misleads search:", "too-fast sim averages 1.65× p99 (3.03× max) on T#2 (n=3) vs. 0.75× calibrated [6]."),
-        ("12-run Eviction MAE 1.8 pp:", "calibrated mixed-batch fit matches GH200 rankings within 1.8 pp Goodput & 0.5 pp hits [1]."),
+        ("Untuned sim misleads search:", "too-fast sim averages 1.65× p99 (3.03× max) on T#2 (n=3) vs. 0.75× calibrated."),
+        ("12-run Eviction MAE 1.8 pp:", "calibrated mixed-batch fit matches GH200 rankings within 1.8 pp Goodput & 0.5 pp hits."),
         ("Slice transfer & *T#3 cutoff:", "single policies match GH200 except T#3 (+17 sim vs +2 pp GP; -14/-13% lat past 2s TTFT)."),
     ], space_after=8)
     s6.shapes.add_picture(str(FIGS / "slide6_gh200.png"), Inches(4.18), Inches(0.92), Inches(5.45), Inches(4.32))
@@ -359,7 +359,7 @@ def build():
     add_header(s7, "Result 3 (Safety): Guarded Surrogate Objective vs. Glia", 7)
     add_left_bullets(s7, [
         ("End goal vs. search loss:", "we want high Goodput (TTFT ≤ 2s, ITL ≤ 50ms), yet binary deadlines give flat zero signal past the cutoff."),
-        ("Mean latency still starves:", "switching to unguarded mean latency in Glia [6] still sacrifices slow prompts to shave down the average."),
+        ("Mean latency still starves:", "switching to unguarded mean latency in Glia still sacrifices slow prompts to shave down the average."),
         ("Guarded surrogate objective:", "minimizing mean latency under a tail-TTFT gate lifts Goodput safely without starving long requests."),
     ])
     s7.shapes.add_picture(str(FIGS / "slide7_safety.png"), Inches(4.18), Inches(0.92), Inches(5.45), Inches(4.32))
@@ -371,9 +371,9 @@ def build():
     set_slide_bg(s8)
     add_header(s8, "Result 4: Interpretability That Preserves Performance", 8)
     add_left_bullets(s8, [
-        ("Matches full-engine speed:", "our narrow hook matches or beats full Rust engine rewrites [7] on latency across diverse workloads [4]."),
-        ("Avoids brittle engine forks:", "full-engine agents [7] scatter raw pointer and struct edits across core files, trapping policies in sim."),
-        ("Clean, commented & pruned:", "our team outputs one readable Python hook where causal ablation removes redundant logic [1]."),
+        ("Matches full-engine speed:", "our narrow hook matches or beats full Rust engine rewrites on latency across diverse workloads."),
+        ("Avoids brittle engine forks:", "full-engine agents scatter raw pointer and struct edits across core files, trapping policies in sim."),
+        ("Clean, commented & pruned:", "our team outputs one readable Python hook where causal ablation removes redundant logic."),
     ])
     s8.shapes.add_picture(str(FIGS / "slide8_interpretability.png"), Inches(4.14), Inches(0.92), Inches(5.50), Inches(4.32))
 
@@ -384,8 +384,8 @@ def build():
     set_slide_bg(s9)
     add_header(s9, "Policy Scope: Why Eviction & Queue Order Need Each Other", 9)
     add_left_bullets(s9, [
-        ("Eviction alone misses stalls:", "even with a warm cache [4], long jobs in a FIFO queue block short requests behind them."),
-        ("Scheduling alone misses hits:", "queue reordering fails if multi-turn prefixes [2, 5] evict early; T#2 sched* breaks p99 (1.14×)."),
+        ("Eviction alone misses stalls:", "even with a warm cache, long jobs in a FIFO queue block short requests behind them."),
+        ("Scheduling alone misses hits:", "queue reordering fails if multi-turn prefixes evict early; T#2 sched* breaks p99 (1.14×)."),
         ("Joint scope & *T#3 note:", "Joint wins latency on 7/9 traces; extreme decode-bound T#3 favors sched GP (+29.7 vs +15.3 pp)."),
     ], space_after=9)
     s9.shapes.add_picture(str(FIGS / "slide9_scope.png"), Inches(4.18), Inches(0.92), Inches(5.45), Inches(4.32))
@@ -397,8 +397,8 @@ def build():
     set_slide_bg(s10)
     add_header(s10, "Online Practicality: Safe Multi-Day Adaptation Under Drift", 10)
     add_left_bullets(s10, [
-        ("Beats heuristic grid-search:", "selecting fixed eviction-scheduler rules [3, 4, 5] misses workload-specific joint policies."),
-        ("Rolling-window drift trigger:", "hourly 6h goodput checks launch 1h team re-tunes on shifts [6, 8]; *112h Surge in Appendix."),
+        ("Beats heuristic grid-search:", "selecting fixed eviction-scheduler rules misses workload-specific joint policies."),
+        ("Rolling-window drift trigger:", "hourly 6h goodput checks launch 1h team re-tunes on shifts; *112h Surge in Appendix."),
         ("Shadow-log hot-swap gate:", "offline replay on unseen live logs blocks risky swaps with zero live latency impact."),
     ])
     s10.shapes.add_picture(str(FIGS / "slide10_online.png"), Inches(4.16), Inches(0.92), Inches(5.48), Inches(4.32))
@@ -410,9 +410,9 @@ def build():
     set_slide_bg(s11)
     add_header(s11, "Conclusions & Progressive Design Ablation", 11)
     add_left_bullets(s11, [
-        ("Safe by construction:", "GH200 calibration and a guarded objective stop reward hacking [6] and transfer to hardware [1]."),
-        ("Interpretable without loss:", "one pruned Python hook matches full-engine rewrites [7] without custom forks."),
-        ("Practical online:", "rolling drift triggers and shadow-log gates adapt safely under production shifts [4, 8]."),
+        ("Safe by construction:", "GH200 calibration and a guarded objective stop reward hacking and transfer to hardware."),
+        ("Interpretable without loss:", "one pruned Python hook matches full-engine rewrites without custom forks."),
+        ("Practical online:", "rolling drift triggers and shadow-log gates adapt safely under production shifts."),
         ("Limits & future work:", "6h window + 1h tune lags sub-hour spikes; extend to multi-node serving."),
     ], space_after=8)
     s11.shapes.add_picture(str(FIGS / "slide11_progression.png"), Inches(4.18), Inches(0.92), Inches(5.45), Inches(4.32))
@@ -425,14 +425,14 @@ def build():
     add_header(s12, "References", 12)
 
     refs = [
-        ("[1] vLLM — ", "Kwon et al., PagedAttention for LLM Serving, SOSP 2023."),
-        ("[2] SGLang — ", "Zheng et al., RadixAttention & Structured LLM Programs, NeurIPS 2024."),
-        ("[3] LeCaR — ", "Vietri et al., Learning Cache Replacement (LRU vs. LFU), HotStorage 2018."),
-        ("[4] UniCache — ", "Ouyang, Qiao & Xing, Workload-Aware Prefix Cache Eviction, SIGMETRICS 2026."),
-        ("[5] Continuum — ", "Li et al., Multi-Turn Agent Scheduling with KV Cache TTL, arXiv:2511.02230."),
-        ("[6] Glia — ", "Hamadanian et al., Multi-Agent AI for Systems Design, arXiv:2510.27176."),
-        ("[7] VibeServe — ", "Kamahori, Li, Peter & Kasikci, Agent-Built LLM Serving, arXiv:2605.06068."),
-        ("[8] Traces — ", "Qin et al., Mooncake (FAST 2025), plus Bailian, Chutes & FreeInference logs."),
+        ("• vLLM — ", "Kwon et al., PagedAttention for LLM Serving, SOSP 2023."),
+        ("• SGLang — ", "Zheng et al., RadixAttention & Structured LLM Programs, NeurIPS 2024."),
+        ("• LeCaR — ", "Vietri et al., Learning Cache Replacement (LRU vs. LFU), HotStorage 2018."),
+        ("• UniCache — ", "Ouyang, Qiao & Xing, Workload-Aware Prefix Cache Eviction, SIGMETRICS 2026."),
+        ("• Continuum — ", "Li et al., Multi-Turn Agent Scheduling with KV Cache TTL, arXiv:2511.02230."),
+        ("• Glia — ", "Hamadanian et al., Multi-Agent AI for Systems Design, arXiv:2510.27176."),
+        ("• VibeServe — ", "Kamahori, Li, Peter & Kasikci, Agent-Built LLM Serving, arXiv:2605.06068."),
+        ("• Traces — ", "Qin et al., Mooncake (FAST 2025), plus Bailian, Chutes & FreeInference logs."),
     ]
 
     tb_r = s12.shapes.add_textbox(Inches(0.42), Inches(0.92), Inches(9.16), Inches(4.24))
