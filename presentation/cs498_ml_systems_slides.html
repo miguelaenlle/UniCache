@@ -191,9 +191,9 @@
   <div class="slide-header"><h2>Problem: Static Serving Policies Flip Across Workloads</h2></div>
   <div style="display:flex; flex-direction:column; gap:10px; flex:1;">
     <div class="lr-grid" style="flex:0 0 auto;">
-      <ul class="interp" style="gap:12px;">
-        <li><span class="dot">•</span> <strong>Coupled serving bottlenecks:</strong> latency depends jointly on admission-order scheduling and prefix eviction.</li>
-        <li><span class="dot">•</span> <strong>No universal static winner:</strong> the best fixed rule depends on workload and config—and drops after shifts.</li>
+      <ul class="interp" style="gap:15px;">
+        <li><span class="dot">•</span> <strong>Coupled decisions:</strong> admission order and prefix eviction jointly drive serving latency.</li>
+        <li><span class="dot">•</span> <strong>No universal static rule:</strong> the best policy depends on the workload—and flips after shifts.</li>
         <li><span class="dot">•</span> <strong>Our goal:</strong> use coding agents to synthesize workload-adapted policies automatically.</li>
       </ul>
       <img src="../slide_figs/slide2_flipping.png" alt="Static Policies Flip Across Workloads" style="width:100%; height:auto;">
@@ -207,30 +207,30 @@
 
 <!-- SLIDE 3 -->
 <section class="slide">
-  <div class="slide-header"><h2>Prior Work: Serving Heuristics &amp; Coding Agents</h2></div>
+  <div class="slide-header"><h2>Prior Work: What Works &amp; What's Missing</h2></div>
   <div style="display:flex; flex-direction:column; justify-content:space-between; flex:1; padding-bottom:10px;">
     <div style="display:grid; grid-template-columns: 1fr 1.5px 1.05fr; gap:20px; align-items:start;">
       <div>
         <div style="font-size:24px; font-weight:700; color:var(--ink); margin-bottom:14px;">What existing systems do well</div>
         <ul class="interp" style="gap:15px;">
-          <li><span class="dot">•</span> <strong>Hand-crafted heuristics:</strong> LRU, UniCache, and Continuum run fast on real GPUs, but fixed rules fail when traffic shifts.</li>
-          <li><span class="dot">•</span> <strong>Multi-agent tuning (Glia):</strong> role-based agents mimic expert workflows, but are only tested on uncalibrated simulators.</li>
-          <li><span class="dot">•</span> <strong>Engine-rewriting agents (VibeServe):</strong> finds deep optimizations, but produces invasive engine forks.</li>
+          <li><span class="dot">•</span> <strong>Hand-crafted rules (LRU, UniCache, Continuum):</strong> fast, simple, highly interpretable policies proven on real GPUs.</li>
+          <li><span class="dot">•</span> <strong>Multi-agent tuning (Glia):</strong> role-based workflows explore system designs with clear reasoning logs.</li>
+          <li><span class="dot">•</span> <strong>Engine-rewriting agents (VibeServe):</strong> automated search discovers deep, workload-specific optimizations.</li>
         </ul>
       </div>
       <div style="background:var(--border); height:100%; min-height:290px;"></div>
       <div>
         <div style="font-size:24px; font-weight:700; color:var(--ink); margin-bottom:14px;">What they miss</div>
         <ul class="interp" style="gap:13px;">
-          <li><span class="dot" style="color:var(--red);">•</span> <strong>Accurate simulation:</strong> uncalibrated sims mislead search, while real-GPU search is too slow.</li>
-          <li><span class="dot" style="color:var(--red);">•</span> <strong>Tail-latency safety:</strong> optimizing Goodput or mean latency alone starves slow requests.</li>
-          <li><span class="dot" style="color:var(--red);">•</span> <strong>Interpretability:</strong> editing full engine code leaves brittle forks instead of a clean hook.</li>
-          <li><span class="dot" style="color:var(--red);">•</span> <strong>Online adaptation:</strong> offline-tuned policies go stale as live workloads drift.</li>
+          <li><span class="dot" style="color:var(--red);">•</span> <strong>1. Accurate simulation:</strong> uncalibrated sims mislead search; real-GPU search is too slow.</li>
+          <li><span class="dot" style="color:var(--red);">•</span> <strong>2. Tail-latency safety:</strong> optimizing Goodput or mean latency starves slow requests.</li>
+          <li><span class="dot" style="color:var(--red);">•</span> <strong>3. Clean interface:</strong> full-engine edits create brittle forks instead of a simple hook.</li>
+          <li><span class="dot" style="color:var(--red);">•</span> <strong>4. Online adaptation:</strong> offline-tuned policies go stale when live workloads shift.</li>
         </ul>
       </div>
     </div>
     <div class="box box-blue">
-      <span class="c-blue">Our approach:</span> calibrated simulation + tail-guarded search + a clean vLLM hook + gated live swaps.
+      <span class="c-blue">Our approach:</span> solve all four gaps in one end-to-end online autoresearch system.
     </div>
   </div>
   <div class="slide-num">3</div>
@@ -238,12 +238,13 @@
 
 <!-- SLIDE 4 -->
 <section class="slide">
-  <div class="slide-header"><h2>System Overview: Safe, Interpretable Autoresearch</h2></div>
+  <div class="slide-header"><h2>System Design: How We Fix All Four Gaps</h2></div>
   <div class="lr-arch">
-    <ul class="interp">
-      <li><span class="dot">•</span> <strong>Setup:</strong> Qwen3-32B-FP8 on GH200 (vLLM 0.33, 13K blocks); Claude Opus team (≤30 sims, ≤1h, ~$6/run).</li>
-      <li><span class="dot">•</span> <strong>Offline GPU fit:</strong> trace-free GH200 sweeps fit AISim (140× faster); Held-Out stays hidden during tuning.</li>
-      <li><span class="dot">•</span> <strong>Narrow joint hook:</strong> one Python eviction + queue policy runs unmodified in AISim and vLLM.</li>
+    <ul class="interp" style="gap:12px;">
+      <li><span class="dot">•</span> <strong>1. Calibrated sim:</strong> GH200 sweeps fit AISim for faithful replay at 140× speed.</li>
+      <li><span class="dot">•</span> <strong>2. Guarded objective:</strong> mean latency + a 1.1× p99 gate stops tail starvation.</li>
+      <li><span class="dot">•</span> <strong>3. Pruned Python hook:</strong> 3-role team outputs one clean file for AISim &amp; vLLM.</li>
+      <li><span class="dot">•</span> <strong>4. Gated online loop:</strong> drift check + shadow replay enable safe live swaps.</li>
     </ul>
     <img src="../slide_figs/slide4_arch.png" alt="System Overview Architecture" style="width:100%; height:auto;">
   </div>
@@ -252,12 +253,12 @@
 
 <!-- SLIDE 5 -->
 <section class="slide">
-  <div class="slide-header"><h2>Result 1: Adapts Across Workloads vs. Baselines &amp; Oracle</h2></div>
+  <div class="slide-header"><h2>Result 1: Adapts Across Diverse Workloads</h2></div>
   <div class="lr-grid">
-    <ul class="interp">
-      <li><span class="dot">•</span> <strong>Beats static &amp; Continuum:</strong> outperforms hand-written rules and Continuum across Mooncake, Bailian, Chutes.</li>
-      <li><span class="dot">•</span> <strong>Approaches / beats OPT:</strong> beats Eviction OPT (+9.2 pp on Bailian) via joint scheduling while keeping n=3 tails safe.</li>
-      <li><span class="dot">•</span> <strong>Preserves tail fairness:</strong> lifts Goodput (TTFT ≤ 2s, ITL ≤ 50ms) without starving non-session prompts.</li>
+    <ul class="interp" style="gap:16px;">
+      <li><span class="dot">•</span> <strong>Wins across workloads:</strong> beats the best static heuristic and Continuum on every trace.</li>
+      <li><span class="dot">•</span> <strong>Joint synergy:</strong> exceeds the eviction-only oracle on Bailian by also ordering the queue.</li>
+      <li><span class="dot">•</span> <strong>Tail-safe gains:</strong> lifts Goodput without starving non-session requests.</li>
     </ul>
     <img src="../slide_figs/slide5_main_eval.png" alt="Cross-Workload Evaluation" style="width:100%; height:auto;">
   </div>
@@ -266,12 +267,12 @@
 
 <!-- SLIDE 6 -->
 <section class="slide">
-  <div class="slide-header"><h2>Result 2: Simulator Calibration &amp; Real GH200 Transfer</h2></div>
+  <div class="slide-header"><h2>Result 2 (Gap 1): Calibration Enables Real-GPU Transfer</h2></div>
   <div class="lr-grid">
-    <ul class="interp">
-      <li><span class="dot">•</span> <strong>Untuned sim misleads search:</strong> too-fast sim averages 1.65× p99 (3.03× max) on T#2 (n=3) vs. 0.75× calibrated.</li>
-      <li><span class="dot">•</span> <strong>12-run Eviction MAE 1.8 pp:</strong> calibrated mixed-batch fit matches GH200 rankings within 1.8 pp Goodput &amp; 0.5 pp hits.</li>
-      <li><span class="dot">•</span> <strong>Slice transfer &amp; *T#3 cutoff:</strong> single policies match GH200 except T#3 (+17 sim vs +2 pp GP; -14/-13% lat past 2s TTFT).</li>
+    <ul class="interp" style="gap:16px;">
+      <li><span class="dot">•</span> <strong>Untuned sim misleads:</strong> hides queue stalls during search and breaks p99 tail limits.</li>
+      <li><span class="dot">•</span> <strong>Faithful timing fit:</strong> predicts real GH200 Goodput within 1.8 pp across 12 runs.</li>
+      <li><span class="dot">•</span> <strong>Zero-change transfer:</strong> policies tuned in CPU sim run directly in vLLM on GH200.</li>
     </ul>
     <img src="../slide_figs/slide6_gh200.png" alt="GH200 Hardware Transfer" style="width:100%; height:auto;">
   </div>
@@ -280,12 +281,12 @@
 
 <!-- SLIDE 7 -->
 <section class="slide">
-  <div class="slide-header"><h2>Result 3 (Safety): Guarded Surrogate Objective vs. Glia</h2></div>
+  <div class="slide-header"><h2>Result 3 (Gap 2): Guarded Objective Stops Tail Starvation</h2></div>
   <div class="lr-grid">
-    <ul class="interp">
-      <li><span class="dot">•</span> <strong>End goal vs. search loss:</strong> we want high Goodput (TTFT ≤ 2s, ITL ≤ 50ms), yet binary deadlines give flat zero signal past the cutoff.</li>
-      <li><span class="dot">•</span> <strong>Mean latency still starves:</strong> switching to unguarded mean latency in Glia still sacrifices slow prompts to shave down the average.</li>
-      <li><span class="dot">•</span> <strong>Guarded surrogate objective:</strong> minimizing mean latency under a tail-TTFT gate lifts Goodput safely without starving long requests.</li>
+    <ul class="interp" style="gap:15px;">
+      <li><span class="dot">•</span> <strong>Goodput cliff fails:</strong> binary deadlines give no signal past 2 s, causing huge tail blowups.</li>
+      <li><span class="dot">•</span> <strong>Mean latency starves:</strong> Glia lowers the average by sacrificing slow requests (4.61× worst p99).</li>
+      <li><span class="dot">•</span> <strong>Guarded surrogate works:</strong> smooth latency + a 1.1× p99 gate keeps tails safe (0.90× avg).</li>
     </ul>
     <img src="../slide_figs/slide7_safety.png" alt="Objective Safety Visual" style="width:100%; height:auto;">
   </div>
@@ -294,12 +295,12 @@
 
 <!-- SLIDE 8 -->
 <section class="slide">
-  <div class="slide-header"><h2>Result 4: Interpretability That Preserves Performance</h2></div>
+  <div class="slide-header"><h2>Result 4 (Gap 3): Clean Hook Matches Full-Engine Rewrites</h2></div>
   <div class="lr-grid">
-    <ul class="interp">
-      <li><span class="dot">•</span> <strong>Matches full-engine speed:</strong> our narrow hook matches or beats full Rust engine rewrites on latency across diverse workloads.</li>
-      <li><span class="dot">•</span> <strong>Avoids brittle engine forks:</strong> full-engine agents scatter raw pointer and struct edits across core files, trapping policies in sim.</li>
-      <li><span class="dot">•</span> <strong>Clean, commented &amp; pruned:</strong> our team outputs one readable Python hook where causal ablation removes redundant logic.</li>
+    <ul class="interp" style="gap:16px;">
+      <li><span class="dot">•</span> <strong>No speed penalty:</strong> matches or beats full Rust engine edits on latency across traces.</li>
+      <li><span class="dot">•</span> <strong>No brittle forks:</strong> avoids scattering low-level edits across 4 core engine files.</li>
+      <li><span class="dot">•</span> <strong>Pruned &amp; readable:</strong> Ablator cuts code by 60% into one ~60-line vLLM hook.</li>
     </ul>
     <img src="../slide_figs/slide8_interpretability.png" alt="Interpretability Comparison" style="width:100%; height:auto;">
   </div>
@@ -308,12 +309,12 @@
 
 <!-- SLIDE 9 -->
 <section class="slide">
-  <div class="slide-header"><h2>Policy Scope: Why Eviction &amp; Queue Order Need Each Other</h2></div>
+  <div class="slide-header"><h2>Why Joint Scope: Eviction &amp; Queue Order Together</h2></div>
   <div class="lr-grid">
-    <ul class="interp">
-      <li><span class="dot">•</span> <strong>Eviction alone misses stalls:</strong> even with a warm cache, long jobs in a FIFO queue block short requests behind them.</li>
-      <li><span class="dot">•</span> <strong>Scheduling alone misses hits:</strong> queue reordering fails if multi-turn prefixes evict early; T#2 sched* breaks p99 (1.14×).</li>
-      <li><span class="dot">•</span> <strong>Joint scope &amp; *T#3 note:</strong> Joint wins latency on 7/9 traces; extreme decode-bound T#3 favors sched GP (+29.7 vs +15.3 pp).</li>
+    <ul class="interp" style="gap:16px;">
+      <li><span class="dot">•</span> <strong>Eviction alone:</strong> keeps prefixes warm, but long FIFO jobs still block short requests.</li>
+      <li><span class="dot">•</span> <strong>Scheduling alone:</strong> reorders queues, but evicts shared prefixes and risks tail spikes.</li>
+      <li><span class="dot">•</span> <strong>Joint hook wins:</strong> coordinates cache retention with batch admission on 7/9 traces.</li>
     </ul>
     <img src="../slide_figs/slide9_scope.png" alt="Policy Scope Ablation" style="width:100%; height:auto;">
   </div>
@@ -322,12 +323,12 @@
 
 <!-- SLIDE 10 -->
 <section class="slide">
-  <div class="slide-header"><h2>Online Practicality: Safe Multi-Day Adaptation Under Drift</h2></div>
+  <div class="slide-header"><h2>Result 5 (Gap 4): Safe Multi-Day Online Adaptation</h2></div>
   <div class="lr-grid">
-    <ul class="interp">
-      <li><span class="dot">•</span> <strong>Beats heuristic grid-search:</strong> selecting fixed eviction-scheduler rules misses workload-specific joint policies.</li>
-      <li><span class="dot">•</span> <strong>Rolling-window drift trigger:</strong> hourly 6h goodput checks launch 1h team re-tunes on shifts; *112h Surge in Appendix.</li>
-      <li><span class="dot">•</span> <strong>Shadow-log hot-swap gate:</strong> offline replay on unseen live logs blocks risky swaps with zero live latency impact.</li>
+    <ul class="interp" style="gap:15px;">
+      <li><span class="dot">•</span> <strong>Static rules go stale:</strong> pre-tuned policies drop below default LRU after workload shifts.</li>
+      <li><span class="dot">•</span> <strong>Beats heuristic grid:</strong> 3-role search outperforms picking fixed rules online (+4.2 pp, +11.1 pp surge).</li>
+      <li><span class="dot">•</span> <strong>Zero-risk gating:</strong> shadow replay on live logs blocks bad swaps with no latency hit.</li>
     </ul>
     <img src="../slide_figs/slide10_online.png" alt="Online Adaptation Trajectory" style="width:100%; height:auto;">
   </div>
@@ -336,13 +337,13 @@
 
 <!-- SLIDE 11 -->
 <section class="slide">
-  <div class="slide-header"><h2>Conclusions &amp; Progressive Design Ablation</h2></div>
+  <div class="slide-header"><h2>Conclusions &amp; Limitations</h2></div>
   <div class="lr-grid">
-    <ul class="interp">
-      <li><span class="dot">•</span> <strong>Safe by construction:</strong> GH200 calibration and a guarded objective stop reward hacking and transfer to hardware.</li>
-      <li><span class="dot">•</span> <strong>Interpretable without loss:</strong> one pruned Python hook matches full-engine rewrites without custom forks.</li>
-      <li><span class="dot">•</span> <strong>Practical online:</strong> rolling drift triggers and shadow-log gates adapt safely under production shifts.</li>
-      <li><span class="dot">•</span> <strong>Limits &amp; future work:</strong> 6h window + 1h tune lags sub-hour spikes; extend to multi-node serving.</li>
+    <ul class="interp" style="gap:13px;">
+      <li><span class="dot">•</span> <strong>Calibrate first:</strong> offline GPU sweeps enable fast, hardware-faithful search.</li>
+      <li><span class="dot">•</span> <strong>Guard the objective:</strong> smooth latency + a p99 gate stops reward hacking.</li>
+      <li><span class="dot">•</span> <strong>Constrain &amp; prune:</strong> one ablated Python hook matches full-engine forks.</li>
+      <li><span class="dot">•</span> <strong>Limitations:</strong> 6h trigger + 1h tune lags sub-hour bursts; single-node scope.</li>
     </ul>
     <img src="../slide_figs/slide11_progression.png" alt="Progressive Design Ablation" style="width:100%; height:auto;">
   </div>
