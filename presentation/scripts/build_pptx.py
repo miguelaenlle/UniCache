@@ -235,11 +235,15 @@ def build():
     set_slide_bg(s2)
     add_header(s2, "Problem: Static Serving Policies Flip Across Workloads", 2)
     add_left_bullets(s2, [
-        ("Coupled serving bottlenecks:", "latency depends jointly on cached prefixes and batch admission order."),
-        ("Static rules flip winners:", "fixed heuristics excel on one trace and miss Goodput (TTFT ≤ 2s, ITL ≤ 50ms) after shifts."),
-        ("Goal:", "use coding agents to synthesize workload-adapted policies automatically."),
-    ])
-    s2.shapes.add_picture(str(FIGS / "slide2_flipping.png"), Inches(4.18), Inches(0.92), Inches(5.45), Inches(4.32))
+        ("Coupled serving bottlenecks:", "latency depends jointly on admission-order scheduling and prefix eviction."),
+        ("No universal static winner:", "the best fixed rule depends on workload and config—and drops after shifts."),
+        ("Our goal:", "use coding agents to synthesize workload-adapted policies automatically."),
+    ], top=0.94, width=3.68, height=3.42, font_pt=16.0, space_after=10)
+    s2.shapes.add_picture(str(FIGS / "slide2_flipping.png"), Inches(4.18), Inches(0.90), Inches(5.46), Inches(3.55))
+    add_box(s2, 0.36, 4.50, 9.28, 0.56, C_SOFT, C_BORDER, [
+        [("SLO Goodput: ", True, C_BLUE),
+         ("% of requests served with TTFT ≤ 2 s and mean ITL ≤ 50 ms.", False, C_INK)]
+    ], align=PP_ALIGN.LEFT, font_pt=16)
 
     # ==========================================================================
     # SLIDE 3: PRIOR WORK — WHAT EXISTS WELL VS. FOUR UNSOLVED GAPS
@@ -256,9 +260,9 @@ def build():
     r3_l.font.name = FONT_SANS; r3_l.font.size = Pt(17); r3_l.font.bold = True; r3_l.font.color.rgb = C_INK
 
     add_left_bullets(s3, [
-        ("Hand-crafted policies (LRU, UniCache, Continuum):", "simple and GPU-validated, but static rules break when traffic shifts."),
-        ("Multi-agent search (Glia):", "role-based tuning mimics expert workflows, but stays uncalibrated and sim-only."),
-        ("Engine-rewriting agents (VibeServe):", "uncovers deep optimizations, but relies on invasive engine forks."),
+        ("Hand-crafted policies:", "LRU, UniCache, and Continuum are fast and GPU-validated, but static rules break on shifts."),
+        ("Multi-agent search (Glia):", "specialized roles mimic expert workflows, but stay uncalibrated and sim-only."),
+        ("Engine rewrites (VibeServe):", "uncovers deep optimizations, but relies on invasive, unpruned engine forks."),
     ], top=1.30, width=4.34, height=3.10, font_pt=16.0, space_after=10)
 
     h3_r = s3.shapes.add_textbox(Inches(4.92), Inches(0.90), Inches(4.72), Inches(0.34))
@@ -281,7 +285,7 @@ def build():
             [(g_sub, False, C_INK)],
         ], align=PP_ALIGN.LEFT, font_pt=16, pad_x=0.10)
 
-    add_box(s3, 0.36, 4.48, 9.28, 0.62, C_BLUE_SOFT, C_BLUE, [
+    add_box(s3, 0.36, 4.50, 9.28, 0.56, C_BLUE_SOFT, C_BLUE, [
         [("Our goal: ", True, C_BLUE),
          ("unify calibrated simulation, a tail-guarded objective, a pruned vLLM Python hook, and gated online swaps.", False, C_INK)]
     ], align=PP_ALIGN.LEFT, font_pt=16)

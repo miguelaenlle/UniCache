@@ -189,13 +189,18 @@
 <!-- SLIDE 2 -->
 <section class="slide">
   <div class="slide-header"><h2>Problem: Static Serving Policies Flip Across Workloads</h2></div>
-  <div class="lr-grid">
-    <ul class="interp">
-      <li><span class="dot">•</span> <strong>Coupled serving bottlenecks:</strong> latency depends jointly on cached prefixes and batch admission order.</li>
-      <li><span class="dot">•</span> <strong>Static rules flip winners:</strong> fixed heuristics excel on one trace and miss Goodput (TTFT ≤ 2s, ITL ≤ 50ms) after shifts.</li>
-      <li><span class="dot">•</span> <strong>Goal:</strong> use coding agents to synthesize workload-adapted policies automatically.</li>
-    </ul>
-    <img src="../slide_figs/slide2_flipping.png" alt="Static Policies Flip Across Workloads" style="width:100%; height:auto;">
+  <div style="display:flex; flex-direction:column; gap:10px; flex:1;">
+    <div class="lr-grid" style="flex:0 0 auto;">
+      <ul class="interp" style="gap:12px;">
+        <li><span class="dot">•</span> <strong>Coupled serving bottlenecks:</strong> latency depends jointly on admission-order scheduling and prefix eviction.</li>
+        <li><span class="dot">•</span> <strong>No universal static winner:</strong> the best fixed rule depends on workload and config—and drops after shifts.</li>
+        <li><span class="dot">•</span> <strong>Our goal:</strong> use coding agents to synthesize workload-adapted policies automatically.</li>
+      </ul>
+      <img src="../slide_figs/slide2_flipping.png" alt="Static Policies Flip Across Workloads" style="width:100%; height:auto;">
+    </div>
+    <div class="box">
+      <span class="c-blue">SLO Goodput:</span> % of requests served with TTFT ≤ 2 s and mean ITL ≤ 50 ms.
+    </div>
   </div>
   <div class="slide-num">2</div>
 </section>
@@ -208,9 +213,9 @@
       <div>
         <div style="font-size:22.6px; font-weight:700; color:var(--ink); margin-bottom:10px;">What prior work does well</div>
         <ul class="interp" style="gap:11px;">
-          <li><span class="dot">•</span> <strong>Hand-crafted policies (LRU, UniCache, Continuum):</strong> simple and GPU-validated, but static rules break when traffic shifts.</li>
-          <li><span class="dot">•</span> <strong>Multi-agent search (Glia):</strong> role-based tuning mimics expert workflows, but stays uncalibrated and sim-only.</li>
-          <li><span class="dot">•</span> <strong>Engine-rewriting agents (VibeServe):</strong> uncovers deep optimizations, but relies on invasive engine forks.</li>
+          <li><span class="dot">•</span> <strong>Hand-crafted policies:</strong> LRU, UniCache, and Continuum are fast and GPU-validated, but static rules break on shifts.</li>
+          <li><span class="dot">•</span> <strong>Multi-agent search (Glia):</strong> specialized roles mimic expert workflows, but stay uncalibrated and sim-only.</li>
+          <li><span class="dot">•</span> <strong>Engine rewrites (VibeServe):</strong> uncovers deep optimizations, but relies on invasive, unpruned engine forks.</li>
         </ul>
       </div>
       <div>
