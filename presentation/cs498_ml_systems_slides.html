@@ -202,70 +202,29 @@
 
 <!-- SLIDE 3 -->
 <section class="slide">
-  <div class="slide-header"><h2>Prior Work Taxonomy: Serving Heuristics &amp; Coding Agents</h2></div>
-  <div style="display:flex; flex-direction:column; gap:10px;">
-    <table class="clean-tbl">
-      <thead>
-        <tr>
-          <th>System / Work</th>
-          <th>Loop<br>Structure</th>
-          <th>Search<br>Validator</th>
-          <th>Held-Out<br>Eval</th>
-          <th>Output<br>Clarity</th>
-          <th>Objective<br>(Gameable?)</th>
-          <th>Online<br>Adapt.</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td>LRU, LFU,<br>LeCaR</td>
-          <td class="c-muted">Manual</td>
-          <td class="c-muted">—</td>
-          <td>Sim / GPU</td>
-          <td class="c-green">Simple Rule</td>
-          <td class="c-muted">Fixed Rule</td>
-          <td class="c-muted"><strong>No</strong></td>
-        </tr>
-        <tr>
-          <td>UniCache,<br>Continuum</td>
-          <td class="c-muted">Manual</td>
-          <td class="c-muted">—</td>
-          <td>Real GPU</td>
-          <td class="c-amber">Hand-Tuned</td>
-          <td class="c-muted">Fixed Rule</td>
-          <td class="c-muted"><strong>No</strong></td>
-        </tr>
-        <tr>
-          <td>Glia</td>
-          <td>Multi-Agent</td>
-          <td class="c-red">Uncalib. Sim</td>
-          <td class="c-red">Simulator</td>
-          <td class="c-amber">Unpruned</td>
-          <td class="c-red">Yes (Cliff)</td>
-          <td class="c-red">No</td>
-        </tr>
-        <tr>
-          <td>VibeServe</td>
-          <td>Dual-Loop</td>
-          <td class="c-amber">Sim / GPU</td>
-          <td>Sim / GPU</td>
-          <td class="c-red">Engine Fork</td>
-          <td class="c-red">Yes (Tail)</td>
-          <td class="c-red">No</td>
-        </tr>
-        <tr class="ours">
-          <td>Ours</td>
-          <td class="c-green">3-Role Team</td>
-          <td class="c-green">Calib. Sim</td>
-          <td class="c-green">GH200 GPU</td>
-          <td class="c-green">Pruned Py</td>
-          <td class="c-green">No (Guarded)</td>
-          <td class="c-green">Yes (Gated)</td>
-        </tr>
-      </tbody>
-    </table>
+  <div class="slide-header"><h2>Prior Work: Serving Heuristics &amp; Coding Agents</h2></div>
+  <div style="display:flex; flex-direction:column; gap:12px; flex:1;">
+    <div style="display:grid; grid-template-columns: 47% 50%; gap:20px; align-items:start;">
+      <div>
+        <div style="font-size:22.6px; font-weight:700; color:var(--ink); margin-bottom:10px;">What prior work does well</div>
+        <ul class="interp" style="gap:11px;">
+          <li><span class="dot">•</span> <strong>Hand-crafted policies (LRU, UniCache, Continuum):</strong> simple and GPU-validated, but static rules break when traffic shifts.</li>
+          <li><span class="dot">•</span> <strong>Multi-agent search (Glia):</strong> role-based tuning mimics expert workflows, but stays uncalibrated and sim-only.</li>
+          <li><span class="dot">•</span> <strong>Engine-rewriting agents (VibeServe):</strong> uncovers deep optimizations, but relies on invasive engine forks.</li>
+        </ul>
+      </div>
+      <div>
+        <div style="font-size:22.6px; font-weight:700; color:var(--red); margin-bottom:8px;">Four gaps none solve together</div>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <div class="box box-red" style="padding:6px 10px;"><strong class="c-red">1. Faithful Simulation</strong><br>Untuned sim +23.5 pp off; GPU search slow</div>
+          <div class="box box-red" style="padding:6px 10px;"><strong class="c-red">2. Tail-Latency Safety</strong><br>Raw Goodput / E2E starves tails (19–27× p99)</div>
+          <div class="box box-red" style="padding:6px 10px;"><strong class="c-red">3. Clean Deployable Code</strong><br>Engine forks scatter 237 LOC across 4 files</div>
+          <div class="box box-red" style="padding:6px 10px;"><strong class="c-red">4. Online Adaptation</strong><br>Offline policies stale when traffic drifts</div>
+        </div>
+      </div>
+    </div>
     <div class="box box-blue">
-      <span class="c-blue">Gap we close:</span> unify multi-agent search with hardware-calibrated simulation, a guarded objective, clean vLLM Python hooks, and gated live swaps.
+      <span class="c-blue">Our goal:</span> unify calibrated simulation, a tail-guarded objective, a pruned vLLM Python hook, and gated online swaps.
     </div>
   </div>
   <div class="slide-num">3</div>

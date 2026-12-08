@@ -242,74 +242,48 @@ def build():
     s2.shapes.add_picture(str(FIGS / "slide2_flipping.png"), Inches(4.18), Inches(0.92), Inches(5.45), Inches(4.32))
 
     # ==========================================================================
-    # SLIDE 3: PRIOR WORK — 7-COLUMN DISTINCT TAXONOMY TABLE
+    # SLIDE 3: PRIOR WORK — WHAT EXISTS WELL VS. FOUR UNSOLVED GAPS
     # ==========================================================================
     s3 = prs.slides.add_slide(blank)
     set_slide_bg(s3)
-    add_header(s3, "Prior Work Taxonomy: Serving Heuristics & Coding Agents", 3)
+    add_header(s3, "Prior Work: Serving Heuristics & Coding Agents", 3)
 
-    col_w3 = [1.58, 1.26, 1.36, 1.20, 1.42, 1.44, 1.22]
-    t3 = s3.shapes.add_table(6, 7, Inches(0.26), Inches(0.92), Inches(9.48), Inches(3.46))
-    style_table(t3.table, col_w3, [
-        [
-            "System / Work",
-            "Loop\nStructure",
-            "Search\nValidator",
-            "Held-Out\nEval",
-            "Output\nClarity",
-            "Objective\n(Gameable?)",
-            "Online\nAdapt.",
-        ],
-        [
-            "LRU, LFU,\nLeCaR",
-            ("Manual", C_MUTED, False),
-            ("—", C_MUTED, False),
-            "Sim / GPU",
-            ("Simple Rule", C_GREEN, True),
-            ("Fixed Rule", C_MUTED, False),
-            ("No", C_MUTED, True),
-        ],
-        [
-            "UniCache,\nContinuum",
-            ("Manual", C_MUTED, False),
-            ("—", C_MUTED, False),
-            "Real GPU",
-            ("Hand-Tuned", C_AMBER, True),
-            ("Fixed Rule", C_MUTED, False),
-            ("No", C_MUTED, True),
-        ],
-        [
-            "Glia",
-            "Multi-Agent",
-            ("Uncalib. Sim", C_RED, True),
-            ("Simulator", C_RED, True),
-            ("Unpruned", C_AMBER, True),
-            ("Yes (Cliff)", C_RED, True),
-            ("No", C_RED, True),
-        ],
-        [
-            "VibeServe",
-            "Dual-Loop",
-            ("Sim / GPU", C_AMBER, True),
-            "Sim / GPU",
-            ("Engine Fork", C_RED, True),
-            ("Yes (Tail)", C_RED, True),
-            ("No", C_RED, True),
-        ],
-        [
-            "Ours",
-            ("3-Role Team", C_GREEN, True),
-            ("Calib. Sim", C_GREEN, True),
-            ("GH200 GPU", C_GREEN, True),
-            ("Pruned Py", C_GREEN, True),
-            ("No (Guarded)", C_GREEN, True),
-            ("Yes (Gated)", C_GREEN, True),
-        ],
-    ], highlight_last=True, font_pt=16, left_cols=(0,), pad_x=0.04)
+    h3_l = s3.shapes.add_textbox(Inches(0.36), Inches(0.90), Inches(4.34), Inches(0.34))
+    tf3_l = h3_l.text_frame; tf3_l.word_wrap = True
+    tf3_l.margin_left = tf3_l.margin_right = tf3_l.margin_top = tf3_l.margin_bottom = 0
+    r3_l = tf3_l.paragraphs[0].add_run()
+    r3_l.text = "What prior work does well"
+    r3_l.font.name = FONT_SANS; r3_l.font.size = Pt(17); r3_l.font.bold = True; r3_l.font.color.rgb = C_INK
 
-    add_box(s3, 0.26, 4.48, 9.48, 0.64, C_BLUE_SOFT, C_BLUE, [
-        [("Gap we close: ", True, C_BLUE),
-         ("unify multi-agent search with hardware-calibrated simulation, a guarded objective, clean vLLM Python hooks, and gated live swaps.", False, C_INK)]
+    add_left_bullets(s3, [
+        ("Hand-crafted policies (LRU, UniCache, Continuum):", "simple and GPU-validated, but static rules break when traffic shifts."),
+        ("Multi-agent search (Glia):", "role-based tuning mimics expert workflows, but stays uncalibrated and sim-only."),
+        ("Engine-rewriting agents (VibeServe):", "uncovers deep optimizations, but relies on invasive engine forks."),
+    ], top=1.30, width=4.34, height=3.10, font_pt=16.0, space_after=10)
+
+    h3_r = s3.shapes.add_textbox(Inches(4.92), Inches(0.90), Inches(4.72), Inches(0.34))
+    tf3_r = h3_r.text_frame; tf3_r.word_wrap = True
+    tf3_r.margin_left = tf3_r.margin_right = tf3_r.margin_top = tf3_r.margin_bottom = 0
+    r3_r = tf3_r.paragraphs[0].add_run()
+    r3_r.text = "Four gaps none solve together"
+    r3_r.font.name = FONT_SANS; r3_r.font.size = Pt(17); r3_r.font.bold = True; r3_r.font.color.rgb = C_RED
+
+    gaps3 = [
+        ("1. Faithful Simulation", "Untuned sim +23.5 pp off; GPU search slow"),
+        ("2. Tail-Latency Safety", "Raw Goodput / E2E starves tails (19–27× p99)"),
+        ("3. Clean Deployable Code", "Engine forks scatter 237 LOC across 4 files"),
+        ("4. Online Adaptation", "Offline policies stale when traffic drifts"),
+    ]
+    for idx, (g_title, g_sub) in enumerate(gaps3):
+        gy = 1.30 + idx * 0.78
+        add_box(s3, 4.92, gy, 4.72, 0.69, C_RED_SOFT, C_RED, [
+            [(g_title, True, C_RED)],
+            [(g_sub, False, C_INK)],
+        ], align=PP_ALIGN.LEFT, font_pt=16, pad_x=0.10)
+
+    add_box(s3, 0.36, 4.48, 9.28, 0.62, C_BLUE_SOFT, C_BLUE, [
+        [("Our goal: ", True, C_BLUE),
+         ("unify calibrated simulation, a tail-guarded objective, a pruned vLLM Python hook, and gated online swaps.", False, C_INK)]
     ], align=PP_ALIGN.LEFT, font_pt=16)
 
     # ==========================================================================
