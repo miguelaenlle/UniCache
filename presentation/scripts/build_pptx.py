@@ -69,15 +69,15 @@ def add_header(slide, title_text, slide_num):
     nr.font.color.rgb = C_MUTED
 
 
-def add_left_bullets(slide, bullets, top=0.96, width=3.64, height=4.34, font_pt=16.0, space_after=11):
-    tb = slide.shapes.add_textbox(Inches(0.36), Inches(top), Inches(width), Inches(height))
+def add_left_bullets(slide, bullets, top=0.96, width=3.64, height=4.34, font_pt=16.0, space_after=11, left=0.36, dot_color=None):
+    tb = slide.shapes.add_textbox(Inches(left), Inches(top), Inches(width), Inches(height))
     tf = tb.text_frame
     tf.word_wrap = True
     tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = 0
 
     for idx, (lead, body) in enumerate(bullets):
         p = tf.paragraphs[0] if idx == 0 else tf.add_paragraph()
-        p.line_spacing = 1.13
+        p.line_spacing = 1.15
         p.space_after = Pt(space_after)
 
         r_bul = p.add_run()
@@ -85,7 +85,7 @@ def add_left_bullets(slide, bullets, top=0.96, width=3.64, height=4.34, font_pt=
         r_bul.font.name = FONT_SANS
         r_bul.font.size = Pt(font_pt)
         r_bul.font.bold = True
-        r_bul.font.color.rgb = C_BLUE
+        r_bul.font.color.rgb = dot_color or C_BLUE
 
         r_lead = p.add_run()
         r_lead.text = lead + " "
@@ -246,48 +246,45 @@ def build():
     ], align=PP_ALIGN.LEFT, font_pt=16)
 
     # ==========================================================================
-    # SLIDE 3: PRIOR WORK — WHAT EXISTS WELL VS. FOUR UNSOLVED GAPS
+    # SLIDE 3: PRIOR WORK — SIMPLE TWO-COLUMN BULLETS + SEGUE
     # ==========================================================================
     s3 = prs.slides.add_slide(blank)
     set_slide_bg(s3)
     add_header(s3, "Prior Work: Serving Heuristics & Coding Agents", 3)
 
-    h3_l = s3.shapes.add_textbox(Inches(0.36), Inches(0.90), Inches(4.34), Inches(0.34))
+    h3_l = s3.shapes.add_textbox(Inches(0.36), Inches(0.96), Inches(4.32), Inches(0.36))
     tf3_l = h3_l.text_frame; tf3_l.word_wrap = True
     tf3_l.margin_left = tf3_l.margin_right = tf3_l.margin_top = tf3_l.margin_bottom = 0
     r3_l = tf3_l.paragraphs[0].add_run()
-    r3_l.text = "What prior work does well"
-    r3_l.font.name = FONT_SANS; r3_l.font.size = Pt(17); r3_l.font.bold = True; r3_l.font.color.rgb = C_INK
+    r3_l.text = "What existing systems do well"
+    r3_l.font.name = FONT_SANS; r3_l.font.size = Pt(18); r3_l.font.bold = True; r3_l.font.color.rgb = C_INK
 
     add_left_bullets(s3, [
-        ("Hand-crafted policies:", "LRU, UniCache, and Continuum are fast and GPU-validated, but static rules break on shifts."),
-        ("Multi-agent search (Glia):", "specialized roles mimic expert workflows, but stay uncalibrated and sim-only."),
-        ("Engine rewrites (VibeServe):", "uncovers deep optimizations, but relies on invasive, unpruned engine forks."),
-    ], top=1.30, width=4.34, height=3.10, font_pt=16.0, space_after=10)
+        ("Hand-crafted heuristics:", "LRU, UniCache, and Continuum run fast on real GPUs, but fixed rules fail when traffic shifts."),
+        ("Multi-agent tuning (Glia):", "role-based agents mimic expert workflows, but are only tested on uncalibrated simulators."),
+        ("Engine-rewriting agents (VibeServe):", "finds deep optimizations, but produces invasive engine forks."),
+    ], top=1.42, width=4.32, height=2.92, font_pt=16.0, space_after=13, left=0.36, dot_color=C_BLUE)
 
-    h3_r = s3.shapes.add_textbox(Inches(4.92), Inches(0.90), Inches(4.72), Inches(0.34))
+    div3 = s3.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(4.86), Inches(0.98), Inches(0.015), Inches(3.30))
+    div3.fill.solid(); div3.fill.fore_color.rgb = C_BORDER; div3.line.fill.background()
+
+    h3_r = s3.shapes.add_textbox(Inches(5.08), Inches(0.96), Inches(4.56), Inches(0.36))
     tf3_r = h3_r.text_frame; tf3_r.word_wrap = True
     tf3_r.margin_left = tf3_r.margin_right = tf3_r.margin_top = tf3_r.margin_bottom = 0
     r3_r = tf3_r.paragraphs[0].add_run()
-    r3_r.text = "Four gaps none solve together"
-    r3_r.font.name = FONT_SANS; r3_r.font.size = Pt(17); r3_r.font.bold = True; r3_r.font.color.rgb = C_RED
+    r3_r.text = "What they miss"
+    r3_r.font.name = FONT_SANS; r3_r.font.size = Pt(18); r3_r.font.bold = True; r3_r.font.color.rgb = C_INK
 
-    gaps3 = [
-        ("1. Faithful Simulation", "Untuned sim +23.5 pp off; GPU search slow"),
-        ("2. Tail-Latency Safety", "Raw Goodput / E2E starves tails (19–27× p99)"),
-        ("3. Clean Deployable Code", "Engine forks scatter 237 LOC across 4 files"),
-        ("4. Online Adaptation", "Offline policies stale when traffic drifts"),
-    ]
-    for idx, (g_title, g_sub) in enumerate(gaps3):
-        gy = 1.30 + idx * 0.78
-        add_box(s3, 4.92, gy, 4.72, 0.69, C_RED_SOFT, C_RED, [
-            [(g_title, True, C_RED)],
-            [(g_sub, False, C_INK)],
-        ], align=PP_ALIGN.LEFT, font_pt=16, pad_x=0.10)
+    add_left_bullets(s3, [
+        ("Accurate simulation:", "uncalibrated sims mislead search, while real-GPU search is too slow."),
+        ("Tail-latency safety:", "optimizing Goodput or mean latency alone starves slow requests."),
+        ("Interpretability:", "editing full engine code leaves brittle forks instead of a clean hook."),
+        ("Online adaptation:", "offline-tuned policies go stale as live workloads drift."),
+    ], top=1.42, width=4.56, height=2.92, font_pt=16.0, space_after=11, left=5.08, dot_color=C_RED)
 
     add_box(s3, 0.36, 4.50, 9.28, 0.56, C_BLUE_SOFT, C_BLUE, [
-        [("Our goal: ", True, C_BLUE),
-         ("unify calibrated simulation, a tail-guarded objective, a pruned vLLM Python hook, and gated online swaps.", False, C_INK)]
+        [("Our approach: ", True, C_BLUE),
+         ("calibrated simulation + tail-guarded search + a clean vLLM hook + gated live swaps.", False, C_INK)]
     ], align=PP_ALIGN.LEFT, font_pt=16)
 
     # ==========================================================================

@@ -208,28 +208,29 @@
 <!-- SLIDE 3 -->
 <section class="slide">
   <div class="slide-header"><h2>Prior Work: Serving Heuristics &amp; Coding Agents</h2></div>
-  <div style="display:flex; flex-direction:column; gap:12px; flex:1;">
-    <div style="display:grid; grid-template-columns: 47% 50%; gap:20px; align-items:start;">
+  <div style="display:flex; flex-direction:column; justify-content:space-between; flex:1; padding-bottom:10px;">
+    <div style="display:grid; grid-template-columns: 1fr 1.5px 1.05fr; gap:20px; align-items:start;">
       <div>
-        <div style="font-size:22.6px; font-weight:700; color:var(--ink); margin-bottom:10px;">What prior work does well</div>
-        <ul class="interp" style="gap:11px;">
-          <li><span class="dot">•</span> <strong>Hand-crafted policies:</strong> LRU, UniCache, and Continuum are fast and GPU-validated, but static rules break on shifts.</li>
-          <li><span class="dot">•</span> <strong>Multi-agent search (Glia):</strong> specialized roles mimic expert workflows, but stay uncalibrated and sim-only.</li>
-          <li><span class="dot">•</span> <strong>Engine rewrites (VibeServe):</strong> uncovers deep optimizations, but relies on invasive, unpruned engine forks.</li>
+        <div style="font-size:24px; font-weight:700; color:var(--ink); margin-bottom:14px;">What existing systems do well</div>
+        <ul class="interp" style="gap:15px;">
+          <li><span class="dot">•</span> <strong>Hand-crafted heuristics:</strong> LRU, UniCache, and Continuum run fast on real GPUs, but fixed rules fail when traffic shifts.</li>
+          <li><span class="dot">•</span> <strong>Multi-agent tuning (Glia):</strong> role-based agents mimic expert workflows, but are only tested on uncalibrated simulators.</li>
+          <li><span class="dot">•</span> <strong>Engine-rewriting agents (VibeServe):</strong> finds deep optimizations, but produces invasive engine forks.</li>
         </ul>
       </div>
+      <div style="background:var(--border); height:100%; min-height:290px;"></div>
       <div>
-        <div style="font-size:22.6px; font-weight:700; color:var(--red); margin-bottom:8px;">Four gaps none solve together</div>
-        <div style="display:flex; flex-direction:column; gap:8px;">
-          <div class="box box-red" style="padding:6px 10px;"><strong class="c-red">1. Faithful Simulation</strong><br>Untuned sim +23.5 pp off; GPU search slow</div>
-          <div class="box box-red" style="padding:6px 10px;"><strong class="c-red">2. Tail-Latency Safety</strong><br>Raw Goodput / E2E starves tails (19–27× p99)</div>
-          <div class="box box-red" style="padding:6px 10px;"><strong class="c-red">3. Clean Deployable Code</strong><br>Engine forks scatter 237 LOC across 4 files</div>
-          <div class="box box-red" style="padding:6px 10px;"><strong class="c-red">4. Online Adaptation</strong><br>Offline policies stale when traffic drifts</div>
-        </div>
+        <div style="font-size:24px; font-weight:700; color:var(--ink); margin-bottom:14px;">What they miss</div>
+        <ul class="interp" style="gap:13px;">
+          <li><span class="dot" style="color:var(--red);">•</span> <strong>Accurate simulation:</strong> uncalibrated sims mislead search, while real-GPU search is too slow.</li>
+          <li><span class="dot" style="color:var(--red);">•</span> <strong>Tail-latency safety:</strong> optimizing Goodput or mean latency alone starves slow requests.</li>
+          <li><span class="dot" style="color:var(--red);">•</span> <strong>Interpretability:</strong> editing full engine code leaves brittle forks instead of a clean hook.</li>
+          <li><span class="dot" style="color:var(--red);">•</span> <strong>Online adaptation:</strong> offline-tuned policies go stale as live workloads drift.</li>
+        </ul>
       </div>
     </div>
     <div class="box box-blue">
-      <span class="c-blue">Our goal:</span> unify calibrated simulation, a tail-guarded objective, a pruned vLLM Python hook, and gated online swaps.
+      <span class="c-blue">Our approach:</span> calibrated simulation + tail-guarded search + a clean vLLM hook + gated live swaps.
     </div>
   </div>
   <div class="slide-num">3</div>
