@@ -10,15 +10,15 @@
 
 ---
 
-## Slide 2 — Motivation: Static Serving Policies Flip Across Workloads *(~45s)*
-- In LLM serving, latency is governed by two **coupled** control choices: which prefix KV blocks stay in GPU memory, and which queued requests enter the next batch.
-- Look at the 4 traces on the right (evaluated in our GH200-calibrated simulator):
-  - **Shared-prefix chat (`T#1`):** `UniCache` wins (`64%`).
-  - **Agentic coding (`Bailian`):** `LFU` wins (`51%`), while `UniCache` drops to `44%`.
-  - **Long-output decode (`T#3`):** Session-aware `Continuum` wins (`45%`).
-  - **Multi-turn agents (`FreeInference`):** `LeCaR` wins (`54%`).
-- Four workloads, four different winners. Fixed heuristics are clean and safe, **but static**—whenever traffic shifts, performance degrades (`SLO Goodput`: `TTFT <= 2s`, `ITL <= 50ms`).
-- **Segue:** ML systems engineers need automated adaptation, so let's examine why existing paradigms aren't yet production-ready.
+## Slide 2 — Problem: Static Serving Policies Flip Across Workloads *(~45s)*
+- In LLM serving, latency is governed by two coupled choices: request admission order and prefix-cache eviction.
+- Look at the 4 workload types on the right (evaluated in our GH200-calibrated simulator):
+  - **Shared-Prefix Trace** *(Mooncake `T#1`, `0.6×`)*: `UniCache` wins (`64%`).
+  - **Coding Trace** *(Alibaba `Bailian`, `0.13×`)*: `LFU` wins (`51%`), while `UniCache` drops to `44%`.
+  - **Long-Output Trace** *(Mooncake `T#3`, `1.365×`)*: Session-aware `Continuum` wins (`45%`).
+  - **Agentic Trace** *(`FreeInference` multi-turn agents, `3.0×`)*: `LeCaR` wins (`54%`).
+- Four workloads, four different winners. The best policy depends heavily on workload and hardware—and degrades when traffic shifts (`SLO Goodput`: `TTFT <= 2s`, `ITL <= 50ms`).
+- **Goal:** Use coding agents to synthesize workload- and hardware-adapted policies automatically.
 
 ---
 

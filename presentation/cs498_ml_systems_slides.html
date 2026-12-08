@@ -188,13 +188,13 @@
 
 <!-- SLIDE 2 -->
 <section class="slide">
-  <div class="slide-header"><h2>Motivation: Static Serving Policies Flip Across Workloads</h2></div>
+  <div class="slide-header"><h2>Problem: Static Serving Policies Flip Across Workloads</h2></div>
   <div style="display:flex; flex-direction:column; gap:10px; flex:1;">
     <div class="lr-grid" style="flex:0 0 auto;">
-      <ul class="interp" style="gap:15px;">
-        <li><span class="dot">•</span> <strong>Coupled decisions:</strong> admission order and prefix eviction jointly drive serving latency.</li>
-        <li><span class="dot">•</span> <strong>No universal static rule:</strong> the best policy depends on the workload—and flips after shifts.</li>
-        <li><span class="dot">•</span> <strong>Our goal:</strong> synthesize workload-adapted policies safely for live production serving.</li>
+      <ul class="interp" style="gap:16px;">
+        <li><span class="dot">•</span> Admission order and prefix eviction drive serving latency.</li>
+        <li><span class="dot">•</span> The best policy depends on the workload and hardware.</li>
+        <li><span class="dot">•</span> Use coding agents to synthesize workload- and hardware-adapted policies automatically.</li>
       </ul>
       <img src="../slide_figs/slide2_flipping.png" alt="Static Policies Flip Across Workloads" style="width:100%; height:auto;">
     </div>

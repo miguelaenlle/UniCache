@@ -87,12 +87,13 @@ def add_left_bullets(slide, bullets, top=0.96, width=3.64, height=4.34, font_pt=
         r_bul.font.bold = True
         r_bul.font.color.rgb = dot_color or C_BLUE
 
-        r_lead = p.add_run()
-        r_lead.text = lead + " "
-        r_lead.font.name = FONT_SANS
-        r_lead.font.size = Pt(font_pt)
-        r_lead.font.bold = True
-        r_lead.font.color.rgb = C_INK
+        if lead:
+            r_lead = p.add_run()
+            r_lead.text = lead + " "
+            r_lead.font.name = FONT_SANS
+            r_lead.font.size = Pt(font_pt)
+            r_lead.font.bold = True
+            r_lead.font.color.rgb = C_INK
 
         r_body = p.add_run()
         r_body.text = body
@@ -235,16 +236,16 @@ def build():
     ar2.font.name = FONT_SANS; ar2.font.size = Pt(16); ar2.font.color.rgb = C_MUTED
 
     # ==========================================================================
-    # SLIDE 2: MOTIVATION — STATIC POLICIES FLIP ACROSS WORKLOADS
+    # SLIDE 2: PROBLEM — STATIC POLICIES FLIP ACROSS WORKLOADS
     # ==========================================================================
     s2 = prs.slides.add_slide(blank)
     set_slide_bg(s2)
-    add_header(s2, "Motivation: Static Serving Policies Flip Across Workloads", 2)
+    add_header(s2, "Problem: Static Serving Policies Flip Across Workloads", 2)
     add_left_bullets(s2, [
-        ("Coupled decisions:", "admission order and prefix eviction jointly drive serving latency."),
-        ("No universal static rule:", "the best policy depends on the workload—and flips after shifts."),
-        ("Our goal:", "synthesize workload-adapted policies safely for live production serving."),
-    ], top=0.98, width=3.68, height=3.36, font_pt=16.0, space_after=13)
+        ("", "Admission order and prefix eviction drive serving latency."),
+        ("", "The best policy depends on the workload and hardware."),
+        ("", "Use coding agents to synthesize workload- and hardware-adapted policies automatically."),
+    ], top=0.98, width=3.68, height=3.36, font_pt=16.0, space_after=14)
     s2.shapes.add_picture(str(FIGS / "slide2_flipping.png"), Inches(4.18), Inches(0.90), Inches(5.46), Inches(3.55))
     add_box(s2, 0.36, 4.50, 9.28, 0.56, C_SOFT, C_BORDER, [
         [("SLO Goodput: ", True, C_BLUE),
@@ -472,15 +473,15 @@ def build():
         (s1, """SLIDE 1 — Title (~15s)
 • Hi everyone, we're Team 8. Today we're presenting our work on making coding-agent autoresearch safe, interpretable, and practical for live LLM serving—specifically joint KV-cache eviction and request scheduling."""),
 
-        (s2, """SLIDE 2 — Motivation: Static Policies Flip (~45s)
-• In LLM serving, latency is governed by two coupled control choices: which prefix KV blocks stay in GPU memory, and which queued requests enter the next batch.
-• Look at the 4 traces on the right (evaluated in our GH200-calibrated simulator):
-  - Shared-prefix chat (T#1): UniCache wins (64%).
-  - Agentic coding (Bailian): LFU wins (51%), while UniCache drops to 44%.
-  - Long-output decode (T#3): Session-aware Continuum wins (45%).
-  - Multi-turn agents (FreeInference): LeCaR wins (54%).
-• Four workloads, four different winners. Fixed heuristics are clean and safe, but static—whenever traffic shifts, performance degrades.
-• Segue: ML systems engineers need automated adaptation, so let's look at why existing paradigms aren't yet production-ready."""),
+        (s2, """SLIDE 2 — Problem: Static Policies Flip Across Workloads (~45s)
+• In LLM serving, latency is governed by two coupled choices: request admission order and prefix-cache eviction.
+• Look at the 4 workload types on the right (evaluated in our GH200-calibrated simulator):
+  - Shared-Prefix Trace (Mooncake T#1, 0.6x): UniCache wins (64%).
+  - Coding Trace (Alibaba Bailian, 0.13x): LFU wins (51%), while UniCache drops to 44%.
+  - Long-Output Trace (Mooncake T#3, 1.365x): Session-aware Continuum wins (45%).
+  - Agentic Trace (FreeInference multi-turn agents, 3.0x): LeCaR wins (54%).
+• Four workloads, four different winners. The best policy depends heavily on workload and hardware—and degrades when traffic shifts.
+• Goal: use coding agents to synthesize workload- and hardware-adapted policies automatically."""),
 
         (s3, """SLIDE 3 — Prior Work: Production Requirements & Tradeoffs (~55s)
 • Prior work is very effective at what it targets, and falls into three broad paradigms (left table):
