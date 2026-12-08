@@ -41,7 +41,7 @@ def rbox(ax, x, y, w, h, fc="#FFFFFF", ec="#CBD5E1", lw=1.4, r=0.10, z=2):
 
 
 def main():
-    W, H = 3.32, 3.44
+    W, H = 3.18, 3.50
     fig, ax = plt.subplots(figsize=(W, H), dpi=300)
     fig.subplots_adjust(left=0, right=1, top=1, bottom=0)
     ax.set_xlim(0, W)
@@ -52,14 +52,14 @@ def main():
     rbox(ax, 0.03, 0.03, W - 0.06, H - 0.06, fc=SOFT, ec=BORDER, lw=1.4, r=0.12, z=1)
 
     # Card title
-    ax.text(W / 2, 3.12, "3 Production Requirements",
+    ax.text(W / 2, 3.16, "3 Production Requirements",
             ha="center", va="center", fontsize=17.0, fontweight="bold", color=INK, zorder=4)
 
     # Triangle vertices
-    top_v   = (1.66, 2.34)
-    left_v  = (0.70, 0.86)
-    right_v = (2.62, 0.86)
-    center  = (1.66, 1.42)
+    top_v   = (1.59, 2.38)
+    left_v  = (0.65, 0.88)
+    right_v = (2.53, 0.88)
+    center  = (1.59, 1.44)
 
     # Dashed triangle edges ("Pick-2" tension)
     xs = [top_v[0], left_v[0], right_v[0], top_v[0]]
@@ -71,20 +71,20 @@ def main():
         ax.plot([vx, center[0]], [vy, center[1]], linewidth=2.0, color="#93C5FD", zorder=3)
 
     # Vertex circles
-    for (vx, vy), col in [(top_v, AMBER), (left_v, RED), (right_v, EMERALD)]:
+    for (vx, vy), col in [(top_v, EMERALD), (left_v, RED), (right_v, AMBER)]:
         c_outer = Circle((vx, vy), 0.115, facecolor="#FFFFFF", edgecolor=col, linewidth=2.4, zorder=5)
         c_inner = Circle((vx, vy), 0.065, facecolor=col, edgecolor="none", zorder=6)
         ax.add_patch(c_outer)
         ax.add_patch(c_inner)
 
     # Vertex labels (all >= 16 pt bold Calibri, non-overlapping)
-    ax.text(top_v[0], 2.66, "1. Fast + Accurate",
+    ax.text(top_v[0], 2.66, "1. Interpretability",
             ha="center", va="center", fontsize=16.5, fontweight="bold", color=INK, zorder=6)
 
-    ax.text(0.77, 0.44, "2. Tail Safety",
+    ax.text(0.73, 0.44, "2. Tail Safety",
             ha="center", va="center", fontsize=16.0, fontweight="bold", color=INK, zorder=6)
 
-    ax.text(2.38, 0.44, "3. Interpretability",
+    ax.text(2.33, 0.44, "3. Online Speed",
             ha="center", va="center", fontsize=16.0, fontweight="bold", color=INK, zorder=6)
 
     # Center badge: Our System

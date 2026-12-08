@@ -189,8 +189,8 @@ def style_table(tbl, col_widths, rows_data, highlight_last=True, font_pt=16, lef
                 r.text = line_str
                 r.font.name = FONT_SANS
                 r.font.size = Pt(font_pt)
-                r.font.bold = bold
-                r.font.color.rgb = col
+                r.font.bold = False if (c_idx == 0 and l_i > 0) else bold
+                r.font.color.rgb = C_BODY if (c_idx == 0 and l_i > 0) else col
 
 
 def build():
@@ -253,54 +253,44 @@ def build():
     ], align=PP_ALIGN.LEFT, font_pt=16)
 
     # ==========================================================================
-    # SLIDE 3: PRIOR WORK — PARADIGM MATRIX + 3 PRODUCTION REQUIREMENTS (OPTION B)
+    # SLIDE 3: PRIOR WORK — VERIFIED DESIGN-SPACE MATRIX + 3 REQUIREMENTS
     # ==========================================================================
     s3 = prs.slides.add_slide(blank)
     set_slide_bg(s3)
     add_header(s3, "Prior Work: Production Requirements & Tradeoffs", 3)
 
-    h3_l = s3.shapes.add_textbox(Inches(0.36), Inches(0.90), Inches(5.80), Inches(0.32))
-    tf3_l = h3_l.text_frame; tf3_l.word_wrap = True
-    tf3_l.margin_left = tf3_l.margin_right = tf3_l.margin_top = tf3_l.margin_bottom = 0
-    r3_l = tf3_l.paragraphs[0].add_run()
-    r3_l.text = "Why Existing Paradigms Fall Short of Production"
-    r3_l.font.name = FONT_SANS; r3_l.font.size = Pt(17.5); r3_l.font.bold = True; r3_l.font.color.rgb = C_INK
-
     rows_s3 = [
-        ["Paradigm", "Adaptive", "1. Speed", "2. Safe", "3. Clean"],
-        [("Hand-Tuned Rules", C_INK, True),
-         ("Static", C_RED, True),
-         ("—", C_MUTED, False),
+        ["Approach", "Adaptive", "1. Clean", "2. Safe", "3. Speed"],
+        [("Static Policies\n(UniCache, Continuum)", C_INK, True),
+         ("No", C_RED, True),
          ("Yes", C_GREEN, True),
-         ("Yes", C_GREEN, True)],
-        [("Sim-Based Agents", C_INK, True),
          ("Yes", C_GREEN, True),
-         ("Sim Gap", C_RED, True),
+         ("—", C_MUTED, False)],
+        [("Policy + Sim (1-Agent)\n(Vulcan, ADRS)", C_INK, True),
+         ("Yes", C_GREEN, True),
+         ("Bloat", C_AMBER, True),
          ("Games", C_RED, True),
-         ("Verbose", C_AMBER, True)],
-        [("GPU-Engine Agents", C_INK, True),
+         ("Sim Gap", C_RED, True)],
+        [("Policy + Sim (Multi)\n(Glia on Vidur)", C_INK, True),
          ("Yes", C_GREEN, True),
-         ("Slow GPU", C_RED, True),
-         ("Tail", C_RED, True),
-         ("Fork", C_RED, True)],
-        [("Our System", C_BLUE, True),
+         ("Unpruned", C_AMBER, True),
+         ("Starves", C_RED, True),
+         ("Sim Gap", C_RED, True)],
+        [("Full-Engine + GPUs\n(VibeServe, RSI-Bench)", C_INK, True),
+         ("Yes", C_GREEN, True),
+         ("4K+ Fork", C_RED, True),
+         ("Games", C_RED, True),
+         ("Slow GPU", C_RED, True)],
+        [("Ours (3-Role + Calib.)", C_BLUE, True),
          ("Live", C_GREEN, True),
-         ("Calib. Sim", C_GREEN, True),
+         ("60 LOC", C_GREEN, True),
          ("Guarded", C_GREEN, True),
-         ("Hook", C_GREEN, True)],
+         ("140× Sim", C_GREEN, True)],
     ]
-    tbl_s3 = s3.shapes.add_table(5, 5, Inches(0.36), Inches(1.26), Inches(5.80), Inches(2.50)).table
-    style_table(tbl_s3, [2.00, 0.84, 1.12, 0.88, 0.96], rows_s3, highlight_last=True, font_pt=16, left_cols=(0,), pad_x=0.04)
+    tbl_s3 = s3.shapes.add_table(6, 5, Inches(0.36), Inches(0.88), Inches(6.00), Inches(3.50)).table
+    style_table(tbl_s3, [2.32, 0.86, 0.94, 0.86, 1.02], rows_s3, highlight_last=True, font_pt=16, left_cols=(0,), pad_x=0.04)
 
-    cap3 = s3.shapes.add_textbox(Inches(0.36), Inches(3.84), Inches(5.80), Inches(0.54))
-    tf_c3 = cap3.text_frame; tf_c3.word_wrap = True
-    tf_c3.margin_left = tf_c3.margin_right = tf_c3.margin_top = tf_c3.margin_bottom = 0
-    p_c3 = tf_c3.paragraphs[0]; p_c3.line_spacing = 1.12
-    r_c3 = p_c3.add_run()
-    r_c3.text = "Multi-agent & GPU loops boost quality, but trade off speed, tail safety, or code clarity."
-    r_c3.font.name = FONT_SANS; r_c3.font.size = Pt(16); r_c3.font.color.rgb = C_BODY
-
-    s3.shapes.add_picture(str(FIGS / "slide3_triangle.png"), Inches(6.32), Inches(0.90), Inches(3.32), Inches(3.44))
+    s3.shapes.add_picture(str(FIGS / "slide3_triangle.png"), Inches(6.46), Inches(0.88), Inches(3.18), Inches(3.50))
 
     add_box(s3, 0.36, 4.50, 9.28, 0.56, C_BLUE_SOFT, C_BLUE, [
         [("Our approach: ", True, C_BLUE),
@@ -308,94 +298,93 @@ def build():
     ], align=PP_ALIGN.LEFT, font_pt=16)
 
     # ==========================================================================
-    # SLIDE 4: SYSTEM DESIGN — SATISFYING ALL THREE REQUIREMENTS ONLINE
+    # SLIDE 4: SYSTEM DESIGN — HOW WE ACHIEVE ALL THREE IMPROVEMENTS
     # ==========================================================================
     s4 = prs.slides.add_slide(blank)
     set_slide_bg(s4)
-    add_header(s4, "System Design: Satisfying All Three Requirements Online", 4)
+    add_header(s4, "System Design: Achieving All Three Requirements", 4)
     add_left_bullets(s4, [
-        ("1. Fast + accurate:", "GH200 sweeps fit AISim for CPU search at 140× speed."),
-        ("2. Tail safety:", "smooth latency + a 1.1× p99 gate stops Goodput gaming."),
-        ("3. Interpretability:", "3-role team prunes one ~60-line vLLM Python hook."),
-        ("Live online loop:", "drift checks + shadow replay gate safe hot-swaps."),
-    ], width=3.10, space_after=9)
+        ("1. Interpretability:", "3-role team prunes one ~60-line vLLM Python hook."),
+        ("2. Safety:", "smooth latency + a 1.1× p99 gate stops Goodput gaming."),
+        ("3. Online practicality:", "1 GH200 sweep fits 140× AISim; shadow replay gates live swaps."),
+    ], width=3.10, space_after=13)
     s4.shapes.add_picture(str(FIGS / "slide4_arch.png"), Inches(3.56), Inches(0.92), Inches(6.05), Inches(4.32))
 
     # ==========================================================================
-    # SLIDE 5: HEADLINE RESULT — BEATS STATIC POLICIES ACROSS WORKLOADS
+    # SLIDE 5: OVERALL EFFECTIVENESS
     # ==========================================================================
     s5 = prs.slides.add_slide(blank)
     set_slide_bg(s5)
-    add_header(s5, "Headline Result: Beats Static Policies Across Workloads", 5)
+    add_header(s5, "Overall Effectiveness", 5)
     add_left_bullets(s5, [
-        ("Wins under constraints:", "beats the best static rule and Continuum on every trace."),
-        ("Joint control gain:", "exceeds the eviction-only oracle on Bailian via queue order."),
-        ("Tail-safe gains:", "lifts Goodput without starving non-session or slow prompts."),
-    ], space_after=14)
+        ("", "Beats all static heuristics, including SOTA session-aware policies."),
+        ("", "Beats naive autotuning loops (untuned sim and online heuristic grids)."),
+        ("", "Matches unconstrained agent configs while adding interpretability, safety, and sim accuracy."),
+    ], space_after=13)
     s5.shapes.add_picture(str(FIGS / "slide5_main_eval.png"), Inches(4.18), Inches(0.92), Inches(5.45), Inches(4.32))
 
     # ==========================================================================
-    # SLIDE 6: REQ 1 (FAST + ACCURATE) — CALIBRATION TRANSFERS TO REAL GPUS
+    # SLIDE 6: INTERPRETABILITY — CLEAN HOOK & CAUSAL ABLATION
     # ==========================================================================
     s6 = prs.slides.add_slide(blank)
     set_slide_bg(s6)
-    add_header(s6, "Req 1 (Fast + Accurate): Calibration Transfers to Real GPUs", 6)
+    add_header(s6, "Interpretability: Clean Hook & Causal Ablation", 6)
     add_left_bullets(s6, [
-        ("Untuned sim misleads:", "hides queue stalls during search and breaks p99 tail limits."),
-        ("Bounded sim tradeoff:", "140× faster search within 1.8 pp of physical GH200 (12 runs)."),
-        ("Zero-change transfer:", "policies tuned in CPU sim run directly in vLLM on GH200."),
-    ], space_after=14)
-    s6.shapes.add_picture(str(FIGS / "slide6_gh200.png"), Inches(4.18), Inches(0.92), Inches(5.45), Inches(4.32))
+        ("How we achieve it:", "restrict edits to one Python hook and prune dead lines via an Ablator (-60% LOC)."),
+        ("Matches engine edits:", "ties 52K-LOC Rust engine rewrites on E2E latency (1h budget)."),
+        ("Drop-in vLLM module:", "one ~60-line reviewable file instead of a 4-file engine fork."),
+    ], space_after=13)
+    s6.shapes.add_picture(str(FIGS / "slide8_interpretability.png"), Inches(4.14), Inches(0.92), Inches(5.50), Inches(4.32))
 
     # ==========================================================================
-    # SLIDE 7: REQ 2 (TAIL SAFETY) — GUARDED OBJECTIVE STOPS STARVATION
+    # SLIDE 7: INTERPRETABILITY — WHY ONE JOINT HOOK SUFFICES
     # ==========================================================================
     s7 = prs.slides.add_slide(blank)
     set_slide_bg(s7)
-    add_header(s7, "Req 2 (Tail Safety): Guarded Objective Stops Starvation", 7)
+    add_header(s7, "Interpretability: Why One Joint Hook Suffices", 7)
     add_left_bullets(s7, [
-        ("Goodput cliff games:", "binary 2 s deadlines give zero tail signal, starving slow users."),
-        ("Mean latency starves:", "unguarded search cuts E2E (-21%) via 4.61× worst p99 spikes."),
-        ("Bounded safety cost:", "1.1× p99 gate keeps -17% E2E gain with safe tails (0.90× avg)."),
+        ("How we avoid forks:", "exposing both eviction and queue order captures the coupled policy bottleneck."),
+        ("Single levers lose:", "eviction alone stalls behind FIFO jobs; scheduling alone thrashes prefixes."),
+        ("Joint hook wins:", "beats single-lever hooks across 7/9 traces in one compact file."),
     ], space_after=13)
-    s7.shapes.add_picture(str(FIGS / "slide7_safety.png"), Inches(4.18), Inches(0.92), Inches(5.45), Inches(4.32))
+    s7.shapes.add_picture(str(FIGS / "slide9_scope.png"), Inches(4.18), Inches(0.92), Inches(5.45), Inches(4.32))
 
     # ==========================================================================
-    # SLIDE 8: REQ 3 (INTERPRETABILITY) — CLEAN HOOK MATCHES ENGINE EDITS
+    # SLIDE 8: SAFETY — PREVENTING GOODPUT GAMING & TAIL STARVATION
     # ==========================================================================
     s8 = prs.slides.add_slide(blank)
     set_slide_bg(s8)
-    add_header(s8, "Req 3 (Interpretability): Clean Hook Matches Engine Edits", 8)
+    add_header(s8, "Safety: Tail-Guarded Surrogate Objective", 8)
     add_left_bullets(s8, [
-        ("Explicit scope limit:", "we trade away kernel edits to keep policies modular."),
-        ("No policy speed loss:", "matches full Rust engine edits on E2E latency (1h budget)."),
-        ("Pruned & reviewable:", "Ablator cuts code by 60% into one ~60-line vLLM hook."),
-    ], space_after=14)
-    s8.shapes.add_picture(str(FIGS / "slide8_interpretability.png"), Inches(4.14), Inches(0.92), Inches(5.50), Inches(4.32))
+        ("Why agents game Goodput:", "binary 2 s deadlines give zero tail signal, starving slow users."),
+        ("How we achieve safety:", "optimize smooth E2E latency with a hard 1.1× p99 gate and blind Auditor."),
+        ("Bounded safety cost:", "retains -17% E2E gain (vs. -21% raw) while holding p99 safe (0.90× avg)."),
+    ], space_after=12)
+    s8.shapes.add_picture(str(FIGS / "slide7_safety.png"), Inches(4.18), Inches(0.92), Inches(5.45), Inches(4.32))
 
     # ==========================================================================
-    # SLIDE 9: REQ 3 (HOOK SCOPE) — WHY EVICTION & QUEUE ORDER ARE JOINT
+    # SLIDE 9: ONLINE PRACTICALITY — ACCURATE, FAST SIMULATOR
     # ==========================================================================
     s9 = prs.slides.add_slide(blank)
     set_slide_bg(s9)
-    add_header(s9, "Req 3 (Hook Scope): Why Eviction & Queue Order Are Joint", 9)
+    add_header(s9, "Online Practicality: Accurate, Fast Simulator", 9)
     add_left_bullets(s9, [
-        ("Why narrow hooks win:", "exposing both coupled control levers avoids engine rewrites."),
-        ("Single levers lose:", "eviction alone stalls on FIFO; scheduling alone thrashes cache."),
-        ("Joint hook wins:", "coordinates cache retention with batch admission on 7/9 traces."),
-    ], space_after=14)
-    s9.shapes.add_picture(str(FIGS / "slide9_scope.png"), Inches(4.18), Inches(0.92), Inches(5.45), Inches(4.32))
+        ("How we get 140× speed:", "because our hook never edits GPU kernels, one GH200 sweep fits AISim once."),
+        ("Untuned sim misleads:", "hides queue stalls during search and breaks p99 limits on real GPUs."),
+        ("Real-GPU transfer:", "predicts physical GH200 Goodput within 1.8 pp and runs zero-change in vLLM."),
+    ], space_after=13)
+    s9.shapes.add_picture(str(FIGS / "slide6_gh200.png"), Inches(4.18), Inches(0.92), Inches(5.45), Inches(4.32))
 
     # ==========================================================================
-    # SLIDE 10: ONLINE DEPLOYMENT — SAFE MULTI-DAY ADAPTATION
+    # SLIDE 10: ONLINE PRACTICALITY — ACTUAL MULTI-DAY DEPLOYMENT
     # ==========================================================================
     s10 = prs.slides.add_slide(blank)
     set_slide_bg(s10)
-    add_header(s10, "Online Deployment: Safe Adaptation Across Multi-Day Shifts", 10)
+    add_header(s10, "Online Practicality: Actual Multi-Day Deployment", 10)
     add_left_bullets(s10, [
-        ("Unlocked by Reqs 1–3:", "fast calibrated search, tail guards, and clean hooks run live."),
-        ("Beats online grids:", "outperforms static rules (+10.5 pp) and an 18-rule grid (+4.2 pp)."),
-        ("Zero-risk shadow gate:", "replays candidates on live logs to block unsafe swaps."),
+        ("How we deploy live:", "a 6h drift check triggers a 1h background search with zero serving downtime."),
+        ("Shadow-replay gate:", "replays candidates on recent live logs (p99 ≤ 1.1×) before hot-swapping."),
+        ("Multi-day gains:", "beats static policies (+10.5 pp) and an online 18-rule grid (+4.2 pp; +11.1 pp surge)."),
     ], space_after=13)
     s10.shapes.add_picture(str(FIGS / "slide10_online.png"), Inches(4.16), Inches(0.92), Inches(5.48), Inches(4.32))
 
@@ -406,10 +395,10 @@ def build():
     set_slide_bg(s11)
     add_header(s11, "Conclusions, Tradeoffs & Limitations", 11)
     add_left_bullets(s11, [
-        ("Meets all 3 requirements:", "140× calibrated search, p99 safety, and ~60-line vLLM hooks."),
-        ("Explicit tradeoffs:", "policy-only scope (no kernel edits) and -17% vs. -21% raw E2E."),
-        ("Online scope limits:", "6h trigger + 1h tune lags sub-hour bursts; single-node KV pool."),
-    ], space_after=12)
+        ("Satisfies all 3 goals:", "~60-line vLLM hook, p99-safe gains, and 140× calibrated online search."),
+        ("Bounded tradeoffs:", "policy-only scope (no kernel edits) and -17% vs. -21% unconstrained E2E."),
+        ("Scope limits:", "6h trigger + 1h tune lags sub-hour bursts; single-node KV pool."),
+    ], space_after=13)
     s11.shapes.add_picture(str(FIGS / "slide11_progression.png"), Inches(4.18), Inches(0.92), Inches(5.45), Inches(4.32))
 
     # ==========================================================================
@@ -420,14 +409,14 @@ def build():
     add_header(s12, "References", 12)
 
     refs = [
-        ("• vLLM — ", "Kwon et al., PagedAttention for LLM Serving, SOSP 2023."),
-        ("• SGLang — ", "Zheng et al., RadixAttention & Structured LLM Programs, NeurIPS 2024."),
+        ("• vLLM & SGLang — ", "Kwon et al. (SOSP '23); Zheng et al., RadixAttention (NeurIPS '24)."),
         ("• LeCaR — ", "Vietri et al., Learning Cache Replacement (LRU vs. LFU), HotStorage 2018."),
         ("• UniCache — ", "Ouyang, Qiao & Xing, Workload-Aware Prefix Cache Eviction, SIGMETRICS 2026."),
         ("• Continuum — ", "Li et al., Multi-Turn Agent Scheduling with KV Cache TTL, arXiv:2511.02230."),
+        ("• Vulcan & ADRS — ", "Dwivedula et al. (arXiv:2512.25065); Cheng et al. (arXiv:2512.14806)."),
         ("• Glia — ", "Hamadanian et al., Multi-Agent AI for Systems Design, arXiv:2510.27176."),
         ("• VibeServe — ", "Kamahori, Li, Peter & Kasikci, Agent-Built LLM Serving, arXiv:2605.06068."),
-        ("• RSI-InferenceBench — ", "Long-Horizon Self-Improving Inference Benchmark, rsi-inference.com."),
+        ("• RSI-InferenceBench — ", "Apple ML Research, Long-Horizon Self-Improving Inference, 2026."),
         ("• Traces — ", "Qin et al., Mooncake (FAST 2025), plus Bailian, Chutes & FreeInference logs."),
     ]
 
@@ -484,67 +473,72 @@ def build():
 • Goal: use coding agents to synthesize workload- and hardware-adapted policies automatically."""),
 
         (s3, """SLIDE 3 — Prior Work: Production Requirements & Tradeoffs (~55s)
-• Prior work is very effective at what it targets, and falls into three broad paradigms (left table):
-  1. Hand-crafted & session-aware rules (like LRU, LeCaR, UniCache, Continuum): safe and interpretable, but static—they can't adapt when workloads shift.
-  2. Simulator-based agent systems (like Glia): multi-agent search boosts quality and adapts, but untuned simulators create large sim-to-real gaps, raw metrics get gamed, and generated code is often verbose.
-  3. Real-GPU / full-engine agent loops (like VibeServe and RSI-InferenceBench): achieve strong speedups by running on 1-to-1 GPUs or editing core engine internals, but sacrifice iteration speed (impractical online), code reviewability (engine forks), and tail safety.
-• Right triangle: To deploy autoresearch in live production, an engineer needs ALL THREE requirements at once:
-  1. Fast + Accurate Verification (fast enough for live online loops, accurate on real GPUs),
-  2. Tail-Latency Safety (no gaming Goodput by starving slow paying users),
-  3. Interpretability (small, reviewable policy code rather than sprawling engine forks).
-• No free lunch—our thesis: we satisfy all 3 requirements simultaneously, accepting small, bounded tradeoffs in unconstrained peak speedup and scope to unlock safe live online adaptation that beats static heuristics."""),
+• Looking across the 2024-2026 design space (left ladder), prior systems are very effective at their target goals, yet none satisfies all 3 production requirements at once:
+  1. Static Serving Policies (SGLang RadixAttention, UniCache, Continuum): modular and predictable, but fixed—every new workload mix needs manual redesign.
+  2. Single-Agent Policy + Sim (Vulcan, ADRS / OpenEvolve): evolves isolated heuristics fast offline, but accumulates evolutionary bloat, optimizes scalar fitness (no p99 tail gate—Vulcan's DSL checks crash safety, not statistical tail starvation), and uses uncalibrated sims.
+  3. Multi-Agent Policy + Sim (Glia on Vidur): structured roles improve policy quality, but Glia minimizes mean completion time (risking p99 starvation), lacks a LOC pruner, and relies on uncalibrated offline Vidur.
+  4. Full-Engine + Real GPUs (VibeServe, RSI-InferenceBench): hardware-accurate and expressive, but writes 4K-14K LOC engine patches/forks and burns 4-100+ GPU-hours per campaign—impractical for auditable live online updates.
+• Right triangle: Our goal is to hit ALL THREE at once—1. Interpretability, 2. Tail Safety, and 3. Online Speed—accepting small, bounded tradeoffs to unlock safe live adaptation."""),
 
-        (s4, """SLIDE 4 — System Design: Satisfying All Three Requirements Online (~60s)
-• Our key architectural insight is separating vLLM's fixed data plane (CUDA kernels & PagedAttention) from one expressive, coupled control-plane hook (evict + order_queue):
-  1. Fast + Accurate Verification (Box 2): Because our hook never mutates GPU kernels, one offline profiling sweep on physical GH200 (Qwen3-32B-FP8, vLLM 0.33, 13K KV blocks, 32 max seqs) calibrates AISim's data plane once—replaying 140x faster on CPU (-0.7 pp vs +23.5 pp error). Tradeoff: one-time sweep + ~1.8 pp residual.
-  2. Tail Safety (Box 4): Candidates pass an AST safety gate and optimize smooth mean E2E latency with a hard 1.10x p99 TTFT barrier vs. LRU. Tradeoff: gives up ~4 pp of raw average speedup to eliminate tail starvation.
-  3. Interpretability (Box 3): A 3-role Claude Opus team (<=30 sims, <=1h, ~$6/run)—Researcher proposes, blind Auditor checks tail metrics, and Causal Ablator strips non-contributing lines—producing one ~60-line policy.py shared unmodified by AISim and vLLM (Box 5). Tradeoff: control-plane policy only (no kernel edits).
-  4. Live Online Loop (Bottom bar): Together, 1-3 make live deployment practical—sustained drift over a 6h window triggers a 1h background search, and shadow replay on unseen live logs gates hot-swaps. Tradeoff: hour-scale reaction, not sub-hour flash spikes."""),
+        (s4, """SLIDE 4 — System Design: Achieving All Three Requirements (~60s)
+• Here is how our architecture achieves all three requirements simultaneously:
+  1. Interpretability (Green left card): Instead of letting agents rewrite vLLM internals, a 3-role Claude Opus team (<=30 sims, <=1h, ~$6/run) edits one joint Python hook (evict + order_queue):
+     - Researcher proposes hypotheses,
+     - Blind Auditor inspects tail metrics without reading code,
+     - Causal Ablator strips every line that doesn't causally help (-60% LOC -> ~60 lines).
+  2. Tail Safety (Red mid-right card): Candidates pass an AST safety check and optimize smooth Mean E2E latency under a hard 1.10x p99 TTFT gate vs. LRU.
+  3. Online Practicality (Blue top-right + Amber bottom loop):
+     - 3a. Because our hook never mutates CUDA kernels, ONE offline profiling sweep on physical GH200 (Qwen3-32B-FP8, vLLM 0.33, 13K KV blocks) calibrates AISim once—running CPU search 140x faster within 1.8 pp of real GPU.
+     - 3b. Live loop: a 6h rolling drift trigger fires a 1h background search with zero serving downtime, and shadow replay on unseen live logs (p99 <= 1.1x) gates zero-downtime hot-swaps."""),
 
-        (s5, """SLIDE 5 — Headline Result: Beats Static Policies Across Workloads (~45s)
-• Before dissecting each requirement, here is the headline check: even with our p99 safety gate and 60-line modular hook, do we still beat hand-crafted heuristics?
-• Yes—across unseen Held-Out splits (n=3 averages in Calibrated AISim), our 3-role team beats every static heuristic and session-aware Continuum (+2.7 to +6.0 pp over the strongest baseline per trace).
-• On Bailian (top right), Ours (62.5%, shown as 63%) even exceeds the clairvoyant Eviction-Only Oracle OPT (53.3%) by +9.2 pp by coordinating queue order with cache retention."""),
+        (s5, """SLIDE 5 — Overall Effectiveness (~45s)
+• First, overall effectiveness across unseen Held-Out workloads (n=3 averages):
+  - Contended Chat = Mooncake T#2 (1.0x), Coding Trace = Alibaba Bailian (0.13x), Prod. Chat = Chutes (11.0x), Long-Output = Mooncake T#3 (1.365x).
+• Even under our p99 safety gate and 60-line modular hook, our system:
+  1. Beats all static heuristics, including SOTA session-aware Continuum and UniCache (+2.7 to +6.0 pp over the strongest baseline per trace)—and even beats the clairvoyant Eviction-Only Oracle OPT on Coding Trace (62.5% vs 53.3%) by coordinating queue order with cache retention.
+  2. Beats naive autotuning loops (untuned sim search and online 18-heuristic grids).
+  3. Achieves comparable raw latency/goodput to unconstrained single-agent, full-engine, and unguarded multi-agent setups while resolving interpretability, tail safety, and sim accuracy."""),
 
-        (s6, """SLIDE 6 — Req 1 (Fast + Accurate): Calibration Transfers to Real GPUs (~50s)
-• Now let's test Requirement 1: can CPU simulation replace 1-to-1 GPUs in the search loop?
-• Top chart (T#2 on physical GH200): Tuning in the untuned simulator hides queue stalls—policies average 1.65x p99 TTFT (up to 3.03x) and underperform calibrated search by 5 pp on real GH200 (+27 pp vs +32 pp).
-• Across 12 transfer runs, one-time calibration tracks real GH200 Goodput within 1.8 pp MAE at 140x speed—that 1.8 pp residual is our bounded price for not burning a dedicated GPU per trial.
-• Bottom chart (single policies replayed back-to-back on GH200 vs. AISim): T#2 Team (+28 sim vs +32 GPU), T#2 Evict (+18 vs +19), Bailian (+12 vs +14), and T#1 (+12 vs +12) transfer zero-change.
-• Boundary case (*T#3): Latency reduction transfers (-14% sim vs -13% GPU), while Goodput is +17 pp sim vs +2 pp GPU because GH200 LRU sits at 23s TTFT—far past the binary 2s cutoff."""),
+        (s6, """SLIDE 6 — Interpretability: Clean Hook & Causal Ablation (~45s)
+• Next, let's look at how we achieve Requirement 1 (Interpretability)—and whether restricting the agent costs policy speed.
+• Scope tradeoff: we deliberately give up low-level CUDA kernel edits and target control-plane policy.
+• Within policy optimization (same Claude Opus model, 30 trials, 1h budget, guarded objective on Prefix=T#1, Chat=T#2, Decode=T#3, n=3), opening up 68 Rust engine files (52K LOC) gives ZERO speed advantage over our single Python hook (-34%/-27%/-12% vs -32%/-25%/-11%) because full-engine search burns trials on compile/invariant errors.
+• Below: Instead of 237 added LOC scattered across 4 Rust files (trapped in a sim fork), our Causal Ablator prunes policy.py by 60% (~149 -> 60-65 LOC) that plugs unmodified into real vLLM."""),
 
-        (s7, """SLIDE 7 — Req 2 (Tail Safety): Guarded Objective & Its Bounded Cost (~50s)
-• Requirement 2: how do we stop reward hacking, and what does safety cost ("no free lunch")?
-• Top-left: Raw 0/1 Goodput has a hard cliff at 2s TTFT—zero gradient past 2s, causing 19x-27x p99 blowups when optimized directly on T#3.
-• Middle table (12 runs across 4 traces): Optimizing unguarded Mean E2E latency (Glia-style) lowers mean latency by -21%, but starves slow requests in 7/12 runs (1.71x avg p99, 4.61x worst).
-• Look at our explicit tradeoff (Ours, E2E + 1.1x Gate): we give up 4 pp of unconstrained mean latency reduction (-17% vs -21%) in exchange for cutting p99 from 1.71x avg (4.61x worst) down to 0.90x avg (1.19x worst, 11/12 runs within 1.1x)."""),
+        (s7, """SLIDE 7 — Interpretability: Why One Joint Hook Suffices (~40s)
+• Why didn't that single 60-line hook lose performance compared to full-engine edits? Because it jointly exposes BOTH coupled control levers—cache eviction AND queue ordering:
+  - Eviction alone keeps prefixes warm, but short prompts still stall behind long FIFO jobs.
+  - Scheduling alone reorders the queue, but evicts shared prefixes (breaking the 1.1x p99 limit on Contended Chat=T#2 at 1.14x).
+  - Exposing both together wins on Shared-Prefix (T#1, +10.9 pp), Contended Chat (T#2, +19.4 pp), Coding (Bailian, +17.9 pp), Agentic (FreeInf, +12.3 pp), and 7/9 benchmark traces overall."""),
 
-        (s8, """SLIDE 8 — Req 3 (Interpretability): Clean Hook vs. Full-Engine Edits (~45s)
-• Requirement 3: what do we trade off by restricting agents to one Python file instead of full-engine edits (VibeServe-style)?
-• Scope boundary: we deliberately give up low-level CUDA/kernel optimization and focus strictly on serving policy.
-• Within policy optimization (same Claude Opus model, 30 trials, 1h budget, guarded objective on T#1-T#3, n=3), giving the agent 68 Rust engine files (52K LOC) provides ZERO speed advantage over our single Python hook (-34%/-27%/-12% vs -32%/-25%/-11%) because full-engine search wastes trials on compile/invariant errors.
-• Below: Instead of 237 added LOC across 4 Rust files (trapped in a sim fork), our Causal Ablator prunes policy.py by 60% (~149 -> 60-65 LOC) that plugs straight into real vLLM."""),
+        (s8, """SLIDE 8 — Safety: Tail-Guarded Surrogate Objective (~50s)
+• Requirement 2 (Safety): how do we stop Goodput gaming, and what is the bounded "no free lunch" cost?
+• Top-left: Binary 0/1 Goodput has a cliff at 2s TTFT—zero gradient past 2s, causing 19x-27x p99 blowups when optimized directly on Long-Output (T#3).
+• Middle table (12 runs across 4 traces): Optimizing unguarded Mean E2E latency (Glia-style) cuts average latency by -21%, but starves slow requests in 7/12 runs (1.71x avg p99, 4.61x worst).
+• Adding our 1.1x p99 gate + blind Auditor (Ours) gives up just 4 pp of raw average speedup (-17% vs -21%) to keep tail latency safe: 0.90x average p99 and 1.19x worst (11/12 runs within 1.1x)."""),
 
-        (s9, """SLIDE 9 — Req 3 (Hook Scope): Why Eviction & Queue Order Must Be Joint (~40s)
-• Follow-up on Requirement 3: why didn't that narrow 60-line hook lose policy performance? Because it jointly exposes BOTH coupled control levers—eviction AND queue ordering:
-  - Eviction alone keeps prefixes warm, but short requests still stall behind long FIFO jobs.
-  - Scheduling alone reorders the queue, but evicts shared prefixes (breaking the 1.1x p99 limit on T#2 at 1.14x).
-  - Exposing both together wins on Bailian (+17.9 pp), FreeInf (+12.3 pp), and 7/9 traces overall—capturing the policy bottleneck without opening up the whole engine."""),
+        (s9, """SLIDE 9 — Online Practicality: Accurate, Fast Simulator (~50s)
+• Requirement 3a (Online Practicality — Verification Speed): to adapt online without burning 1-to-1 dedicated GPUs like VibeServe or RSI-InferenceBench, we need fast CPU verification that actually transfers to hardware.
+• Because our hook never modifies GPU kernels, ONE offline profiling sweep on physical GH200 characterizes prefill/decode step timing and true KV block capacity once—running 140x faster on CPU.
+• Top chart (Contended Chat=T#2 on physical GH200): Untuned sim search hides queue stalls (1.65x avg p99) and trails calibrated search by 5 pp on real GH200 (+27 pp vs +32 pp).
+• Bottom chart (single policies replayed back-to-back on GH200 vs. AISim; 1.8 pp MAE across 12 runs): Chat-Team (+28 sim vs +32 GPU), Chat-Evict (+18 vs +19), Coding/Bailian (+12 vs +14), and Prefix/T#1 (+12 vs +12) transfer zero-change!
+• Boundary case (*Decode = T#3): Latency reduction transfers (-14% sim vs -13% GPU), while Goodput is +17 pp sim vs +2 pp GPU because GH200 LRU sits at 23s TTFT—far past the binary 2s cutoff."""),
 
-        (s10, """SLIDE 10 — Online Deployment: Safe Multi-Day Adaptation (~55s)
-• Put Requirements 1, 2, and 3 together—fast calibrated search, tail safety, and a clean hot-swappable hook—and live multi-day adaptation becomes practical.
-• Top plot: 90-hour (1.29M-request) continuous 3-regime stream (T#1 Chat -> Bailian Code -> T#3 Reasoning).
+        (s10, """SLIDE 10 — Online Practicality: Actual Multi-Day Deployment (~55s)
+• Requirement 3b (Online Practicality — Actual Live Deployment): combine 140x calibrated search, p99 tail guards, and a 60-line hot-swappable hook on multi-day shifting traffic.
+• Top plot: 90-hour (1.29M-request) continuous 3-regime stream (30h Shared-Prefix Chat -> 30h Coding -> 30h Long-Output Reasoning).
   - Pre-tuned Single-Window (red) goes stale and collapses below default LRU in Phase 3 (33.3% vs 41.0%).
-  - Online 18-Heuristic Grid (blue) adapts hourly (58.0% avg) but suffers 21/90 hours of p99 violations.
-  - Ours (green, n=3): 6h drift trigger fires two 1h background re-tunes (h36, h64); shadow replay on recent unseen live logs blocks risky >1.10x candidates, reaching 62.2% Goodput (+4.2 pp over Grid, +10.5 pp over LRU) with only 4/90 transition violation hours.
-• Bottom table col 2 (Chutes 112h single-service trace, plot in Slide 13): an early re-tune lifts unseen Day-2 surge Goodput to 40.6% (+11.1 pp over Grid, +13.3 pp over LRU)."""),
+  - Online 18-Heuristic Grid (blue) sweeps fixed rules hourly (58.0% avg) but suffers 21/90 tail-violation hours.
+  - Ours (green, n=3): 6h rolling drift check triggers two 1h background re-tunes (h36, h64); shadow replay on recent unseen live logs blocks risky >1.10x swaps, reaching 62.2% Goodput (+4.2 pp over Grid, +10.5 pp over LRU) with only 4/90 transition violation hours.
+• Bottom table col 2 (112h Chutes single-service production trace, plot in Slide 13): lifts unseen Day-2 surge Goodput to 40.6% (+11.1 pp over Grid, +13.3 pp over LRU)."""),
 
         (s11, """SLIDE 11 — Conclusions, Tradeoffs & Limitations (~45s)
-• Wrapping up: the progressive ablation on the right follows our exact 3 requirements:
-  1. + Offline GH200 calibration closes the +23.5 pp sim gap to -0.7 pp (at 140x CPU speed).
-  2. + Tail-guarded latency surrogate stops 27x / 4.6x p99 blowups (trading -17% vs -21% raw mean latency).
-  3. + 3-role team, Causal Ablator & online shadow gate deliver 60-line vLLM hooks (+32 pp on physical GH200) and safe multi-day gains (+4.2 pp 90h, +11.1 pp surge).
-• Honest "no free lunch" boundaries: control-plane policy only (no kernel edits), one-time hardware calibration per GPU/model, single-node KV scope, and hour-scale drift reaction (6h window + 1h search lags sub-hour flash bursts).
+• Wrapping up: the progressive ablation on the right shows how each piece contributes:
+  1. Naive single-agent + untuned sim + raw Goodput -> +23.5 pp sim gap and 27x p99 blowup.
+  2. + Offline GH200 calibration (140x speed) -> closes sim gap to -0.7 pp, but raw Goodput still blows up p99.
+  3. + Tail-guarded latency surrogate -> restores tail safety (1.0x p99), leaving ~149-LOC static code.
+  4. + 3-role Ablator & live shadow gate -> 60-line vLLM hooks (-60% LOC), +32 pp on physical GH200, and +4.2 pp (90h) / +11.1 pp (surge) over online heuristic grids.
+• Honest tradeoffs & limits: policy-only scope (no kernel edits), -17% vs -21% unconstrained mean E2E, one GPU sweep per hardware setup, single-node KV pool, and hour-scale drift reaction (6h trigger + 1h search lags sub-hour flash bursts).
 • Happy to take questions!"""),
 
         (s12, """SLIDE 12 — References

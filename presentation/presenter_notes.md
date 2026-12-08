@@ -1,12 +1,12 @@
 # Presenter Notes — CS 498 ML Systems (Team 8)
 
 > [!TIP]
-> These exact speaker notes are also **embedded inside every slide of `cs498_ml_systems_slides.pptx`** (PowerPoint Presenter View / Google Slides Speaker Notes). Total runtime is **~9–9.5 minutes**, leaving 2.5–3 minutes for Q&A.
+> These exact speaker notes are also **embedded inside every slide of `cs498_ml_systems_slides.pptx`** (PowerPoint Presenter View / Google Slides Speaker Notes). Total runtime is **~9–9.5 minutes**.
 
 ---
 
 ## Slide 1 — Title *(~15s)*
-- Hi everyone, we're Team 8. Today we're presenting our work on making coding-agent autoresearch **fast, tail-safe, and interpretable** enough for live production LLM serving—focusing on joint KV-cache eviction and request scheduling.
+- Hi everyone, we're Team 8. Today we're presenting our work on making coding-agent autoresearch **interpretable, tail-safe, and practical** for live LLM serving—focusing on joint KV-cache eviction and request scheduling.
 
 ---
 
@@ -23,92 +23,94 @@
 ---
 
 ## Slide 3 — Prior Work: Production Requirements & Tradeoffs *(~55s)*
-- Existing approaches are very effective at what they target, falling into three paradigms *(left matrix)*:
-  1. **Hand-crafted & session-aware rules** *(e.g., `LRU`, `LeCaR`, `UniCache`, `Continuum`)*: clean and tail-safe, **but static**—they can't adapt when workloads shift.
-  2. **Simulator-based agent systems** *(e.g., `Glia`)*: multi-agent search adapts and improves quality, **but** untuned simulators create large sim-to-real gaps, raw objectives get gamed, and generated policies are often verbose.
-  3. **Real-GPU / full-engine agent loops** *(e.g., `VibeServe`, `RSI-InferenceBench`)*: achieve strong speedups via 1-to-1 GPUs or editing core engine files, **but** trade away iteration speed (impractical online), code clarity (engine forks), and tail safety.
-- *Right triangle:* To deploy autoresearch in live production, an engineer needs **all 3 requirements at once**:
-  1. **Fast + Accurate Verification** *(fast enough for live online loops, faithful to real GPUs)*,
-  2. **Tail-Latency Safety** *(no gaming Goodput by starving slow paying customers)*,
-  3. **Interpretability** *(small, reviewable policy code rather than sprawling engine forks)*.
-- **No free lunch — our thesis:** We satisfy all 3 requirements simultaneously, accepting **small, bounded tradeoffs** in unconstrained peak speedup and scope to unlock safe live online adaptation that consistently beats static heuristics.
+- Looking across the 2024–2026 design space *(left 5-row ladder)*, prior systems are very effective at their target goals, yet none satisfies **all 3 production requirements** at once:
+  1. **Static Serving Policies** *(`SGLang RadixAttention`, `UniCache`, `Continuum`)*: clean and predictable, **but fixed**—every new workload mix requires manual redesign.
+  2. **Single-Agent Policy + Sim** *(`Vulcan / PolicySmith`, `ADRS / OpenEvolve`)*: evolves isolated heuristics fast offline, **but** accumulates evolutionary bloat, optimizes scalar fitness (no `p99` tail gate—`Vulcan`'s DSL checks crash safety, not statistical tail starvation), and relies on uncalibrated sims.
+  3. **Multi-Agent Policy + Sim** *(`Glia` on `Vidur`)*: structured roles improve policy quality, **but** `Glia` minimizes mean completion time (risking `p99` starvation), lacks a LOC pruner, and runs in uncalibrated offline `Vidur`.
+  4. **Full-Engine + Real GPUs** *(`VibeServe`, `RSI-InferenceBench`)*: hardware-accurate and expressive, **but** writes `4K–14K LOC` engine patches/forks and burns `4–100+` GPU-hours per campaign—impractical for auditable live online updates.
+- *Right triangle:* Our goal is to satisfy **1. Interpretability**, **2. Tail Safety**, and **3. Online Speed** simultaneously—accepting small, bounded tradeoffs to unlock safe live adaptation.
 
 ---
 
-## Slide 4 — System Design: Satisfying All Three Requirements Online *(~60s)*
-- Our core architectural insight is separating vLLM's **fixed data plane** (CUDA kernels & PagedAttention) from one **coupled control-plane hook** (`evict` + `order_queue`):
-  1. **`1. Fast + Accurate` *(Box 2)*:** Because our hook never mutates GPU kernels, **one offline sweep** on physical `NVIDIA GH200` (`Qwen3-32B-FP8`, `vLLM 0.33`, `13K` KV blocks, `32` max seqs) calibrates AISim's data plane once—replaying **`140×` faster** on CPU (`-0.7 pp` vs. `+23.5 pp` error). *Tradeoff: one-time sweep + `~1.8 pp` sim residual.*
-  2. **`2. Tail Safety` *(Box 4)*:** Candidates pass an AST safety check and optimize **smooth mean E2E latency** with a hard **`1.10×` p99 TTFT gate** vs. `LRU`. *Tradeoff: gives up `~4 pp` of raw average speedup to stop tail starvation.*
-  3. **`3. Interpretability` *(Box 3)*:** A 3-role `Claude Opus` team (`<=30` sims, `<=1h`, `~$6/run`)—**Researcher** proposes, blind **Auditor** checks tail metrics, and **Causal Ablator** strips dead lines—outputs one `~60-line` `policy.py` shared unmodified by AISim and vLLM *(Box 5)*. *Tradeoff: policy scope only (no kernel edits).*
-  4. **`Live Online Loop` *(Bottom bar)*:** Together, 1–3 make live updates practical—sustained drift over a `6h` window triggers a `1h` background search, and **shadow replay** on unseen live logs gates hot-swaps. *Tradeoff: hour-scale reaction, not sub-hour flash bursts.*
+## Slide 4 — System Design: Achieving All Three Requirements *(~60s)*
+- Here is **how** our architecture achieves all three improvements at once:
+  1. **`1. Interpretability` *(Green left card)*:** Instead of letting agents rewrite vLLM internals, a 3-role `Claude Opus` team (`<=30` sims, `<=1h`, `~$6/run`) edits one joint Python hook (`evict` + `order_queue`):
+     - **Researcher** proposes hypotheses,
+     - **Blind Auditor** checks tail metrics without reading code,
+     - **Causal Ablator** strips every line that doesn't causally help (`-60% LOC -> ~60 lines`).
+  2. **`2. Tail Safety` *(Red mid-right card)*:** Candidates pass an AST safety check and optimize **smooth Mean E2E latency** under a hard **`1.10×` p99 TTFT gate** vs. `LRU`.
+  3. **`3. Online Practicality` *(Blue top-right + Amber bottom loop)*:**
+     - **3a. Fast Sim (`140×`):** Because our hook never mutates CUDA kernels, **one offline sweep** on physical `GH200` (`Qwen3-32B-FP8`, `vLLM 0.33`, `13K` KV blocks) calibrates AISim once—running CPU search `140×` faster within `1.8 pp` of real GPU.
+     - **3b. Live Loop:** A `6h` rolling drift trigger fires a `1h` background search with zero serving downtime, and **shadow replay** on unseen live logs (`p99 <= 1.1×`) gates hot-swaps.
 
 ---
 
-## Slide 5 — Headline Result: Beats Static Policies Across Workloads *(~45s)*
-- Before testing Requirements 1–3 individually, here is the headline check: **even under our `p99` safety gate and `~60-line` hook constraint, do we still beat hand-crafted heuristics?**
-- **Yes**—across unseen Held-Out splits (`n=3` averages in Calibrated AISim), our 3-role team beats every static heuristic and session-aware `Continuum` (`+2.7` to `+6.0 pp` over the strongest baseline per trace).
-- On `Bailian` *(top right)*, Ours (`62.5%`, shown as `63%`) even exceeds the clairvoyant **Eviction-Only Oracle (`OPT`, `53.3%`) by `+9.2 pp`** by coordinating queue order with cache retention.
+## Slide 5 — Overall Effectiveness *(~45s)*
+- First, overall effectiveness across unseen Held-Out workloads (`n=3` averages: `Contended Chat` = Mooncake `T#2`, `Coding Trace` = `Bailian`, `Prod. Chat` = `Chutes`, `Long-Output` = Mooncake `T#3`):
+  1. **Beats all static heuristics**, including SOTA session-aware `Continuum` and `UniCache` (`+2.7` to `+6.0 pp` over the strongest baseline per trace)—and even beats the clairvoyant **Eviction-Only Oracle (`OPT`)** on `Coding Trace` (`62.5%` vs. `53.3%`) by coordinating queue order with cache retention.
+  2. **Beats naive autotuning loops** (untuned sim search and online 18-heuristic grids).
+  3. **Matches unconstrained agent configs** (single-agent, full-engine, unguarded multi-agent) while adding **interpretability, tail safety, and sim accuracy**.
 
 ---
 
-## Slide 6 — Req 1 (Fast + Accurate): Calibration Transfers to Real GPUs *(~50s)*
-- **Requirement 1:** Can fast CPU simulation replace 1-to-1 GPUs in the search loop?
-- *Top chart (`T#2` on physical GH200):* Tuning in the untuned simulator hides queue stalls—policies average `1.65×` p99 TTFT (up to `3.03×`) and lag calibrated search by `5 pp` on real GH200 (`+27 pp` vs. `+32 pp`).
-- Across 12 transfer runs, one-time calibration tracks physical GH200 Goodput within **`1.8 pp` MAE at `140×` speed**—that `1.8 pp` residual is our bounded price for avoiding dedicated 1-to-1 GPUs.
-- *Bottom chart (single policies replayed back-to-back on GH200 vs. AISim):* `T#2 Team` (`+28` sim vs. `+32` GPU), `T#2 Evict` (`+18` vs. `+19`), `Bailian` (`+12` vs. `+14`), and `T#1` (`+12` vs. `+12`) transfer zero-change.
-- *Boundary case (`*T#3`):* Latency reduction transfers (`-14%` sim vs. `-13%` GPU), while Goodput is `+17 pp` sim vs. `+2 pp` GPU because GH200 `LRU` sits at `23 s` TTFT—deep past the binary `2 s` cutoff.
+## Slide 6 — Interpretability: Clean Hook & Causal Ablation *(~45s)*
+- Next, **how we achieve Interpretability**—and whether restricting the agent costs policy speed:
+- **Explicit scope tradeoff:** We give up low-level CUDA kernel edits and target control-plane policy only.
+- **Within policy optimization** (same `Claude Opus` model, `30` trials, `1h` budget, guarded objective on `Prefix`=`T#1`, `Chat`=`T#2`, `Decode`=`T#3`, `n=3`), opening up `68` Rust engine files (`52K LOC`) gives **zero speed advantage** over our single Python hook (`-34% / -27% / -12%` vs. `-32% / -25% / -11%`) because full-engine search burns trials on compile/invariant errors.
+- *Bottom cards:* Instead of `237` added LOC across 4 Rust files (trapped in a sim fork), our **Causal Ablator** prunes `policy.py` by **60%** (`~149 -> 60–65 LOC`) that plugs unmodified into real vLLM.
 
 ---
 
-## Slide 7 — Req 2 (Tail Safety): Guarded Objective Stops Starvation *(~50s)*
-- **Requirement 2:** How do we stop Goodput gaming, and what is the "no free lunch" cost?
-- *Top-left:* Raw `0/1` Goodput has a cliff at `2 s` TTFT—zero gradient past `2 s`, causing `19×–27×` p99 blowups when optimized directly on `T#3`.
-- *Middle table (12 runs across 4 traces):* Unguarded Mean E2E latency (`Glia`-style) cuts mean latency by **`-21%`**, *at the cost of* starving slow requests in `7/12` runs (**`1.71×` avg p99, `4.61×` worst**).
-- *Our bounded tradeoff (`Ours, E2E + 1.1× Gate`):* We give up **`4 pp`** of unconstrained mean latency reduction (**`-17%` vs. `-21%`**) in exchange for cutting `p99` down to **`0.90×` avg (`1.19×` worst**, `11/12` runs within `1.1×`).
-
----
-
-## Slide 8 — Req 3 (Interpretability): Clean Hook Matches Engine Edits *(~45s)*
-- **Requirement 3:** What do we trade off by restricting agents to one Python file instead of full-engine edits (`VibeServe`-style)?
-- **Explicit scope boundary:** We forgo low-level CUDA/kernel optimization and target control-plane policy only.
-- **Within policy optimization** (same `Claude Opus` model, `30` trials, `1h` budget, guarded objective on `T#1–T#3`, `n=3`), opening up `68` Rust engine files (`52K LOC`) gives **zero speed advantage** over our single hook (`-34% / -27% / -12%` vs. `-32% / -25% / -11%`) because full-engine search burns trials on compile/invariant errors.
-- *Bottom cards:* Instead of `237` added LOC across 4 Rust files (trapped in a sim fork), our **Causal Ablator** prunes `policy.py` by **60%** (`~149 -> 60–65 LOC`) that drops straight into real vLLM.
-
----
-
-## Slide 9 — Req 3 (Hook Scope): Why Eviction & Queue Order Are Joint *(~40s)*
-- **Why didn't that narrow `~60-line` hook lose policy speed?** Because it jointly exposes **both** coupled control levers:
+## Slide 7 — Interpretability: Why One Joint Hook Suffices *(~40s)*
+- **Why didn't that single `~60-line` hook lose speed vs. full-engine edits?** Because it jointly exposes **both** coupled control levers—cache eviction AND queue ordering:
   - **Eviction alone:** keeps prefixes warm, but short prompts still stall behind long FIFO jobs.
-  - **Scheduling alone:** reorders queues, but evicts shared prefixes (breaking `p99` at `1.14×` on `T#2`).
-  - **Joint hook:** coordinates cache retention with admission across `Bailian` (`+17.9 pp`), `FreeInf` (`+12.3 pp`), and **`7/9` traces overall**.
+  - **Scheduling alone:** reorders the queue, but evicts shared prefixes (breaking `p99` at `1.14×` on `Contended Chat` = `T#2`).
+  - **Joint hook:** wins on `Shared-Prefix` (`+10.9 pp`), `Contended Chat` (`+19.4 pp`), `Coding` (`+17.9 pp`), `Agentic` (`+12.3 pp`), and **`7/9` traces overall**.
 
 ---
 
-## Slide 10 — Online Deployment: Safe Adaptation Across Multi-Day Shifts *(~55s)*
-- Combine Requirements `1 + 2 + 3`—fast calibrated search, tail safety, and a clean hot-swappable hook—and live multi-day adaptation works end-to-end:
-- *Top plot:* `90-hour` (`1.29M`-request) continuous 3-regime stream (`T#1 Chat -> Bailian Code -> T#3 Reasoning`):
+## Slide 8 — Safety: Tail-Guarded Surrogate Objective *(~50s)*
+- **How we achieve Tail-Latency Safety**—and its bounded "no free lunch" cost:
+- *Top-left:* Binary `0/1` Goodput has a cliff at `2 s` TTFT—zero gradient past `2 s`, causing `19×–27×` p99 blowups when optimized directly on `Long-Output` (`T#3`).
+- *Middle table (12 runs across 4 traces):* Unguarded Mean E2E latency (`Glia`-style) cuts average latency by **`-21%`**, *at the cost of* starving slow requests in `7/12` runs (**`1.71×` avg p99, `4.61×` worst**).
+- *Bounded tradeoff (`Ours`):* Adding our `1.1×` p99 gate + blind Auditor gives up only **`4 pp`** of raw average speedup (**`-17%` vs. `-21%`**) to cut `p99` down to **`0.90×` avg (`1.19×` worst**, `11/12` runs within `1.1×`).
+
+---
+
+## Slide 9 — Online Practicality: Accurate, Fast Simulator *(~50s)*
+- **Online Practicality (Part 1 — Fast, Hardware-Faithful Verification):** To adapt online without burning 1-to-1 GPUs like `VibeServe` or `RSI-InferenceBench`, CPU simulation must match real hardware.
+- Because our hook never alters GPU kernels, **one offline sweep** on physical `GH200` characterizes step timing and true KV block capacity once—replaying **`140×` faster** on CPU.
+- *Top chart (`Contended Chat` on physical GH200):* Untuned sim search hides queue stalls (`1.65×` avg p99) and lags calibrated search by `5 pp` on real GH200 (`+27 pp` vs. `+32 pp`).
+- *Bottom chart (`1.8 pp` MAE across 12 runs):* `Chat-Tm` (`+28` sim vs. `+32` GPU), `Chat-Ev` (`+18` vs. `+19`), `Coding` (`+12` vs. `+14`), and `Prefix` (`+12` vs. `+12`) transfer zero-change (`*Decode` = `T#3`: `-14%` sim vs. `-13%` GPU latency; Goodput `+17` vs. `+2 pp` because GH200 `LRU` sits at `23 s` TTFT past the binary `2 s` cutoff).
+
+---
+
+## Slide 10 — Online Practicality: Actual Multi-Day Deployment *(~55s)*
+- **Online Practicality (Part 2 — Actual Live Deployment):** Combine `140×` calibrated search, `p99` tail guards, and a `~60-line` hot-swappable hook across multi-day traffic shifts.
+- *Top plot:* `90-hour` (`1.29M`-request) continuous 3-regime stream (`30h Chat -> 30h Coding -> 30h Reasoning`):
   - **Single-Window *(red)*:** tuned once pre-trace; collapses **below default `LRU`** in Phase 3 (`33.3%` vs. `41.0%`).
-  - **18-Heuristic Grid *(blue)*:** sweeps hand-crafted rules hourly (`58.0%` avg), but suffers `21/90` tail-violation hours.
+  - **18-Heuristic Grid *(blue)*:** sweeps fixed rules hourly (`58.0%` avg), but suffers `21/90` tail-violation hours.
   - **Ours *(green, `n=3`)*:** `6h` drift check triggers two `1h` background re-tunes (`h36`, `h64`); **shadow replay** on unseen live logs blocks risky `>1.10×` swaps, reaching **`62.2%` Goodput (`+4.2 pp` over Grid, `+10.5 pp` over `LRU`)** with only `4/90` transition violation hours.
-- *Bottom table col 2 (`Chutes` 112h single-service trace, plot in Slide 13):* lifts unseen Day-2 surge Goodput to **`40.6%` (`+11.1 pp` over Grid)**.
+- *Bottom table col 2 (`112h Chutes` single-service production trace, plot in Slide 13):* lifts unseen Day-2 surge Goodput to **`40.6%` (`+11.1 pp` over Grid)**.
 
 ---
 
 ## Slide 11 — Conclusions, Tradeoffs & Limitations *(~45s)*
-- *Progressive waterfall (right):* Steps cleanly through our 3 requirements:
-  1. `+ Offline GH200 calibration` closes the `+23.5 pp` sim gap to `-0.7 pp` at `140×` speed.
-  2. `+ Tail-guarded surrogate` stops `27×` / `4.6×` p99 blowups (trading `-17%` vs. `-21%` raw mean E2E).
-  3. `+ 3-role team, Causal Ablator & shadow gate` deliver `~60-line` vLLM hooks (`+32 pp` on GH200) and safe multi-day online gains (`+4.2 pp` 90h, `+11.1 pp` surge).
-- *Honest boundaries:* policy-only scope (no kernel edits), one-time GPU sweep per hardware/model setup, single-node KV pool, and hour-scale reaction (`6h` trigger + `1h` search lags sub-hour flash bursts).
+- *Progressive waterfall (right):*
+  1. Naive single-agent + untuned sim + raw Goodput -> `+23.5 pp` sim gap and `27×` p99 blowup.
+  2. `+ Offline GH200 calibration` (`140×` speed) -> closes sim gap to `-0.7 pp`.
+  3. `+ Tail-guarded latency surrogate` -> restores tail safety (`1.0×` p99).
+  4. `+ 3-role Ablator & live shadow gate` -> `~60-line` vLLM hooks (`-60% LOC`), `+32 pp` on GH200, and `+4.2 pp` (`90h`) / `+11.1 pp` (surge) over online heuristic grids.
+- *Explicit tradeoffs & limits:* policy-only scope (no kernel edits), `-17%` vs. `-21%` unconstrained E2E, one GPU sweep per hardware setup, single-node KV pool, and hour-scale reaction (`6h` trigger + `1h` search lags sub-hour flash bursts).
 
 ---
 
-## Quick Q&A Cheat Sheet
-1. **"What is your 'no free lunch' cost compared to VibeServe / RSI-InferenceBench / Glia?"**
-   - Four explicit, bounded tradeoffs: **(a)** we give up low-level kernel/engine optimizations (control-plane policy only); **(b)** our `1.1×` p99 gate gives up `4 pp` of unconstrained mean latency reduction (`-17%` vs. `-21%`) to protect tail users; **(c)** we pay one upfront GPU profiling sweep and a `~1.8 pp` sim residual for `140×` CPU speed; and **(d)** online gating reacts on `O(hours)`, not sub-hour flash spikes.
-2. **"Why did `*T#3` get `+17 pp` Goodput in AISim vs. `+2 pp` on physical GH200 (Slide 6)?"**
-   - Relative latency improvement transfers (`-14%` sim vs. `-13%` GPU, `+5.2 pp` cache hits), but on that high-load GH200 slice baseline `LRU` sits at `23 s` mean TTFT—far above the binary `2 s` Goodput threshold—so shaving 13% off `23 s` doesn't cross `2 s`.
-3. **"How can your policy beat the clairvoyant `OPT` oracle on `Bailian` (Slide 5)?"**
-   - `OPT` (Bélády's furthest-in-future) is optimal **only for cache eviction under fixed FIFO admission**. By reordering the waiting queue so prefix-sharing turns batch together before eviction, joint control shrinks the working set beyond FIFO `OPT` (`62.5%` vs. `53.3%`).
-4. **"Why did `1/12` guarded runs on Slide 7 (`1.19×`) or `4/90` online hours on Slide 10 exceed `1.10×` p99?"**
-   - The `1.10×` gate is enforced strictly on the **Tune / Shadow** window; small distribution shifts on the unseen **Held-Out** split or right at regime boundaries (`h30`, `h60`) account for those brief excursions before drift detection re-triggers.
+## Quick Q&A Cheat Sheet (Prior Work & Boundaries)
+1. **"How do you differ from `Vulcan / PolicySmith` (`arXiv:2512.25065`)?"**
+   - `Vulcan` validates isolating policy code from engine mechanisms! Two key differences: **(a)** `Vulcan`'s `Anvil` DSL guarantees *crash/memory safety*, whereas we also enforce *statistical `p99` tail-latency safety* against Goodput cliff-gaming; and **(b)** `Vulcan` evolves *single isolated knobs* offline (e.g., standalone cache miss rate in `libCacheSim`), whereas LLM serving requires *joint* KV eviction + queue ordering in a GPU-calibrated simulator (`AISim`) with live drift-triggered shadow swaps.
+2. **"How do you differ from `Glia` (`arXiv:2510.27176`)?"**
+   - `Glia` runs a 2-role `Researcher`+`Supervisor` loop offline on **base Vidur** minimizing **mean completion time**—which lacks block-level prefix KV eviction, risks `p99` tail starvation without a `p99` gate (`1.71×` avg / `4.61×` worst in our study), and has no `~60-LOC` Causal Ablator or GH200-calibrated live shadow deployment loop.
+3. **"How do you differ from `VibeServe` (`arXiv:2605.06068`) and `RSInfer` (`arXiv:2612.05815`)?"**
+   - `VibeServe` writes `4K–14K LOC` bespoke/patched engines directly on GPUs over **up to `100+` GPU-hours**—effective for one-off hardware porting, impractical for auditable live traffic shifts. `RSInfer` replaces stock vLLM with a custom microkernel for `1–5s` hot-reloads and TLA+ crash safety, *but* still burns `4–12 hour` real-GPU search campaigns and doesn't guard against `p99` Goodput-cliff starvation. We stay inside **stock vLLM** via a `~60-LOC` hook and search `140×` faster off-GPU.
+4. **"Why did `*Decode` (`T#3`) get `+17 pp` Goodput in AISim vs. `+2 pp` on physical GH200 (Slide 9)?"**
+   - Relative latency improvement transfers (`-14%` sim vs. `-13%` GPU, `+5.2 pp` hits), but on that high-load GH200 slice baseline `LRU` sits at `23 s` TTFT—far past the binary `2 s` cutoff.
