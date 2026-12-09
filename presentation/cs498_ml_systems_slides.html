@@ -273,14 +273,18 @@
 
 <!-- SLIDE 4 -->
 <section class="slide">
-  <div class="slide-header"><h2>System Design: Achieving All Three Requirements</h2></div>
-  <div class="lr-arch">
-    <ul class="interp" style="gap:15px;">
-      <li><span class="dot">•</span> <strong>1. Interpretability:</strong> 3-role team prunes one ~60-line vLLM Python hook.</li>
-      <li><span class="dot">•</span> <strong>2. Safety:</strong> smooth latency + a 1.1× p99 gate stops Goodput gaming.</li>
-      <li><span class="dot">•</span> <strong>3. Online practicality:</strong> 1 GH200 sweep fits 140× AISim; shadow replay gates live swaps.</li>
+  <div class="slide-header"><h2>System Design: End-to-End Workflow</h2></div>
+  <div class="lr-grid">
+    <ul class="interp" style="gap:9px;">
+      <li><span class="c-blue">1.</span> <strong>Calibrate &amp; split:</strong> fit 140× AISim via 1 GH200 sweep; split Tune &amp; Held-Out.</li>
+      <li><span class="c-green">2.</span> <strong>Run 3-role team on Tune (30 trials, 1h):</strong></li>
+      <li style="padding-left:22px;"><span class="c-green">a.</span> <strong>Researcher (6×/pass):</strong> logs hypothesis, edits policy.py hook.</li>
+      <li style="padding-left:22px;"><span class="c-amber">b.</span> <strong>Auditor (after pass):</strong> blind to code; flags tail losses &amp; bloat (×4).</li>
+      <li style="padding-left:22px;"><span class="c-blue">c.</span> <strong>Ablator (last 6×):</strong> drops 1 part at a time if score holds (-60% LOC).</li>
+      <li><span class="c-red">3.</span> <strong>Guarded gate:</strong> smooth E2E latency; reject if p99 &gt; 1.1× LRU.</li>
+      <li><span class="c-amber">4.</span> <strong>Live loop:</strong> 6h drift triggers background tune + shadow-gated swap.</li>
     </ul>
-    <img src="../slide_figs/slide4_arch.png" alt="System Overview Architecture" style="width:100%; height:auto;">
+    <img src="../slide_figs/slide4_arch.png" alt="System Workflow Architecture" style="width:100%; height:auto;">
   </div>
   <div class="slide-num">4</div>
 </section>

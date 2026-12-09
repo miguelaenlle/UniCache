@@ -298,17 +298,41 @@ def build():
     ], align=PP_ALIGN.LEFT, font_pt=16)
 
     # ==========================================================================
-    # SLIDE 4: SYSTEM DESIGN — HOW WE ACHIEVE ALL THREE IMPROVEMENTS
+    # SLIDE 4: SYSTEM DESIGN — STEP-BY-STEP WORKFLOW
     # ==========================================================================
     s4 = prs.slides.add_slide(blank)
     set_slide_bg(s4)
-    add_header(s4, "System Design: Achieving All Three Requirements", 4)
-    add_left_bullets(s4, [
-        ("1. Interpretability:", "3-role team prunes one ~60-line vLLM Python hook."),
-        ("2. Safety:", "smooth latency + a 1.1× p99 gate stops Goodput gaming."),
-        ("3. Online practicality:", "1 GH200 sweep fits 140× AISim; shadow replay gates live swaps."),
-    ], width=3.10, space_after=13)
-    s4.shapes.add_picture(str(FIGS / "slide4_arch.png"), Inches(3.56), Inches(0.92), Inches(6.05), Inches(4.32))
+    add_header(s4, "System Design: End-to-End Workflow", 4)
+
+    wf_items = [
+        (0, "1.", C_BLUE,    "Calibrate & split:", "fit 140× AISim via 1 GH200 sweep; split Tune & Held-Out."),
+        (0, "2.", C_GREEN,   "Run 3-role team on Tune (30 trials, 1h):", ""),
+        (1, "a.", C_GREEN,   "Researcher (6×/pass):", "logs hypothesis, edits policy.py hook."),
+        (1, "b.", C_AMBER,   "Auditor (after pass):", "blind to code; flags tail losses & bloat (×4)."),
+        (1, "c.", C_BLUE,    "Ablator (last 6×):", "drops 1 part at a time if score holds (-60% LOC)."),
+        (0, "3.", C_RED,     "Guarded gate:", "smooth E2E latency; reject if p99 > 1.1× LRU."),
+        (0, "4.", C_AMBER,   "Live loop:", "6h drift triggers background tune + shadow-gated swap."),
+    ]
+    tb4 = s4.shapes.add_textbox(Inches(0.36), Inches(0.90), Inches(4.54), Inches(4.38))
+    tf4 = tb4.text_frame; tf4.word_wrap = True
+    tf4.margin_left = tf4.margin_right = tf4.margin_top = tf4.margin_bottom = 0
+    for idx, (indent, tag, tcol, lead, body) in enumerate(wf_items):
+        p = tf4.paragraphs[0] if idx == 0 else tf4.add_paragraph()
+        p.line_spacing = 1.08
+        p.space_after = Pt(4.5 if indent == 1 else 6.0)
+        prefix = ("    " if indent == 1 else "") + tag + " "
+        r0 = p.add_run()
+        r0.text = prefix
+        r0.font.name = FONT_SANS; r0.font.size = Pt(16); r0.font.bold = True; r0.font.color.rgb = tcol
+        r1 = p.add_run()
+        r1.text = lead + (" " if body else "")
+        r1.font.name = FONT_SANS; r1.font.size = Pt(16); r1.font.bold = True; r1.font.color.rgb = C_INK
+        if body:
+            r2 = p.add_run()
+            r2.text = body
+            r2.font.name = FONT_SANS; r2.font.size = Pt(16); r2.font.bold = False; r2.font.color.rgb = C_BODY
+
+    s4.shapes.add_picture(str(FIGS / "slide4_arch.png"), Inches(5.06), Inches(0.92), Inches(4.58), Inches(4.32))
 
     # ==========================================================================
     # SLIDE 5: OVERALL EFFECTIVENESS
@@ -480,16 +504,15 @@ def build():
   4. Full-Engine + Real GPUs (VibeServe, RSI-InferenceBench): hardware-accurate and expressive, but writes 4K-14K LOC engine patches/forks and burns 4-100+ GPU-hours per campaign—impractical for auditable live online updates.
 • Right triangle: Our goal is to hit ALL THREE at once—1. Interpretability, 2. Tail Safety, and 3. Online Speed—accepting small, bounded tradeoffs to unlock safe live adaptation."""),
 
-        (s4, """SLIDE 4 — System Design: Achieving All Three Requirements (~60s)
-• Here is how our architecture achieves all three requirements simultaneously:
-  1. Interpretability (Green left card): Instead of letting agents rewrite vLLM internals, a 3-role Claude Opus team (<=30 sims, <=1h, ~$6/run) edits one joint Python hook (evict + order_queue):
-     - Researcher proposes hypotheses,
-     - Blind Auditor inspects tail metrics without reading code,
-     - Causal Ablator strips every line that doesn't causally help (-60% LOC -> ~60 lines).
-  2. Tail Safety (Red mid-right card): Candidates pass an AST safety check and optimize smooth Mean E2E latency under a hard 1.10x p99 TTFT gate vs. LRU.
-  3. Online Practicality (Blue top-right + Amber bottom loop):
-     - 3a. Because our hook never mutates CUDA kernels, ONE offline profiling sweep on physical GH200 (Qwen3-32B-FP8, vLLM 0.33, 13K KV blocks) calibrates AISim once—running CPU search 140x faster within 1.8 pp of real GPU.
-     - 3b. Live loop: a 6h rolling drift trigger fires a 1h background search with zero serving downtime, and shadow replay on unseen live logs (p99 <= 1.1x) gates zero-downtime hot-swaps."""),
+        (s4, """SLIDE 4 — System Design: End-to-End Workflow (~60s)
+• Here is our step-by-step workflow (matching 1 through 4 on the slide):
+  1. Calibrate & Split: We run one offline profiling sweep on a physical NVIDIA GH200 (Qwen3-32B-FP8, vLLM 0.33, 13K KV blocks) to calibrate AISim (140x real-time speed), and split each trace into Tune (seen by agents) and Held-Out (unseen evaluation).
+  2. 3-Role Team on Tune (shared 30-submission, 60-minute budget, ~$6/run):
+     a. Researcher works in blocks of 6 submissions (4 blocks = 24 trials): before every submission, it must log a hypothesis and 'who could lose' prediction in LEDGER.md, then edits one joint policy.py hook (eviction + queue ordering).
+     b. Auditor / Supervisor runs after each 6-submission block: it NEVER reads code—only LEDGER.md and per-class/tail metric reports—demanding checks on any prompt-length/turn class or p99 tail regression, unproven complexity, or overfit constants before the Researcher's next 6-trial pass.
+     c. Ablator gets the final 6 submissions: starting from the best policy, it removes ONE mechanism at a time (and rounds constants), keeping every removal where mean latency stays within 1% and p99 stays <=1.1x—pruning code by 60% (~149 -> ~60 LOC) and writing a plain-English EXPLAIN.md summary.
+  3. Guarded Scoring: Every submission passes an AST safety gate and optimizes smooth Mean E2E latency with a hard 1.10x p99 TTFT ceiling vs. LRU.
+  4. Deploy & Live Loop: The final policy.py runs unmodified in vLLM; online, an hourly check on a 6h rolling window triggers this 1h background search on sustained drift and shadow-replays the candidate (p99 <= 1.1x) on newest live logs before hot-swapping."""),
 
         (s5, """SLIDE 5 — Overall Effectiveness (~45s)
 • First, overall effectiveness across unseen Held-Out workloads (n=3 averages):

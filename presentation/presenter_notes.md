@@ -32,16 +32,15 @@
 
 ---
 
-## Slide 4 — System Design: Achieving All Three Requirements *(~60s)*
-- Here is **how** our architecture achieves all three improvements at once:
-  1. **`1. Interpretability` *(Green left card)*:** Instead of letting agents rewrite vLLM internals, a 3-role `Claude Opus` team (`<=30` sims, `<=1h`, `~$6/run`) edits one joint Python hook (`evict` + `order_queue`):
-     - **Researcher** proposes hypotheses,
-     - **Blind Auditor** checks tail metrics without reading code,
-     - **Causal Ablator** strips every line that doesn't causally help (`-60% LOC -> ~60 lines`).
-  2. **`2. Tail Safety` *(Red mid-right card)*:** Candidates pass an AST safety check and optimize **smooth Mean E2E latency** under a hard **`1.10×` p99 TTFT gate** vs. `LRU`.
-  3. **`3. Online Practicality` *(Blue top-right + Amber bottom loop)*:**
-     - **3a. Fast Sim (`140×`):** Because our hook never mutates CUDA kernels, **one offline sweep** on physical `GH200` (`Qwen3-32B-FP8`, `vLLM 0.33`, `13K` KV blocks) calibrates AISim once—running CPU search `140×` faster within `1.8 pp` of real GPU.
-     - **3b. Live Loop:** A `6h` rolling drift trigger fires a `1h` background search with zero serving downtime, and **shadow replay** on unseen live logs (`p99 <= 1.1×`) gates hot-swaps.
+## Slide 4 — System Design: End-to-End Workflow *(~60s)*
+- Walk straight down the numbered workflow (`1 → 4`):
+  1. **Calibrate & Split:** One offline profiling sweep on physical `GH200` (`Qwen3-32B-FP8`, `vLLM 0.33`, `13K` KV blocks) calibrates `AISim` (`140×` real-time speed). Each trace is split into **Tune** (seen by agents) and **Held-Out** (unseen evaluation).
+  2. **3-Role Team on Tune** *(shared `30`-trial, `1h` budget, `~$6/run`)*:
+     - **a. Researcher (`6` trials/pass × `4` passes = `24` trials):** Logs a hypothesis + *"who could lose"* prediction to `LEDGER.md` before every trial, editing one joint `policy.py` hook (`evict` + `order`).
+     - **b. Auditor / Supervisor (after each 6-trial pass):** **Never reads code**—reads only `LEDGER.md` and per-class/tail metric reports, challenging tail/class losses, unproven mechanisms, and overfit constants before the Researcher's next pass.
+     - **c. Ablator (final `6` trials):** Takes the best policy and **removes one mechanism at a time** (keeping any removal where mean latency holds within `1%` and `p99 <= 1.1×`, plus rounding constants)—cutting code by **`60%` (`~149 -> ~60 LOC`)** and writing plain-English `EXPLAIN.md`.
+  3. **Guarded Gate:** Every trial passes an AST check and optimizes **smooth Mean E2E latency**, rejected if `p99 TTFT > 1.10× LRU`.
+  4. **Live Online Loop:** `policy.py` runs zero-change in `vLLM`; online, a `6h` rolling drift check triggers this `1h` background search and **shadow-replays** the candidate (`p99 <= 1.1×`) on newest live logs before hot-swapping.
 
 ---
 
