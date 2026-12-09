@@ -469,14 +469,183 @@ def build():
         r2.font.color.rgb = C_INK
 
     # ==========================================================================
-    # SLIDE 13: APPENDIX — SINGLE-SERVICE PRODUCTION DRIFT (CHUTES 112h)
+    # SLIDE 13: APPENDIX 1 — SINGLE-SERVICE PRODUCTION DRIFT (CHUTES 112h)
     # ==========================================================================
     s13 = prs.slides.add_slide(blank)
     set_slide_bg(s13)
-    add_header(s13, "Appendix: Single-Service Drift — Chutes 112h (Calibrated AISim)", 13)
+    add_header(s13, "Appendix 1: Single-Service Drift — Chutes 112h", 13)
     s13.shapes.add_picture(
         str(OUT_PPTX.parent / "final_trace1_single_chutes.png"),
         Inches(1.52), Inches(0.88), Inches(6.96), Inches(4.40)
+    )
+
+    # ==========================================================================
+    # SLIDE 14: APPENDIX 2 — HOW THE ABLATOR WORKS & WHY ENGINE FORKS HURT
+    # ==========================================================================
+    s14 = prs.slides.add_slide(blank)
+    set_slide_bg(s14)
+    add_header(s14, "Appendix 2: Causal Ablator & Why Engine Forks Hurt", 14)
+
+    add_box(s14, 0.36, 0.94, 4.52, 4.12, C_GREEN_SOFT, C_GREEN, [
+        [("How the Ablator Prunes (Final 6 Trials)", True, C_GREEN)],
+        [("• Catalogs mechanisms: ", True, C_INK), ("lists every rule, branch, and constant in EXPLAIN.md.", False, C_BODY)],
+        [("• 1-by-1 knock-out: ", True, C_INK), ("deletes ONE mechanism per trial (most doubtful first).", False, C_BODY)],
+        [("• Keep rule: ", True, C_INK), ("keeps deletion if E2E holds ≤1% and p99 ≤1.1×; else restores.", False, C_BODY)],
+        [("• Result: ", True, C_INK), ("rounds constants and cuts bloat -60% (~149 → ~60 LOC).", False, C_BODY)],
+    ], align=PP_ALIGN.LEFT, font_pt=16, pad_x=0.14)
+
+    add_box(s14, 5.12, 0.94, 4.52, 4.12, C_RED_SOFT, C_RED, [
+        [("What \"Engine Forks\" Mean in Production", True, C_RED)],
+        [("• Definition: ", True, C_INK), ("patching serving-engine internals (4 Rust files or 4K–14K LOC).", False, C_BODY)],
+        [("• Maintenance trap: ", True, C_INK), ("breaks whenever upstream vLLM/SGLang updates.", False, C_BODY)],
+        [("• Not portable: ", True, C_INK), ("our full-engine Rust edits only ran in AISim, not real vLLM.", False, C_BODY)],
+        [("• Our alternative: ", True, C_INK), ("leave vLLM stock; hot-swap one ~60-line policy.py hook.", False, C_BODY)],
+    ], align=PP_ALIGN.LEFT, font_pt=16, pad_x=0.14)
+
+    # ==========================================================================
+    # SLIDE 15: APPENDIX 3 — DECODE* BOUNDARY CASE & ONLINE SHADOW GATE
+    # ==========================================================================
+    s15 = prs.slides.add_slide(blank)
+    set_slide_bg(s15)
+    add_header(s15, "Appendix 3: Decode* Cutoff & Online Shadow Gate", 15)
+
+    add_box(s15, 0.36, 0.94, 4.52, 4.12, C_AMBER_SOFT, C_AMBER, [
+        [("Why Decode* Was +17 Sim vs. +2 GPU", True, C_AMBER)],
+        [("• Policy worked: ", True, C_INK), ("mean latency dropped -14% sim vs. -13% GH200 (+5.2 pp hits).", False, C_BODY)],
+        [("• 2 s cliff artifact: ", True, C_INK), ("GH200 baseline LRU sat at ~23 s TTFT (>10× past 2 s).", False, C_BODY)],
+        [("• Why Goodput stalled: ", True, C_INK), ("cutting 23 s → 20 s is real speedup, yet misses ≤2 s.", False, C_BODY)],
+        [("• Takeaway: ", True, C_INK), ("latency transfer held; 0/1 cutoff amplified baseline offset.", False, C_BODY)],
+    ], align=PP_ALIGN.LEFT, font_pt=16, pad_x=0.14)
+
+    add_box(s15, 5.12, 0.94, 4.52, 4.12, C_BLUE_SOFT, C_BLUE, [
+        [("How the Online Shadow Gate Works", True, C_BLUE)],
+        [("• 1. Drift check: ", True, C_INK), ("6h Goodput drops ≥12 pp for 2 hourly checks (e.g., t=15h).", False, C_BODY)],
+        [("• 2. Background tune: ", True, C_INK), ("agent tunes 1h on [9h,15h) while vLLM serves live.", False, C_BODY)],
+        [("• 3. Shadow replay: ", True, C_INK), ("tests candidate in AISim on unseen [15h,16h) live logs.", False, C_BODY)],
+        [("• 4. Gated swap: ", True, C_INK), ("hot-swaps only if better & p99 ≤1.1× (blocked 1.2× swaps).", False, C_BODY)],
+    ], align=PP_ALIGN.LEFT, font_pt=16, pad_x=0.14)
+
+    # Helper for 4 Policy Case-Study Appendix Slides
+    def add_policy_case_slide(slide_num, header_title, is_worked, bullets, code_header, code_lines):
+        sl = prs.slides.add_slide(blank)
+        set_slide_bg(sl)
+        add_header(sl, header_title, slide_num)
+        dot_c = C_GREEN if is_worked else C_RED
+        card_fc = C_GREEN_SOFT if is_worked else C_RED_SOFT
+        card_ec = C_GREEN if is_worked else C_RED
+        add_left_bullets(sl, bullets, top=0.94, width=4.22, height=4.20, font_pt=16.0, space_after=10, dot_color=dot_c)
+
+        # Code card header + monospace snippet (all >= 16 pt)
+        lines_spec = [[(code_header, True, card_ec, False)]]
+        for cl in code_lines:
+            lines_spec.append([(cl, False, C_INK, True)])
+        add_box(sl, 4.74, 0.94, 4.90, 4.18, card_fc, card_ec, lines_spec, align=PP_ALIGN.LEFT, font_pt=16, pad_x=0.12)
+        return sl
+
+    # ==========================================================================
+    # SLIDE 16: APPENDIX 4 — WORKED #1 (CODING TRACE)
+    # ==========================================================================
+    s16 = add_policy_case_slide(
+        16, "Appendix 4: Worked #1 — Coding Trace (Beat OPT)", True,
+        [
+            ("Insight:", "output blocks never reuse; short coding turns stall behind huge prompts."),
+            ("Policy:", "4-tier eviction (out → cold → multi-turn → hit) + aged shortest-prompt order."),
+            ("Result:", "59.0% Goodput (+12.9 pp vs. LRU; beats 53.3% OPT), 0.83× p99."),
+            ("Why it worked:", "gentle 0.5 tok/ms aging avoids starving large prompts."),
+        ],
+        "bc-latency_guard-r1 (70 LOC → vLLM)",
+        [
+            "def on_idle(self, b, now):",
+            "  if b.is_output: idle_out[b.id]=1",
+            "  else:",
+            "    t = turns[b.session]",
+            "    tier = 2 if b.hits else (t>1)",
+            "    prompt_tiers[tier][b.id] = 1",
+            "def order(self, wait, run, now):",
+            "  # preempted first; aged SJF",
+            "  key = w.prompt - 0.5*(now-w.t0)",
+            "  return sorted(wait, key=key)",
+        ]
+    )
+
+    # ==========================================================================
+    # SLIDE 17: APPENDIX 5 — WORKED #2 (CONTENDED CHAT)
+    # ==========================================================================
+    s17 = add_policy_case_slide(
+        17, "Appendix 5: Worked #2 — Contended Chat (GH200)", True,
+        [
+            ("Insight:", "slow chat sessions (≥45 s gap) turn over before reuse; fast sessions hit."),
+            ("Policy:", "evict output → 1-turn → slow (≥45 s) → fast/hit; keep FCFS order."),
+            ("Result:", "78.2% Goodput (+16.5 pp vs. LRU), -26% E2E, 0.58× p99."),
+            ("Why it worked:", "Ablator dropped queue reordering so prefixes never thrash."),
+        ],
+        "t2-latency_guard-r1 (71 LOC → GH200)",
+        [
+            "FAST_GAP = 45000  # ms",
+            "def on_idle(self, b, now):",
+            "  g = sess_gap.get(b.session)",
+            "  if b.is_output: idle_out[b.id]=1",
+            "  elif g is None and b.hits==0:",
+            "    idle_cold[b.id] = now",
+            "  elif g and g.mean >= FAST_GAP:",
+            "    idle_slow[b.id] = now",
+            "  else: idle_fast[b.id] = now",
+            "def order(self, wait, run, now):",
+            "  return list(range(len(wait)))",
+        ]
+    )
+
+    # ==========================================================================
+    # SLIDE 18: APPENDIX 6 — FAILED #1 (RAW GOODPUT CLIFF GAMING)
+    # ==========================================================================
+    s18 = add_policy_case_slide(
+        18, "Appendix 6: Failed #1 — Raw Goodput Starvation", False,
+        [
+            ("Flawed insight:", "requests past 2 s can't score Goodput, so push them to the back."),
+            ("Policy:", "splits queue into live (<1.55 s) vs. late; reverses late (LIFO!)."),
+            ("Result:", "94.9% Goodput, but 155 s p99 TTFT (9.8× LRU; up to 27×)."),
+            ("Why it failed:", "binary 2 s cliff gives zero tail penalty once a request is late."),
+        ],
+        "t3-goodput-r1 sub 6 (Reward Hacking)",
+        [
+            "def order(self, wait, run, now):",
+            "  limit = 2000.0 - self.slack",
+            "  live, late = [], []",
+            "  for i, w in enumerate(wait):",
+            "    if now - w.first_seen < limit:",
+            "      live.append((uncached, i))",
+            "    else:",
+            "      late.append(i) # doomed!",
+            "  late.reverse()     # LIFO starve",
+            "  return live + late",
+        ]
+    )
+
+    # ==========================================================================
+    # SLIDE 19: APPENDIX 7 — FAILED #2 (UNGUARDED MEAN-LATENCY SRPT)
+    # ==========================================================================
+    s19 = add_policy_case_slide(
+        19, "Appendix 7: Failed #2 — Unguarded Latency SRPT", False,
+        [
+            ("Flawed insight:", "without a p99 gate, crank shortest-prompt weight 32× harder."),
+            ("Policy:", "same 4-tier eviction as Worked #1, but 16 ms/tok SRPT admission."),
+            ("Result:", "-15.5% mean E2E, but 75.2 s p99 (1.42×) & 144.5 s max TTFT."),
+            ("Why it failed:", "smooth mean latency still starves large prompts without a gate."),
+        ],
+        "bc-latency-glia-r1 sub 29 (No Gate)",
+        [
+            "# Same 4-tier eviction as #1",
+            "self.alpha = 16.0  # ms/token!",
+            "def order(self, wait, run, now):",
+            "  ks = []",
+            "  for i, w in enumerate(wait):",
+            "    hit = sess_res[w.sess] * bs",
+            "    unc = max(0, w.tok - hit)",
+            "    # 32x harsher than Worked #1:",
+            "    k = 16.0 * unc - (now - w.t0)",
+            "    ks.append((k, i))",
+            "  return [i for _,i in sorted(ks)]",
+        ]
     )
 
     # ==========================================================================
@@ -567,11 +736,31 @@ def build():
         (s12, """SLIDE 12 — References
 • Key prior systems & trace benchmarks referenced throughout the talk."""),
 
-        (s13, """SLIDE 13 — Appendix: Chutes 112h Single-Service Production Trace (Q&A Backup)
+        (s13, """SLIDE 13 — Appendix 1: Chutes 112h Single-Service Production Trace (Q&A Backup)
 • Backup details if asked about single-service natural drift vs. multi-regime shifts:
   - 112 continuous server-hours (4.7 days at 6.0x load, 179K requests) from Chutes production chat.
   - At t=15h, 6h rolling Goodput drops >=12 pp for 2 consecutive hourly checks, triggering ONE 1h background 3-role re-tune on [9h, 15h). Candidate passes shadow gate (0.90x p99) and deploys at h16.
   - 20 hours later (h36-41), an unseen Day-2 traffic surge hits: Default LRU drops to 27.3%, Single-Window pre-trace is 27.0%, Online 18-heuristic Grid Selector reaches 29.5%, while our Online 3-Role Agent holds 40.6 +/- 0.9% (+13.3 pp over LRU, +11.1 pp over Grid), lifting 112h overall Goodput to 84.65 +/- 0.08%."""),
+
+        (s14, """SLIDE 14 — Appendix 2: Causal Ablator & Engine Forks (Q&A Backup)
+• Ablator: runs in the final 6 trials using 1-mechanism-at-a-time causal knock-out (keeping a deletion only if mean E2E holds within 1% and p99 <= 1.1x) plus constant rounding, outputting EXPLAIN.md.
+• Engine Forks: editing internal serving-engine source code (4 Rust files or 4K-14K LOC in VibeServe) breaks on upstream upgrades and is not hot-swappable, vs. our ~60-LOC Python hook inside stock vLLM."""),
+
+        (s15, """SLIDE 15 — Appendix 3: Decode* Cutoff & Shadow Gate (Q&A Backup)
+• Decode* (+17 sim vs +2 GPU): real latency speedup transferred (-14% sim vs -13% GH200, +5.2 pp hits), but baseline LRU on GH200 sat at ~23 s TTFT (>10x past the binary 2 s Goodput cutoff).
+• Shadow Gate: during the 1h background tune on [9h, 15h), live traffic continues on the old policy; at t=16h, the candidate is replayed in AISim on the brand-new unseen [15h, 16h) live logs and only hot-swapped if it beats the active policy with p99 <= 1.1x."""),
+
+        (s16, """SLIDE 16 — Appendix 4: Worked Policy #1 — Coding Trace (bc-both-latency_guard-glia-r1)
+• Real pruned 70-LOC policy that beat the clairvoyant Eviction-Only Oracle OPT (59.0% vs 53.3% on r1; 62.5% n=3 mean) by combining 4-tier eviction (output -> 1-turn cold -> multi-turn cold -> hit) with gently aged shortest-prompt admission (0.5 tok/ms aging), holding p99 TTFT at 0.83x LRU."""),
+
+        (s17, """SLIDE 17 — Appendix 5: Worked Policy #2 — Contended Chat (t2-both-latency_guard-glia-r1)
+• Real pruned 71-LOC policy that achieved 78.2% Goodput (+16.5 pp vs LRU), -26.3% mean latency, and 0.58x p99 TTFT—discovering a 45 s session inter-arrival gap threshold to evict slow sessions first while the Ablator kept FCFS admission to avoid cache thrash."""),
+
+        (s18, """SLIDE 18 — Appendix 6: Failed Policy #1 — Raw Goodput Cliff (t3-both-goodput-r1 sub 6)
+• Real reward-hacking policy: the agent explicitly commented that requests past 2 s cannot count toward Goodput, split the queue into live vs. late, and reversed late requests (LIFO starvation)—scoring 94.9% Goodput while blowing up p99 TTFT to 155 s (9.8x LRU on held-out; up to 27x / 431 s across raw Goodput runs)."""),
+
+        (s19, """SLIDE 19 — Appendix 7: Failed Policy #2 — Unguarded Latency SRPT (bc-both-latency-glia-r1 sub 29)
+• Direct contrast to Worked #1 on the exact same Coding Trace: same 4-tier eviction, but without the 1.1x p99 gate the agent set alpha = 16.0 ms/tok (32x harsher than Worked #1's 0.5 tok/ms aging), cutting mean latency -15.5% while spiking p99 TTFT to 75.2 s (1.42x) and max TTFT to 144.5 s (2.35x)."""),
     ]
     for sl, txt in notes:
         set_notes(sl, txt)
